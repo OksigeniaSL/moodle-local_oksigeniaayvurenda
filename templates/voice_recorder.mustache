@@ -29,6 +29,9 @@
     all; data-estado on the plate says which moment it is (listo, cuenta, grabando, pausa, despues, borrador), and
     is-entera marks a browser that records in one file (Safari), where pieces cannot be thrown away nor ends cut.
 
+    «Mejorar la voz» (28 Nov 2026): once the reading is joined, the browser cleans it of the room's noise, eases its
+    colour and sets its level (app/voicepolish.js); a switch, on by default, hears it with and without.
+
     Before recording (28 Nov 2026): the microphones as chips when there is more than one, and «Upload a recording» for a
     reading made elsewhere, which the browser makes into the library's sound and treats as one recorded here; the script
     shows both only where they can work.
@@ -163,6 +166,10 @@
             <p><b id="ayv-oir-t"></b><span class="ayv-rec-oir-dice"></span></p>
         </div>
         <p class="ayv-rec-nivel ayv-rec-junta" id="ayv-nivel" hidden data-same="{{#str}} voicelevelsame, local_oksigeniaayvurenda {{/str}}" data-up="{{#str}} voicelevelup, local_oksigeniaayvurenda {{/str}}" data-upmore="{{#str}} voicelevelupmore, local_oksigeniaayvurenda {{/str}}" data-down="{{#str}} voiceleveldown, local_oksigeniaayvurenda {{/str}}" data-downmore="{{#str}} voiceleveldownmore, local_oksigeniaayvurenda {{/str}}">{{> local_oksigeniaayvurenda/icon_volume}}<span class="ayv-rec-nivel-dice"></span></p>
+        <div class="ayv-rec-mejora ayv-rec-junta" id="ayv-mejora" hidden>
+            <button type="button" class="ayv-rec-mejora-boton" id="ayv-mejora-boton" aria-pressed="true" aria-describedby="ayv-mejora-dice"><span class="ayv-rec-interruptor" aria-hidden="true"></span><span class="ayv-rec-mejora-t">{{#str}} voicepolish, local_oksigeniaayvurenda {{/str}}</span></button>
+            <p class="ayv-rec-mejora-dice" id="ayv-mejora-dice">{{#str}} voicepolishhint, local_oksigeniaayvurenda {{/str}} <span id="ayv-mejora-estado" role="status"></span></p>
+        </div>
         <div class="ayv-rec-extremos ayv-rec-junta">
             <div class="ayv-rec-puntas">
                 <div class="ayv-rec-punta">

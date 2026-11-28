@@ -255,8 +255,8 @@ $recordurl = (new moodle_url('/local/oksigeniaayvurenda/record.php', ['library' 
     ->out(false);
 shell::output($found['record']->title, $OUTPUT->render_from_template('local_oksigeniaayvurenda/voice', $data), $library, '', [
     'search' => false,
-    'scripts' => $data['epub'] ? ['epubjs/jszip.min', 'epubjs/epub.min', 'reader', 'voiceedit', 'voiceview', 'voice']
-        : ['voiceedit', 'voiceview', 'voice'],
+    'scripts' => $data['epub'] ? ['epubjs/jszip.min', 'epubjs/epub.min', 'reader', 'voiceedit', 'voiceview', 'voicepolish', 'voice']
+        : ['voiceedit', 'voiceview', 'voicepolish', 'voice'],
     'nav' => [['url' => $recordurl, 'label' => $str('backtorecord')]],
     'config' => [
         'sendurl' => (new moodle_url('/local/oksigeniaayvurenda/voice_ajax.php'))->out(false),
@@ -270,7 +270,7 @@ shell::output($found['record']->title, $OUTPUT->render_from_template('local_oksi
         'strings' => ['voicesending' => $str('voicesending'), 'voicesent' => $str('voicesent'),
             'voicepreparing' => $str('voicepreparing'),
             'voiceuploading' => $str('voiceuploading'), 'voiceuploadbad' => $str('voiceuploadbad'),
-            'voiceuploadlong' => $str('voiceuploadlong'),
+            'voiceuploadlong' => $str('voiceuploadlong'), 'voicepolishing' => $str('voicepolishing'),
             'voicefailed' => $str('voicefailed'), 'voicenomic' => $str('voicenomic'), 'voicetime' => $str('voicetime'),
             'voicecut' => $str('voicecut'), 'voicelimit' => $str('voicelimit'),
             'voicelength' => $str('voicelength'), 'copied' => $str('voiceinvitecopied'), 'readpage' => $str('readpage'),

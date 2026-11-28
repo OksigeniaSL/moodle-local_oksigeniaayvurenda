@@ -110,8 +110,8 @@ foreach (
 ) {
     $data[$key] = $str($key);
 }
-$scripts = $data['epub'] ? ['epubjs/jszip.min', 'epubjs/epub.min', 'reader', 'voiceedit', 'voiceview', 'voice']
-    : ['voiceedit', 'voiceview', 'voice'];
+$scripts = $data['epub'] ? ['epubjs/jszip.min', 'epubjs/epub.min', 'reader', 'voiceedit', 'voiceview', 'voicepolish', 'voice']
+    : ['voiceedit', 'voiceview', 'voicepolish', 'voice'];
 shell::output(
     $str('voicetitle', $title),
     $OUTPUT->render_from_template('local_oksigeniaayvurenda/family', $data),
@@ -131,7 +131,7 @@ shell::output(
                 'voicefailed' => $str('voicefailed'), 'voicenomic' => $str('voicenomic'), 'voicetime' => $str('voicetime'),
                 'voicecut' => $str('voicecut'), 'voicelimit' => $str('voicelimit'), 'voicepreparing' => $str('voicepreparing'),
                 'voiceuploading' => $str('voiceuploading'), 'voiceuploadbad' => $str('voiceuploadbad'),
-                'voiceuploadlong' => $str('voiceuploadlong'),
+                'voiceuploadlong' => $str('voiceuploadlong'), 'voicepolishing' => $str('voicepolishing'),
                 'voicelength' => $str('voicelength'), 'readpage' => $str('readpage')],
         ],
     ]

@@ -761,13 +761,106 @@
             return;
         }
         var ends = view ? view.trim() : {start: made.start, end: made.end};
-        var done = edit.cut(made.parsed, ends.start, ends.end, made.gain);
+        var source = better && polishOn() ? better : made;
+        var done = edit.cut(source.parsed, ends.start, ends.end, source.gain);
         ready(done.blob, done.duration);
         if (peekAt) {
             peek(peekAt, done.duration);
             peekAt = null;
         }
     };
+    // «Mejorar la voz» (voicepolish.js): the joined reading, decoded at 48 kHz as one voice, cleaned of the room's
+    // noise, its colour eased and set at its level, made into Opus again; from then on its ends are cut from that one.
+    // On by default; the switch hears it with and without. Only where the browser can make Opus by itself.
+    var better = null;
+    var improving = null;
+    var polishBox = document.getElementById('ayv-mejora');
+    var polishButton = document.getElementById('ayv-mejora-boton');
+    var polishSays = document.getElementById('ayv-mejora-estado');
+    var canPolish = !!(polishBox && edit && view && window.ayvVoicePolish && window.AudioEncoder && window.AudioData &&
+        window.OfflineAudioContext);
+    var polishOn = function() {
+        return !!polishButton && polishButton.getAttribute('aria-pressed') === 'true';
+    };
+    var polishLevel = function() {
+        if (made && view) {
+            view.level(better && polishOn() ? null : made.gain);
+        }
+    };
+    // What is heard now ends before the voice changes under it.
+    var whenQuiet = function(then) {
+        var playing = hearing && hearing.audio && !hearing.audio.paused ? hearing.audio : (!preview.paused ? preview : null);
+        if (playing) {
+            playing.addEventListener('pause', then, {once: true});
+        } else {
+            then();
+        }
+    };
+    var improve = function(sound) {
+        if (!canPolish) {
+            return;
+        }
+        var token = {};
+        improving = token;
+        better = null;
+        polishBox.hidden = false;
+        var says = function(part) {
+            if (improving === token) {
+                polishSays.textContent = (str.voicepolishing || '').replace('{$a}', String(Math.floor(part * 100)));
+            }
+        };
+        says(0);
+        sound.arrayBuffer().then(function(buffer) {
+            return new window.OfflineAudioContext(1, 1, 48000).decodeAudioData(buffer);
+        }).then(function(audio) {
+            var mono = new Float32Array(audio.length);
+            for (var c = 0; c < audio.numberOfChannels; c++) {
+                var data = audio.getChannelData(c);
+                for (var i = 0; i < mono.length; i++) {
+                    mono[i] += data[i] / audio.numberOfChannels;
+                }
+            }
+            return window.ayvVoicePolish.polish(mono, function(part) {
+                says(part * 0.8);
+            });
+        }).then(function(done) {
+            if (improving !== token) {
+                return null;
+            }
+            return encode(done.samples, 48000, function(part) {
+                says(0.8 + part * 0.2);
+            });
+        }).then(function(got) {
+            if (!got || improving !== token || !got.packets.length) {
+                return;
+            }
+            better = {parsed: [edit.fromOpus(got.packets, 1, got.head)], gain: 0};
+            polishSays.textContent = '';
+            if (polishOn()) {
+                whenQuiet(function() {
+                    if (improving === token) {
+                        trimmed();
+                        polishLevel();
+                    }
+                });
+            }
+        }).catch(function() {
+            if (improving === token) {
+                polishBox.hidden = true;
+            }
+        });
+    };
+    if (polishButton) {
+        polishButton.addEventListener('click', function() {
+            polishButton.setAttribute('aria-pressed', polishOn() ? 'false' : 'true');
+            if (better) {
+                stopListening();
+                preview.pause();
+                trimmed();
+                polishLevel();
+            }
+        });
+    }
     // The pieces, as one reading: joined, its silent ends cut and its voice at the level of the others.
     var assemble = function() {
         said.textContent = str.voicepreparing || '';
@@ -797,6 +890,7 @@
                 }
                 trimmed();
                 openAfter();
+                improve(whole.blob);
                 return made;
             }, function() {
                 // Not decoded here: joined as it was recorded, with nothing cut.
@@ -1039,6 +1133,11 @@
         stopListening();
         blob = null;
         made = null;
+        better = null;
+        improving = null;
+        if (polishBox) {
+            polishBox.hidden = true;
+        }
         after.hidden = true;
         because('');
         hideAfter();
@@ -1484,7 +1583,7 @@
         });
     };
     // The sound as Opus packets, a second at a time, saying how far it has gone.
-    var encode = function(samples, rate) {
+    var encode = function(samples, rate, says) {
         return new Promise(function(resolve, reject) {
             var packets = [];
             var head = null;
@@ -1512,7 +1611,11 @@
                     data.close();
                     at += count;
                 }
-                said.textContent = (str.voiceuploading || '').replace('{$a}', String(Math.floor(at / samples.length * 100)));
+                if (says) {
+                    says(at / samples.length);
+                } else {
+                    said.textContent = (str.voiceuploading || '').replace('{$a}', String(Math.floor(at / samples.length * 100)));
+                }
                 if (at < samples.length) {
                     window.setTimeout(feed, 4);
                     return;

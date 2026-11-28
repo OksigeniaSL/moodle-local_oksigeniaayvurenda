@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 (2026-11-28)
+
+- **«Improve the voice»**, once a reading is recorded or brought in, in the browser itself: the noise of the room is
+  learnt from the quietest moments of the recording and taken down by 15 dB where only it sounds (spectral, as a
+  program for recording does it, not as a call does, which cuts and opens with each word); the treble a headset or a
+  laptop adds is eased and a thin voice is given some body, each measured on this voice and never more than 6 and 3 dB;
+  a gentle compressor brings it closer; and it is set at the level of the others with a limiter for the knocks. On by
+  default, with a switch to hear it with and without; the handles cut the improved one. A recording with no real
+  silence keeps its sound. Where the browser cannot make Opus by itself, the reading goes as before.
+
 ## 1.7.1 (2026-11-28)
 
 - **Pips in the count before recording**, as a radio gives the time: a short, soft one with each number, which gives a
