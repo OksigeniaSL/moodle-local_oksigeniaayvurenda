@@ -170,6 +170,11 @@
     // Thirty below the voice (Enrique, 21 Nov 2026, after hearing it at 8 to 34): the sounds come at −24 LUFS and the voice
     // of a browser near −20, so −26 dB.
     var LOW = 0.05;
+    // Music plays louder than the sounds of places (its lift, in dB): a voice covers it more.
+    var lowOf = function(key) {
+        var lift = sounds[key] ? Number(sounds[key].lift) || 0 : 0;
+        return LOW * Math.pow(10, lift / 20);
+    };
     var get = function(key) {
         try {
             return window.localStorage.getItem(key);
@@ -257,25 +262,26 @@
         }
         return value;
     };
-    // A fade always ends, in two seconds at most, even where the level does not move as asked.
-    var fadeTo = function(target, then) {
+    // A fade by time and in decibels, as a mixing desk does it: even in its steps to the ear, from 50 dB under where it
+    // goes (or comes from) to there; it always ends when its time is over, even where the level does not move as asked.
+    var fadeTo = function(target, then, ms) {
         clearInterval(fade);
-        var steps = 0;
+        var from = level();
+        var length = ms || 800;
+        var started = Date.now();
+        var low = Math.max(target, from) * 0.003;
+        var a = Math.max(from, low);
+        var b = Math.max(target, low);
         fade = setInterval(function() {
-            var now = level();
-            var step = target > now ? 0.01 : -0.01;
-            var value = now + step;
-            steps++;
-            if ((step > 0 && value >= target) || (step < 0 && value <= target) || steps > 34) {
-                level(target);
+            var t = Math.min(1, (Date.now() - started) / length);
+            level(t >= 1 ? target : a * Math.pow(b / a, t));
+            if (t >= 1) {
                 clearInterval(fade);
                 if (then) {
                     then();
                 }
-                return;
             }
-            level(value);
-        }, 60);
+        }, 40);
     };
     var begin = function(key) {
         if (!routed()) {
@@ -291,13 +297,14 @@
         sound.play().catch(function() {
             return null;
         });
-        fadeTo(LOW);
+        fadeTo(lowOf(key), null, 1500);
     };
-    var soundOff = function() {
+    // Off in half a second when the listener stops; at the end of the book, slowly (ms).
+    var soundOff = function(ms) {
         if (sound && !sound.paused) {
             fadeTo(0, function() {
                 sound.pause();
-            });
+            }, ms || 500);
         }
     };
     // From one part to the next: the same sound goes on; another one comes in after a short fade.
@@ -309,11 +316,11 @@
         if (!key) {
             soundOff();
         } else if (key === playing && !sound.paused) {
-            fadeTo(LOW);
+            fadeTo(lowOf(key), null, 800);
         } else if (!sound.paused) {
             fadeTo(0, function() {
                 begin(key);
-            });
+            }, 800);
         } else {
             begin(key);
         }
@@ -347,7 +354,16 @@
         var keys = Object.keys(sounds).filter(function(k) {
             return k !== key;
         });
+        var grouped = false;
         (key ? [key] : []).concat(keys, ['']).forEach(function(k) {
+            // The music, after the sounds of places, under its own word.
+            if (k && k !== key && !grouped && Number(sounds[k].lift) > 0 && str.voicebackdropmusicgroup) {
+                var word = document.createElement('span');
+                word.className = 'ayv-oye-grupo';
+                word.textContent = str.voicebackdropmusicgroup;
+                box.appendChild(word);
+                grouped = true;
+            }
             var b = document.createElement('button');
             b.type = 'button';
             b.textContent = k ? sounds[k].name : (str.voicebackdropnone || '');
@@ -545,8 +561,13 @@
         if (index >= 0 && index < ids.length - 1) {
             countTo(ids[index + 1]);
         } else {
-            // The whole book heard: the next time it starts from the beginning, not at its last second.
-            soundOff();
+            // The whole book heard: the next time it starts from the beginning, not at its last second. The sound goes on
+            // a moment after the last word and fades away in five seconds, as a recording ends; not on a brake.
+            window.setTimeout(function() {
+                if (voice.paused) {
+                    soundOff(5000);
+                }
+            }, 1000);
             send(ids[0] + ':0');
         }
     });

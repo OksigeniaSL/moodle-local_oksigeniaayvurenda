@@ -64,9 +64,12 @@
         "backdroptitle": "Un fondo bajito, si quieres", "backdropchip": "Fondo: {$a}", "backdropdone": "Listo",
         "aftertitle": "Así ha quedado: {$a}",
         "backdrops": {"backdropwhich": "Suena debajo de tu voz en «Capítulo 2». Quien escucha lo puede quitar.",
-            "options": [{"bdkey": "", "bdogg": "", "bdm4a": "", "bdlabel": "Sin fondo", "bdthe": "", "bdchecked": true},
+            "options": [{"bdkey": "", "bdogg": "", "bdm4a": "", "bdlabel": "Sin fondo", "bdthe": "", "bdlift": 0,
+                "bdgroup": false, "bdchecked": true},
                 {"bdkey": "mar", "bdogg": "https://example.com/mar.ogg", "bdm4a": "https://example.com/mar.m4a",
-                "bdlabel": "Mar", "bdthe": "el mar", "bdchecked": false}]}
+                "bdlabel": "Mar", "bdthe": "el mar", "bdlift": 0, "bdgroup": false, "bdchecked": false},
+                {"bdkey": "piano1", "bdogg": "https://example.com/piano1.ogg", "bdm4a": "https://example.com/piano1.m4a",
+                "bdlabel": "Piano 1", "bdthe": "un piano", "bdlift": 12, "bdgroup": "Música", "bdchecked": false}]}
     }
 }}
 <div class="ayv-book ayv-recorder" id="ayv-recorder" data-estado="listo">
@@ -101,7 +104,7 @@
     <div class="ayv-vp ayv-vp-backdrops" id="ayv-vp-backdrops" role="radiogroup" aria-labelledby="ayv-vp-bt">
         <p class="ayv-vp-title" id="ayv-vp-bt"><b>{{backdroptitle}}</b> <span class="ayv-field-hint" id="ayv-vp-bt-word">{{backdropwhich}}</span></p>
         <div class="ayv-vp-chips">
-            {{#options}}<label class="ayv-vp-chip"><input type="radio" name="ayv-backdrop" value="{{bdkey}}" data-ogg="{{bdogg}}" data-m4a="{{bdm4a}}" data-the="{{bdthe}}"{{#bdchecked}} checked{{/bdchecked}}><span class="ayv-vp-word">{{bdlabel}}</span></label>{{/options}}
+            {{#options}}{{#bdgroup}}<span class="ayv-vp-label ayv-vp-grupo" aria-hidden="true">{{bdgroup}}</span>{{/bdgroup}}<label class="ayv-vp-chip"><input type="radio" name="ayv-backdrop" value="{{bdkey}}" data-ogg="{{bdogg}}" data-m4a="{{bdm4a}}" data-the="{{bdthe}}" data-lift="{{bdlift}}"{{#bdchecked}} checked{{/bdchecked}}><span class="ayv-vp-word">{{bdlabel}}</span></label>{{/options}}
         </div>
     </div>
     {{/backdrops}}

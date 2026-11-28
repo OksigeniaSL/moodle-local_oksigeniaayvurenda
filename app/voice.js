@@ -159,18 +159,24 @@
     // iPhone and iPad leave an audio element's volume to the device's buttons (it always reads 1): there the sample goes
     // through Web Audio, whose gain does follow; with neither, it is not heard rather than heard loud.
     var sampleContext = null;
+    // Its level set, and a way to set it again (for the fades): the element's volume, or its gain where that does not move.
     var soft = function(audio, value) {
+        var settable = false;
         try {
-            audio.volume = value;
-            if (Math.abs(audio.volume - value) < 0.01) {
-                return true;
-            }
+            audio.volume = 0.5;
+            settable = Math.abs(audio.volume - 0.5) < 0.01;
         } catch (e) {
             // Read-only: as on iOS.
         }
+        if (settable) {
+            audio.volume = Math.max(0, Math.min(1, value));
+            return function(v) {
+                audio.volume = Math.max(0, Math.min(1, v));
+            };
+        }
         var Context = window.AudioContext || window.webkitAudioContext;
         if (!Context) {
-            return false;
+            return null;
         }
         try {
             sampleContext = sampleContext || new Context();
@@ -181,10 +187,34 @@
             gain.gain.value = value;
             sampleContext.createMediaElementSource(audio).connect(gain);
             gain.connect(sampleContext.destination);
-            return true;
+            return function(v) {
+                gain.gain.value = Math.max(0, v);
+            };
         } catch (e) {
-            return false;
+            return null;
         }
+    };
+    // A fade by time and in decibels, as a mixing desk does it, from 50 dB under where it goes (or comes from) to there.
+    var glide = function(set, from, to, ms, then) {
+        var started = Date.now();
+        var low = Math.max(from, to) * 0.003;
+        var a = Math.max(from, low);
+        var b = Math.max(to, low);
+        var timer = window.setInterval(function() {
+            var t = Math.min(1, (Date.now() - started) / ms);
+            set(t >= 1 ? to : a * Math.pow(b / a, t));
+            if (t >= 1) {
+                window.clearInterval(timer);
+                if (then) {
+                    then();
+                }
+            }
+        }, 40);
+        return timer;
+    };
+    // Music plays louder than the sounds of places (its lift, in dB): a voice covers it more.
+    var liftOf = function(radio) {
+        return Math.pow(10, (radio ? Number(radio.getAttribute('data-lift')) || 0 : 0) / 20);
     };
     var backdrop = function() {
         var checked = document.querySelector('input[name="ayv-backdrop"]:checked');
@@ -198,8 +228,10 @@
             if (ogg || m4a) {
                 sample = new Audio();
                 sample.src = sample.canPlayType('audio/ogg; codecs=opus') ? ogg : m4a;
-                // Alone, a little above how it sounds under a voice, to know which it is.
-                if (!soft(sample, 0.15)) {
+                // Alone, a little above how it sounds under a voice, to know which it is; it comes and goes softly.
+                var loud = 0.15 * liftOf(radio);
+                var set = soft(sample, 0);
+                if (!set) {
                     sample = null;
                     return;
                 }
@@ -207,11 +239,16 @@
                     return null;
                 });
                 var playing = sample;
+                glide(set, 0, loud, 400);
                 window.setTimeout(function() {
                     if (sample === playing) {
-                        hush();
+                        glide(set, loud, 0, 1000, function() {
+                            if (sample === playing) {
+                                hush();
+                            }
+                        });
                     }
-                }, 6000);
+                }, 5000);
             }
         });
     });
@@ -1331,7 +1368,9 @@
 
     // Listening while recording or after: one sound at a time, and the button that plays it says how far it went.
     var hearing = null;
-    var stopListening = function() {
+    // What is heard stops; the sound under it fades away: in half a second, or (slow, when the voice ended by itself) a
+    // moment after the last word and in five seconds, as a recording ends.
+    var stopListening = function(slow) {
         if (!hearing) {
             return;
         }
@@ -1339,7 +1378,19 @@
         hearing = null;
         was.audio.pause();
         if (was.under) {
-            was.under.pause();
+            var under = was.under;
+            var off = function() {
+                glide(under.ayvSet, under.ayvLevel, 0, slow ? 5000 : 500, function() {
+                    under.pause();
+                });
+            };
+            if (!under.ayvSet) {
+                under.pause();
+            } else if (slow) {
+                window.setTimeout(off, 1000);
+            } else {
+                off();
+            }
         }
         if (was.url) {
             URL.revokeObjectURL(was.url);
@@ -1366,7 +1417,7 @@
         });
         audio.addEventListener('ended', function() {
             if (hearing === current) {
-                stopListening();
+                stopListening(true);
             }
         });
         var go = function() {
@@ -1398,13 +1449,17 @@
         var under = new Audio();
         under.src = under.canPlayType('audio/ogg; codecs=opus') ? ogg : m4a;
         under.loop = true;
-        if (!soft(under, 0.05)) {
+        var set = soft(under, 0);
+        if (!set) {
             return;
         }
+        under.ayvSet = set;
+        under.ayvLevel = 0.05 * liftOf(picked);
         current.under = under;
         under.play().catch(function() {
             return null;
         });
+        glide(set, 0, under.ayvLevel, 1500);
     };
     if (byId('ayv-oir')) {
         byId('ayv-oir').addEventListener('click', function() {

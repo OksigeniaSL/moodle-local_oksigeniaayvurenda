@@ -1690,6 +1690,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
 .ayv .ayv-vp-title, .ayv .ayv-vp-progress { margin: 0; }
 .ayv .ayv-vp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
 .ayv .ayv-vp-label { margin: 0 .1rem 0 .35rem; font-size: .9rem; font-weight: 700; }
+.ayv .ayv-vp-grupo { flex-basis: 100%; margin: .35rem 0 0; }
 .ayv .ayv-vp-chip { position: relative; display: inline-flex; cursor: pointer; }
 .ayv .ayv-vp-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .ayv .ayv-vp-word {
@@ -2419,6 +2420,13 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder { color-scheme: light; }
 }
 .ayv .ayv-oye-sonidos button small {
     font-weight: 400;
+}
+/* The music, after the sounds of places, under its own word, on a line of its own. */
+.ayv .ayv-oye-grupo {
+    flex-basis: 100%;
+    margin: 6px 0 -2px;
+    font-size: .9rem;
+    font-weight: 700;
 }
 .ayv .ayv-oye-sonidos button[aria-pressed="true"] {
     border-color: var(--accent);

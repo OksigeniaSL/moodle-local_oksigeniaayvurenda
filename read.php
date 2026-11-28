@@ -214,6 +214,7 @@ shell::output($title, $OUTPUT->render_from_template('local_oksigeniaayvurenda/re
             'readingpartnosound' => $str('readingpartnosound'),
             'voicebackdropnone' => $str('voicebackdropnone'), 'readingchose' => $str('readingchose'),
             'readingchosenone' => $str('readingchosenone'), 'readingtheirs' => $str('readingtheirs'),
+            'voicebackdropmusicgroup' => $str('voicebackdropmusicgroup'),
             'readingsomeone' => $str('readingsomeone'), 'readingwith' => $str('readingwith'),
             'readmarkdrop' => $str('readmarkdrop')],
     ],

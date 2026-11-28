@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 (2026-11-28)
+
+- **Ten more pieces of music for the soft sound under a reading**: three of piano, three Celtic, two ethereal and two of
+  slow jazz, whole songs as seamless loops (with the art package 0.1.76), under their own word after the sounds of places.
+  Music plays 18 dB under the voice and not 30 as the sounds of places, for a voice covers it more; «Soft music» too.
+- **The soft sound fades**, by time and in decibels: it comes in in a second and a half; it goes in half a second when the
+  listener stops; when the voice ends by itself (the last part of a book, or one's own take), it goes on a moment and
+  fades away in five seconds instead of stopping short; and from one part to another with a different sound, in less than
+  a second. A sound tried before recording comes and goes softly too.
+
 ## 1.8.0 (2026-11-28)
 
 - **«Improve the voice»**, once a reading is recorded or brought in, in the browser itself: the noise of the room is

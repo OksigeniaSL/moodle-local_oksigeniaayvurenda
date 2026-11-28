@@ -53,7 +53,17 @@ final class voices {
 
     /** @var string[] The soft sounds a reading may have under it, in the art package's «fondos», each an ogg and an m4a. */
     public const BACKDROPS = ['noche', 'amanecer', 'bosque', 'mar', 'lluvia', 'tormenta', 'verano', 'hogar', 'fuego',
-        'musica'];
+        'musica', 'piano1', 'piano2', 'piano3', 'celta1', 'celta2', 'celta3', 'eterea1', 'eterea2', 'jazz1', 'jazz2'];
+
+    /**
+     * @var string[] The soft sounds that are music: a voice covers music more than rain or the sea, so they sound 18 dB
+     * under it and not 30 (Enrique, 28 Nov 2026, by ear).
+     */
+    public const MUSIC = ['musica', 'piano1', 'piano2', 'piano3', 'celta1', 'celta2', 'celta3', 'eterea1', 'eterea2', 'jazz1',
+        'jazz2'];
+
+    /** @var int How much louder music plays than the other soft sounds, in dB. */
+    public const MUSICLIFT = 12;
 
     /** @var int The last chapter a reading may have. */
     public const LASTPART = 300;
@@ -1002,7 +1012,7 @@ final class voices {
             $ogg = screens::art('fondos/' . $key, 'ogg');
             $m4a = screens::art('fondos/' . $key, 'm4a');
             if ($ogg && $m4a) {
-                $found[$key] = ['ogg' => $ogg, 'm4a' => $m4a];
+                $found[$key] = ['ogg' => $ogg, 'm4a' => $m4a, 'lift' => in_array($key, self::MUSIC, true) ? self::MUSICLIFT : 0];
             }
         }
         return $found;

@@ -142,10 +142,13 @@ $current = $soundof($next);
 $backdrops = $sounds ? [
     'backdropwhich' => $str('voicebackdropforpart', voices::part_title($next)),
     'options' => array_merge(
-        [['bdkey' => '', 'bdogg' => '', 'bdm4a' => '', 'bdlabel' => $str('voicebackdropnone'), 'bdthe' => '',
-            'bdchecked' => $current === '']],
+        [['bdkey' => '', 'bdogg' => '', 'bdm4a' => '', 'bdlabel' => $str('voicebackdropnone'), 'bdthe' => '', 'bdlift' => 0,
+            'bdgroup' => false, 'bdchecked' => $current === '']],
         array_map(fn($key, $files) => ['bdkey' => $key, 'bdogg' => $files['ogg'], 'bdm4a' => $files['m4a'],
-            'bdlabel' => $str('voicebackdrop' . $key), 'bdthe' => $str('voicebackdropthe' . $key),
+            'bdlabel' => $str('voicebackdrop' . $key), 'bdthe' => $str('voicebackdropthe' . $key), 'bdlift' => $files['lift'],
+            // The music, after the sounds of places, under its own word.
+            'bdgroup' => $key === (array_values(array_intersect(array_keys($sounds), voices::MUSIC))[0] ?? '')
+                ? $str('voicebackdropmusicgroup') : false,
             'bdchecked' => $current === $key], array_keys($sounds), $sounds)
     ),
 ] : null;
