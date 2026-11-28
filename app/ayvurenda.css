@@ -16510,11 +16510,19 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
 .ayv .ayv-rec-resumen-parte { font-family: var(--title); font-size: 1.2rem; font-weight: 600; }
 .ayv .ayv-rec-resumen-fondo { color: var(--ink-2); }
 .ayv .ayv-rec-resumen-fondo:empty { display: none; }
-.ayv .ayv-rec-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; }
-.ayv .ayv-rec-cabecera .ayv-rec-titulo { flex: 1 1 auto; }
+/* «Cambiar…» on the title's line, at its right, saying what it changes: the title wraps beside it if it must. */
+.ayv .ayv-rec-cabecera { display: flex; align-items: baseline; gap: .5rem 1rem; }
+.ayv .ayv-rec-cabecera .ayv-rec-titulo { flex: 1 1 0; min-width: 0; }
+.ayv .ayv-rec-cambiar-movil { display: none; }
+@media (max-width: 47.99rem) {
+    .ayv .ayv-rec-cambiar-ancho { display: none; }
+    .ayv .ayv-rec-cambiar-movil { display: inline; }
+}
 .ayv .ayv-rec-cambiar {
     display: none;
     flex: none;
+    max-width: 45%;
+    text-align: right;
     min-height: 44px;
     margin-left: auto;
     padding: 0 .25rem;
@@ -16565,8 +16573,19 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
     animation: ayv-rec-cuenta 1s linear forwards;
 }
 @keyframes ayv-rec-cuenta { to { stroke-dashoffset: 100; } }
+/* With each pip the number gives a beat; at nought the ring is full and gives a coral pulse with the long pip. */
+.ayv .ayv-rec-cuenta-n.is-latido { animation: ayv-rec-latido .32s ease-out; }
+.ayv .ayv-rec-cuenta.is-ya .ayv-rec-cuenta-pasa { animation: none; stroke-dashoffset: 0; }
+.ayv .ayv-rec-cuenta.is-ya .ayv-rec-cuenta-aro { border-radius: 50%; animation: ayv-rec-ya .5s ease-out; }
+@keyframes ayv-rec-latido { from { transform: scale(1.22); } to { transform: scale(1); } }
+@keyframes ayv-rec-ya {
+    from { transform: scale(1.08); box-shadow: 0 0 0 0 rgba(226, 101, 76, .55); }
+    to { transform: scale(1); box-shadow: 0 0 0 24px rgba(226, 101, 76, 0); }
+}
 @keyframes ayv-rec-respira { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) {
+    .ayv .ayv-rec-cuenta-n.is-latido,
+    .ayv .ayv-rec-cuenta.is-ya .ayv-rec-cuenta-aro,
     .ayv .ayv-rec-cuenta-aro .ayv-rec-cuenta-pasa,
     .ayv .ayv-vp-barra.is-grabando .ayv-vp-barra-tiempo::before { animation: none; }
 }
@@ -16841,15 +16860,9 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
 
 /* How the voice was levelled: a small line with the mark of the others in the middle, where it was (hollow) and where
    it is now (full), and the words. */
-.ayv .ayv-rec-nivel { display: flex; align-items: center; gap: .65rem; margin: 0 .2rem; color: var(--ink-2); font-size: .95rem; line-height: 1.35; }
+.ayv .ayv-rec-nivel { display: flex; align-items: flex-start; gap: .55rem; margin: 0 .2rem; color: var(--ink-2); font-size: .95rem; line-height: 1.35; }
 .ayv .ayv-rec-nivel[hidden] { display: none; }
-.ayv .ayv-rec-nivel-dibujo { flex: none; width: 4.5rem; height: 1.4rem; overflow: visible; }
-.ayv .ayv-rec-nivel-raya { stroke: var(--paper2); stroke-width: 3; stroke-linecap: round; }
-.ayv .ayv-rec-nivel-marca { stroke: var(--ink-2); stroke-width: 1.5; }
-.ayv .ayv-rec-nivel-paso { stroke: var(--green2); stroke-width: 3; }
-.ayv .ayv-rec-nivel-antes { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
-.ayv .ayv-rec-nivel-ahora { fill: var(--green); }
-.ayv .ayv-rec-nivel.is-igual .ayv-rec-nivel-antes { display: none; }
+.ayv .ayv-rec-nivel .ayv-icon { flex: none; width: 18px; height: 18px; margin-top: .1rem; }
 
 /* A reading left half-done: a slip of the paper with a bookmark, the part, when and how long, its strip, and what to do. */
 .ayv .ayv-rec-borrador {

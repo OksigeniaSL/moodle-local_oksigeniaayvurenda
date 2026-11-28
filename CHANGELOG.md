@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.1 (2026-11-28)
+
+- **Pips in the count before recording**, as a radio gives the time: a short, soft one with each number, which gives a
+  beat, and at nought a longer and higher one while the ring, full, gives a coral pulse. The recording starts once it has
+  died away, so that no pip is ever in the reading; «Start now» goes straight to it. Without motion, if so asked.
+- After recording, «Change» says what it changes («Change the part or the background»; on a phone, «Change the
+  background») and stays on the title's line; the line about the level is a note beside a speaker, no longer a drawing
+  that looked like a handle.
+
 ## 1.7.0 (2026-11-28)
 
 - **The voice as it comes from the microphone**, as a program for recording takes it: without what a browser does for a

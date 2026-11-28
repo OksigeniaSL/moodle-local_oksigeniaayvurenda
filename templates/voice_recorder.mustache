@@ -152,7 +152,7 @@
     </div>
     <div class="ayv-rec-after" id="ayv-after" hidden>
         <div class="ayv-rec-cabecera"><p class="ayv-rec-titulo" id="ayv-rec-titulo" data-says="{{aftertitle}}"></p>
-            <button type="button" class="ayv-rec-cambiar" aria-expanded="false">{{#str}} voicechange, local_oksigeniaayvurenda {{/str}}</button></div>
+            <button type="button" class="ayv-rec-cambiar" aria-expanded="false"><span class="ayv-rec-cambiar-ancho">{{#parts}}{{#str}} voicechangepartsound, local_oksigeniaayvurenda {{/str}}{{/parts}}{{^parts}}{{#str}} voicechangesound, local_oksigeniaayvurenda {{/str}}{{/parts}}</span><span class="ayv-rec-cambiar-movil">{{#str}} voicechangesound, local_oksigeniaayvurenda {{/str}}</span></button></div>
         <p class="ayv-rec-nota" id="ayv-rec-nota" role="status"></p>
         <div class="ayv-rec-recorte" id="ayv-recorte" data-seconds="{{calm.trimseconds}}">
             <div class="ayv-rec-entera"><svg class="ayv-rec-onda" id="ayv-onda" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ayv-rec-cabeza" aria-hidden="true"></span></div>
@@ -162,7 +162,7 @@
             <button type="button" class="ayv-rec-oir-boton" id="ayv-oir" aria-pressed="false" aria-labelledby="ayv-oir-t">{{> local_oksigeniaayvurenda/icon_play}}{{> local_oksigeniaayvurenda/icon_pause}}</button>
             <p><b id="ayv-oir-t"></b><span class="ayv-rec-oir-dice"></span></p>
         </div>
-        <p class="ayv-rec-nivel ayv-rec-junta" id="ayv-nivel" hidden data-same="{{#str}} voicelevelsame, local_oksigeniaayvurenda {{/str}}" data-up="{{#str}} voicelevelup, local_oksigeniaayvurenda {{/str}}" data-upmore="{{#str}} voicelevelupmore, local_oksigeniaayvurenda {{/str}}" data-down="{{#str}} voiceleveldown, local_oksigeniaayvurenda {{/str}}" data-downmore="{{#str}} voiceleveldownmore, local_oksigeniaayvurenda {{/str}}"><svg class="ayv-rec-nivel-dibujo" viewBox="0 0 64 20" aria-hidden="true"><line class="ayv-rec-nivel-raya" x1="4" y1="10" x2="60" y2="10"/><line class="ayv-rec-nivel-marca" x1="32" y1="3" x2="32" y2="17"/><line class="ayv-rec-nivel-paso" x1="32" y1="10" x2="32" y2="10"/><circle class="ayv-rec-nivel-antes" cx="32" cy="10" r="3.5"/><circle class="ayv-rec-nivel-ahora" cx="32" cy="10" r="4"/></svg><span class="ayv-rec-nivel-dice"></span></p>
+        <p class="ayv-rec-nivel ayv-rec-junta" id="ayv-nivel" hidden data-same="{{#str}} voicelevelsame, local_oksigeniaayvurenda {{/str}}" data-up="{{#str}} voicelevelup, local_oksigeniaayvurenda {{/str}}" data-upmore="{{#str}} voicelevelupmore, local_oksigeniaayvurenda {{/str}}" data-down="{{#str}} voiceleveldown, local_oksigeniaayvurenda {{/str}}" data-downmore="{{#str}} voiceleveldownmore, local_oksigeniaayvurenda {{/str}}">{{> local_oksigeniaayvurenda/icon_volume}}<span class="ayv-rec-nivel-dice"></span></p>
         <div class="ayv-rec-extremos ayv-rec-junta">
             <div class="ayv-rec-puntas">
                 <div class="ayv-rec-punta">

@@ -124,8 +124,48 @@
         }
     };
 
+    // The pips of the count, as a radio gives the time: a short one with each number and, at nought, a longer and higher
+    // one. Made here (Web Audio), soft, and over before the microphone records, so that none is in the reading.
+    var pipContext = null;
     /**
-     * Five, four… one: then done(). «Empezar ya» does not wait; «Ahora no», or Escape, calls it off and off() puts back
+     * One pip.
+     *
+     * @param {boolean} last The long one, at nought.
+     * @return {number} ms until it has died away (0 where there is no Web Audio).
+     */
+    var pip = function(last) {
+        var Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) {
+            return 0;
+        }
+        try {
+            pipContext = pipContext || new Context();
+            if (pipContext.state === 'suspended' && pipContext.resume) {
+                pipContext.resume();
+            }
+            var at = pipContext.currentTime + 0.01;
+            var length = last ? 0.34 : 0.09;
+            var tone = pipContext.createOscillator();
+            var gain = pipContext.createGain();
+            tone.type = 'sine';
+            tone.frequency.value = last ? 1320 : 880;
+            gain.gain.setValueAtTime(0.0001, at);
+            gain.gain.exponentialRampToValueAtTime(0.16, at + 0.008);
+            gain.gain.setValueAtTime(0.16, Math.max(at + 0.01, at + length - 0.06));
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+            tone.connect(gain);
+            gain.connect(pipContext.destination);
+            tone.start(at);
+            tone.stop(at + length + 0.02);
+            return Math.round((length + 0.14) * 1000);
+        } catch (e) {
+            return 0;
+        }
+    };
+
+    /**
+     * Five, four… one, each with its pip and its beat; at nought the long pip and a pulse of the ring, and when it has
+     * died away, done(). «Empezar ya» goes straight to nought; «Ahora no», or Escape, calls it off and off() puts back
      * what there was before.
      *
      * @param {Function} done
@@ -143,12 +183,17 @@
         var left = from || 5;
         var timer = null;
         var over = false;
+        var stopped = false;
+        box.classList.remove('is-ya');
         var tick = function() {
             number.textContent = String(left);
-            // The ring empties in each second, from its top.
+            // The ring empties in each second, from its top; the number gives a beat with its pip.
             ring.style.animation = 'none';
+            number.classList.remove('is-latido');
             ring.getBoundingClientRect();
             ring.style.animation = '';
+            number.classList.add('is-latido');
+            pip(false);
         };
         var end = function(go) {
             if (over) {
@@ -162,7 +207,14 @@
             }
             document.removeEventListener('keydown', key);
             if (go) {
-                done();
+                // Nought: the ring full and pulsing, the long pip, and the recording once it is over.
+                number.textContent = '';
+                box.classList.add('is-ya');
+                window.setTimeout(function() {
+                    if (!stopped) {
+                        done();
+                    }
+                }, pip(true));
             }
         };
         var skip = function() {
@@ -199,6 +251,7 @@
             }
         }, 1000);
         return function() {
+            stopped = true;
             end(false);
         };
     };
@@ -474,13 +527,8 @@
             return;
         }
         var which = Math.abs(gain) <= 0.5 ? 'same' : (gain > 0 ? (gain > 6 ? 'upmore' : 'up') : (gain < -6 ? 'downmore' : 'down'));
+        // A note, not a control: what was done to the voice, beside a speaker.
         line.querySelector('.ayv-rec-nivel-dice').textContent = line.getAttribute('data-' + which);
-        // Where the voice was, against the mark of the others (the middle): 18 dB to a side is the end of the line.
-        var x = 32 - 26 * Math.max(-18, Math.min(18, gain)) / 18;
-        line.querySelector('.ayv-rec-nivel-antes').setAttribute('cx', x.toFixed(1));
-        var step = line.querySelector('.ayv-rec-nivel-paso');
-        step.setAttribute('x1', x.toFixed(1));
-        line.classList.toggle('is-igual', which === 'same');
     };
 
     /**
