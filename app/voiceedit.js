@@ -248,6 +248,39 @@
     };
 
     /**
+     * A piece as parse() gives it, from Opus packets the browser encoded itself (a recording brought from a file): the
+     * header and the tracks of a WebM with one Opus track, around them.
+     *
+     * @param {Object[]} packets time (ms) and frame.
+     * @param {number} channels
+     * @param {Uint8Array|null} head The OpusHead the encoder gave, if it gave one.
+     * @return {Object}
+     */
+    var fromOpus = function(packets, channels, head) {
+        var text = function(value) {
+            return new TextEncoder().encode(value);
+        };
+        if (!head || head.length < 19 || String.fromCharCode.apply(null, head.subarray(0, 8)) !== 'OpusHead') {
+            // Version 1, the channels, 312 samples of pre-skip (what libopus looks ahead at 48 kHz), the rate it came at,
+            // no gain and the simplest channel mapping.
+            head = new Uint8Array(19);
+            head.set(text('OpusHead'), 0);
+            head[8] = 1;
+            head[9] = channels;
+            head[10] = 312 % 256;
+            head[11] = Math.floor(312 / 256);
+            head.set([48000 % 256, Math.floor(48000 / 256) % 256, 0, 0], 12);
+        }
+        var header = make(ID.EBML, [make(0x4286, [uintBytes(1, 1)]), make(0x42F7, [uintBytes(1, 1)]),
+            make(0x42F2, [uintBytes(4, 1)]), make(0x42F3, [uintBytes(8, 1)]), make(0x4282, [text('webm')]),
+            make(0x4287, [uintBytes(4, 1)]), make(0x4285, [uintBytes(2, 1)])]);
+        var audio = make(0xE1, [make(0xB5, [floatBytes(48000)]), make(0x9F, [uintBytes(channels, 1)])]);
+        var entry = make(0xAE, [make(0xD7, [uintBytes(1, 1)]), make(0x73C5, [uintBytes(1, 1)]), make(0x83, [uintBytes(2, 1)]),
+            make(0x86, [text('A_OPUS')]), make(ID.CODECPRIVATE, [head]), audio]);
+        return {header: header, tracks: make(ID.TRACKS, [entry]), scale: 1000000, packets: packets};
+    };
+
+    /**
      * How long an Opus packet lasts, in ms, from its first byte (RFC 6716, 3.1): browsers record 20 or 60 ms.
      *
      * @param {Uint8Array} frame
@@ -450,5 +483,5 @@
     };
 
     window.ayvVoiceEdit = {parse: parse, line: line, build: build, measure: measure, gainFor: gainFor, cut: cut, lasts: lasts,
-        length: length, draft: draft, TARGET: TARGET};
+        length: length, draft: draft, fromOpus: fromOpus, TARGET: TARGET};
 })();

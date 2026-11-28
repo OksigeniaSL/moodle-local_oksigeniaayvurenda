@@ -29,6 +29,10 @@
     all; data-estado on the plate says which moment it is (listo, cuenta, grabando, pausa, despues, borrador), and
     is-entera marks a browser that records in one file (Safari), where pieces cannot be thrown away nor ends cut.
 
+    Before recording (28 Nov 2026): the microphones as chips when there is more than one, and «Upload a recording» for a
+    reading made elsewhere, which the browser makes into the library's sound and treats as one recorded here; the script
+    shows both only where they can work.
+
     Example context (json):
     {
         "calm": {"drafttoday": "hoy a las {$a}", "draftyesterday": "ayer a las {$a}", "length": "Dura {$a}",
@@ -101,6 +105,18 @@
     <div class="ayv-rec-controls">
         <p class="ayv-rec-resumen"{{#backdrops}} data-sound="{{backdropchip}}"{{/backdrops}}><b class="ayv-rec-resumen-parte"></b><span class="ayv-rec-resumen-fondo"></span></p>
         <button type="button" class="ayv-rec-big" id="ayv-rec" {{#consent}}disabled{{/consent}}><span class="ayv-rec-dot">{{> local_oksigeniaayvurenda/icon_mic}}</span><span class="ayv-rec-word">{{voicerecord}}</span></button>
+        <div class="ayv-rec-fuente" data-en="listo">
+            <div class="ayv-rec-micros" id="ayv-micros" role="radiogroup" aria-labelledby="ayv-micros-t" hidden>
+                <p class="ayv-rec-antes" aria-hidden="true">{{#str}} voicebeforerec, local_oksigeniaayvurenda {{/str}}</p>
+                <p class="ayv-rec-micros-t" id="ayv-micros-t">{{#str}} voicemic, local_oksigeniaayvurenda {{/str}}</p>
+                <div class="ayv-vp-chips" id="ayv-micros-chips"></div>
+                <span class="ayv-rec-icono-micro" hidden>{{> local_oksigeniaayvurenda/icon_mic}}</span>
+            </div>
+            <p class="ayv-rec-o" aria-hidden="true"><span>{{#str}} voiceor, local_oksigeniaayvurenda {{/str}}</span></p>
+            <button type="button" class="ayv-line-button ayv-rec-con-icono ayv-rec-subir-boton" hidden {{#consent}}disabled{{/consent}}>{{> local_oksigeniaayvurenda/icon_upload}}<span>{{#str}} voiceupload, local_oksigeniaayvurenda {{/str}}</span></button>
+            <p class="ayv-field-hint ayv-rec-subir-dice" id="ayv-subir-dice" hidden>{{#str}} voiceuploadhint, local_oksigeniaayvurenda {{/str}}</p>
+            <input type="file" id="ayv-subir" accept="audio/*,.wav,.mp3,.flac,.ogg,.oga,.opus,.m4a,.aac,.webm" hidden>
+        </div>
         <div class="ayv-rec-cuenta" id="ayv-cuenta" data-en="cuenta">
             <span class="ayv-rec-cuenta-aro" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path class="ayv-rec-cuenta-pasa" d="M96 50A46 46 0 1 1 4 50A46 46 0 1 1 96 50" pathLength="100"/></svg><b class="ayv-rec-cuenta-n">5</b></span>
             <span class="ayv-rec-cuenta-dice">{{#str}} voicecountdown, local_oksigeniaayvurenda {{/str}}</span>
@@ -188,6 +204,7 @@
         <p class="ayv-book-actions">
             <button type="button" class="ayv-button" id="ayv-send" disabled>{{voicesend}}</button>
             <button type="button" class="ayv-button ayv-button-quiet" id="ayv-again" data-ayv-twice="{{voiceagainsure}}">{{voiceagain}}</button>
+            <button type="button" class="ayv-button ayv-button-quiet ayv-rec-subir-boton" hidden>{{#str}} voiceuploadother, local_oksigeniaayvurenda {{/str}}</button>
         </p>
     </div>
     <p class="ayv-field-hint" id="ayv-voice-said" role="status"></p>

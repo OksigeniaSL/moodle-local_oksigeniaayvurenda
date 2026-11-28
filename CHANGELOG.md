@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.0 (2026-11-28)
+
+- **The voice as it comes from the microphone**, as a program for recording takes it: without what a browser does for a
+  call (cancelling the echo, taking the noise away, raising and lowering the level), which left a reading flat and the
+  room coming and going with each word, so that the soft sound under it seemed spoilt. The level is still set once,
+  afterwards, and every reading is kept at 128 kbps in every browser.
+- **Which microphone**: with more than one (a headset and the laptop's own), they come as chips before recording, and
+  the one chosen is kept in the device.
+- **Upload a recording**: a reading recorded with another program or a phone (WAV, MP3, M4A, FLAC, OGG and what the browser
+  opens) is made into the library's sound in the browser itself, nothing sent until it is ready, and from there it is
+  the same as one recorded here: its silent ends cut with handles, its voice levelled, heard with its soft sound and
+  sent. Up to twenty minutes, like any part; where the browser cannot make that sound, the button is not there.
+- **The microphone is let go during a pause** and opens again before the count: what is heard meanwhile sounds well (a
+  wireless headset goes back to its good sound) and the browser does not say it is listening.
+
 ## 1.6.0 (2026-11-27)
 
 - **How many times a voice has been heard**, as an audience and not a bare number: each listen takes a seat, and the

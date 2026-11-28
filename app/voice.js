@@ -240,9 +240,14 @@
     if (consent) {
         consent.addEventListener('change', function() {
             rec.disabled = !consent.checked;
+            document.querySelectorAll('.ayv-rec-subir-boton').forEach(function(button) {
+                button.disabled = !consent.checked;
+            });
         });
     }
     var MAX = 20 * 60;
+    // What a reading is kept at: Opus at 128 kbps, what Chrome records by default, also where a browser would record less.
+    var BITS = 128000;
     var recorder = null;
     var chunks = [];
     var blob = null;
@@ -668,7 +673,8 @@
             time: Date.now()});
     };
     var startPiece = function() {
-        recorder = mime ? new window.MediaRecorder(stream, {mimeType: mime}) : new window.MediaRecorder(stream);
+        recorder = mime ? new window.MediaRecorder(stream, {mimeType: mime, audioBitsPerSecond: BITS})
+            : new window.MediaRecorder(stream, {audioBitsPerSecond: BITS});
         chunks = [];
         closing = '';
         recorder.addEventListener('dataavailable', function(event) {
@@ -842,6 +848,10 @@
             if (why === 'finish') {
                 stopStream();
                 assemble();
+            } else if (why === 'pause') {
+                // The microphone off while paused: what is heard meanwhile is heard well (a wireless headset goes back
+                // to its good sound) and the browser does not say it is listening. It opens again before the count.
+                stopStream();
             }
             return;
         }
@@ -863,14 +873,117 @@
             return null;
         });
     };
+    // The microphone, as it comes, as a program for recording takes it: without what a browser does for a call (cancel
+    // the echo, take the noise away, raise and lower the level), which leaves a reading flat and the room coming and going
+    // with each word, so that a sound under it seems spoilt. The level is set once, afterwards (voiceedit.js). With more
+    // than one microphone, the one chosen here, kept in this device; if it is no longer there, the usual one.
+    // Kept by its id and its name: a browser may give it another id (a private window, cleared data), not another name.
+    var MIC = 'ayv-mic';
+    var micKept = function() {
+        try {
+            var kept = JSON.parse(window.localStorage.getItem(MIC) || '{}');
+            return kept && typeof kept === 'object' ? kept : {};
+        } catch (e) {
+            return {};
+        }
+    };
+    var micKeep = function(device) {
+        try {
+            window.localStorage.setItem(MIC, JSON.stringify({id: device.deviceId, label: device.label}));
+        } catch (e) {
+            // Not kept: this page still records with it.
+        }
+    };
+    var micAsked = function() {
+        var audio = {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}};
+        if (micKept().id) {
+            audio.deviceId = {ideal: micKept().id};
+        }
+        return {audio: audio};
+    };
+    var mics = document.getElementById('ayv-micros');
+    var micName = function(label) {
+        // The USB numbers some systems add to a name say nothing to anyone.
+        return label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
+    };
+    // The microphones as chips, only when there is more than one and the browser says their names (once allowed).
+    var listMics = function() {
+        if (!mics || !navigator.mediaDevices.enumerateDevices) {
+            return;
+        }
+        navigator.mediaDevices.enumerateDevices().then(function(all) {
+            var usual = all.filter(function(device) {
+                return device.kind === 'audioinput' && device.deviceId === 'default';
+            })[0];
+            var inputs = all.filter(function(device) {
+                return device.kind === 'audioinput' && device.label && device.deviceId &&
+                    device.deviceId !== 'default' && device.deviceId !== 'communications';
+            });
+            if (inputs.length < 2) {
+                mics.hidden = true;
+                return;
+            }
+            var kept = micKept();
+            var found = inputs.filter(function(device) {
+                return device.deviceId === kept.id;
+            })[0] || inputs.filter(function(device) {
+                return kept.label && device.label === kept.label;
+            })[0];
+            if (found && found.deviceId !== kept.id) {
+                micKeep(found);
+            }
+            var chosen = found ? found.deviceId : '';
+            if (!chosen) {
+                // The usual one: the system's, which Chrome lists apart as «default» with the group of the real one.
+                var same = usual ? inputs.filter(function(device) {
+                    return device.groupId === usual.groupId;
+                })[0] : null;
+                chosen = (same || inputs[0]).deviceId;
+            }
+            var box = document.getElementById('ayv-micros-chips');
+            var icon = mics.querySelector('.ayv-rec-icono-micro svg');
+            box.textContent = '';
+            inputs.forEach(function(device) {
+                var label = document.createElement('label');
+                var radio = document.createElement('input');
+                var word = document.createElement('span');
+                label.className = 'ayv-vp-chip';
+                radio.type = 'radio';
+                radio.name = 'ayv-mic';
+                radio.value = device.deviceId;
+                radio.checked = device.deviceId === chosen;
+                word.className = 'ayv-vp-word';
+                if (icon) {
+                    word.appendChild(icon.cloneNode(true));
+                }
+                word.appendChild(document.createTextNode(micName(device.label)));
+                radio.addEventListener('change', function() {
+                    micKeep(device);
+                    if (stream) {
+                        stopStream();
+                    }
+                });
+                label.appendChild(radio);
+                label.appendChild(word);
+                box.appendChild(label);
+            });
+            mics.hidden = false;
+        }).catch(function() {
+            mics.hidden = true;
+        });
+    };
+    if (mics && navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', listMics);
+    }
     // The microphone, asked for before the count: its question comes when the button is touched, not five seconds later.
     var openMic = function() {
         if (stream) {
             return Promise.resolve(stream);
         }
-        return navigator.mediaDevices.getUserMedia({audio: true}).then(function(s) {
+        return navigator.mediaDevices.getUserMedia(micAsked()).then(function(s) {
             stream = s;
             meter(stream);
+            listMics();
             return s;
         });
     };
@@ -1007,10 +1120,19 @@
     var fromPause = function() {
         stopListening();
         if (byPieces) {
-            counted(null, function() {
+            // The microphone was let go with the pause: it opens again before the count.
+            openMic().then(function() {
+                counted(null, function() {
+                    stopStream();
+                    view.state('pausa');
+                    pause.setAttribute('aria-pressed', 'true');
+                    word(pause.getAttribute('data-resume'));
+                });
+            }).catch(function() {
                 view.state('pausa');
                 pause.setAttribute('aria-pressed', 'true');
                 word(pause.getAttribute('data-resume'));
+                said.textContent = str.voicenomic || '';
             });
         } else if (recorder && recorder.state === 'paused') {
             recorder.resume();
@@ -1333,6 +1455,145 @@
             edit.draft.drop(draftKey);
             draftFound = null;
             view.state('listo');
+        });
+    }
+    listMics();
+    // A reading recorded elsewhere (a program for recording, a phone): read here, made into the library's sound (Opus,
+    // in this browser, nothing sent until it is ready) and from there the same as one recorded here: its ends cut, its
+    // voice levelled, heard with its sound under it and sent. Only where the browser can make Opus by itself.
+    var upload = byId('ayv-subir');
+    var canBring = !!(upload && edit && view && window.AudioEncoder && window.AudioData && window.OfflineAudioContext);
+    var bringing = false;
+    // How long a file lasts, from its start, before reading all of it: a long one is said before it takes the memory.
+    var lastsFor = function(file) {
+        return new Promise(function(resolve) {
+            var probe = new Audio();
+            var url = URL.createObjectURL(file);
+            var done = function(value) {
+                URL.revokeObjectURL(url);
+                resolve(value);
+            };
+            probe.preload = 'metadata';
+            probe.addEventListener('loadedmetadata', function() {
+                done(isFinite(probe.duration) ? probe.duration : 0);
+            }, {once: true});
+            probe.addEventListener('error', function() {
+                done(0);
+            }, {once: true});
+            probe.src = url;
+        });
+    };
+    // The sound as Opus packets, a second at a time, saying how far it has gone.
+    var encode = function(samples, rate) {
+        return new Promise(function(resolve, reject) {
+            var packets = [];
+            var head = null;
+            var encoder = new window.AudioEncoder({
+                output: function(chunk, meta) {
+                    var frame = new Uint8Array(chunk.byteLength);
+                    chunk.copyTo(frame);
+                    packets.push({time: chunk.timestamp / 1000, frame: frame});
+                    var given = meta && meta.decoderConfig ? meta.decoderConfig.description : null;
+                    if (!head && given) {
+                        head = given.buffer ? new Uint8Array(given.buffer, given.byteOffset, given.byteLength).slice()
+                            : new Uint8Array(given);
+                    }
+                },
+                error: reject,
+            });
+            encoder.configure({codec: 'opus', sampleRate: rate, numberOfChannels: 1, bitrate: BITS});
+            var at = 0;
+            var feed = function() {
+                while (at < samples.length && encoder.encodeQueueSize < 8) {
+                    var count = Math.min(rate, samples.length - at);
+                    var data = new window.AudioData({format: 'f32-planar', sampleRate: rate, numberOfFrames: count,
+                        numberOfChannels: 1, timestamp: Math.round(at / rate * 1000000), data: samples.subarray(at, at + count)});
+                    encoder.encode(data);
+                    data.close();
+                    at += count;
+                }
+                said.textContent = (str.voiceuploading || '').replace('{$a}', String(Math.floor(at / samples.length * 100)));
+                if (at < samples.length) {
+                    window.setTimeout(feed, 4);
+                    return;
+                }
+                encoder.flush().then(function() {
+                    encoder.close();
+                    resolve({packets: packets, head: head});
+                }, reject);
+            };
+            feed();
+        });
+    };
+    var bring = function(file) {
+        var rate = 48000;
+        bringing = true;
+        stopListening();
+        preview.pause();
+        hush();
+        because('');
+        said.textContent = (str.voiceuploading || '').replace('{$a}', '0');
+        return lastsFor(file).then(function(seconds) {
+            if (seconds > MAX + 1) {
+                throw new Error('long');
+            }
+            return file.arrayBuffer();
+        }).then(function(buffer) {
+            // Read at 48 kHz, whatever it came at, and as one voice: its channels together.
+            return new window.OfflineAudioContext(1, 1, rate).decodeAudioData(buffer);
+        }).then(function(audio) {
+            if (audio.duration > MAX + 1) {
+                throw new Error('long');
+            }
+            var mono = new Float32Array(audio.length);
+            for (var c = 0; c < audio.numberOfChannels; c++) {
+                var data = audio.getChannelData(c);
+                for (var i = 0; i < mono.length; i++) {
+                    mono[i] += data[i] / audio.numberOfChannels;
+                }
+            }
+            return encode(mono, rate);
+        }).then(function(got) {
+            if (!got.packets.length) {
+                throw new Error('empty');
+            }
+            var whole = edit.cut([edit.fromOpus(got.packets, 1, got.head)], 0, Infinity, 0);
+            // From here, as a reading recorded in one piece.
+            fresh(false);
+            mime = 'audio/webm;codecs=opus';
+            byPieces = true;
+            view.whole(false);
+            pieces = [whole.blob];
+            lengths = [whole.duration];
+            rec.hidden = true;
+            bringing = false;
+            assemble();
+            return whole;
+        }).catch(function(error) {
+            bringing = false;
+            said.textContent = error && error.message === 'long' ? (str.voiceuploadlong || '') : (str.voiceuploadbad || '');
+        });
+    };
+    if (canBring) {
+        document.querySelectorAll('.ayv-rec-subir-boton').forEach(function(button) {
+            button.hidden = false;
+            button.disabled = !!(consent && !consent.checked);
+            button.addEventListener('click', function() {
+                if (!bringing && !recording()) {
+                    upload.click();
+                }
+            });
+        });
+        var uploadHint = byId('ayv-subir-dice');
+        if (uploadHint) {
+            uploadHint.hidden = false;
+        }
+        upload.addEventListener('change', function() {
+            var file = upload.files && upload.files[0];
+            if (file) {
+                bring(file);
+            }
+            upload.value = '';
         });
     }
     // Recording again throws away what there is: it asks once more in its place (data-ayv-twice arms it after this).

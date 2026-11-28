@@ -269,6 +269,8 @@ shell::output($found['record']->title, $OUTPUT->render_from_template('local_oksi
         'pagecss' => (new moodle_url('/local/oksigeniaayvurenda/app/reader-page.css'))->out(false),
         'strings' => ['voicesending' => $str('voicesending'), 'voicesent' => $str('voicesent'),
             'voicepreparing' => $str('voicepreparing'),
+            'voiceuploading' => $str('voiceuploading'), 'voiceuploadbad' => $str('voiceuploadbad'),
+            'voiceuploadlong' => $str('voiceuploadlong'),
             'voicefailed' => $str('voicefailed'), 'voicenomic' => $str('voicenomic'), 'voicetime' => $str('voicetime'),
             'voicecut' => $str('voicecut'), 'voicelimit' => $str('voicelimit'),
             'voicelength' => $str('voicelength'), 'copied' => $str('voiceinvitecopied'), 'readpage' => $str('readpage'),

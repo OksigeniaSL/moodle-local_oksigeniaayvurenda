@@ -1891,6 +1891,22 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
         background: none;
         box-shadow: none;
     }
+    /* Without the plate, what is chosen before recording keeps a small one of its own, light in both modes. */
+    .ayv .ayv-voice .ayv-rec-fuente {
+        align-self: stretch;
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 18px;
+        background: var(--ayv-plate, #f3e9d6);
+        color: var(--ayv-plate-ink, #1e2b2a);
+    }
+    /* Far from the bar's «Grabar», it says what it is; the microphones, one under another, the whole width. */
+    .ayv .ayv-voice .ayv-rec-antes { display: block; margin: 0; font-family: var(--serif, "Literata", Georgia, serif); font-size: 1.1rem; font-weight: 600; }
+    .ayv .ayv-voice .ayv-rec-micros { justify-self: stretch; justify-items: stretch; text-align: left; }
+    .ayv .ayv-voice .ayv-rec-micros .ayv-vp-chips { flex-direction: column; align-items: stretch; }
+    .ayv .ayv-voice .ayv-rec-micros .ayv-vp-chip { display: flex; }
+    .ayv .ayv-voice .ayv-rec-micros .ayv-vp-word { flex: 1 1 auto; justify-content: flex-start; min-height: 3rem; text-align: left; }
+    .ayv .ayv-voice .ayv-rec-micros .ayv-vp-chip input:checked + .ayv-vp-word::after { margin-left: auto; }
     .ayv .ayv-voice .ayv-recorder.is-despues,
     .ayv .ayv-voice .ayv-recorder[data-estado="pausa"],
     .ayv .ayv-voice .ayv-recorder[data-estado="borrador"] {
@@ -16459,7 +16475,8 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
 .ayv .ayv-recorder[data-estado="borrador"] [data-en~="borrador"],
 .ayv .ayv-recorder[data-estado="cuenta"] [data-en~="cuenta"],
 .ayv .ayv-recorder[data-estado="grabando"] [data-en~="grabando"],
-.ayv .ayv-recorder[data-estado="pausa"] [data-en~="pausa"] { display: grid; }
+.ayv .ayv-recorder[data-estado="pausa"] [data-en~="pausa"],
+.ayv .ayv-recorder[data-estado="listo"] [data-en~="listo"] { display: grid; }
 .ayv .ayv-recorder[data-estado="borrador"] #ayv-rec,
 .ayv .ayv-recorder[data-estado="cuenta"] #ayv-rec,
 .ayv .ayv-recorder[data-estado="pausa"] .ayv-rec-row,
@@ -16556,6 +16573,32 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
 .ayv .ayv-rec-cuenta-n { position: relative; font-family: var(--title); font-size: 2.6rem; font-weight: 600; line-height: 1; }
 .ayv .ayv-rec-cuenta-dice { color: var(--ink-2); }
 .ayv .ayv-rec-cuenta-botones { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .75rem; }
+/* Before recording: which microphone, when there is more than one, and a reading recorded elsewhere, to bring in. */
+.ayv .ayv-rec-fuente { align-self: stretch; justify-items: center; gap: .5rem; margin-top: .4rem; text-align: center; }
+.ayv .ayv-rec-micros { display: grid; justify-items: center; gap: .35rem; margin-bottom: .3rem; }
+.ayv .ayv-rec-micros-t { margin: 0; color: var(--ink-2); font-size: .9rem; }
+.ayv .ayv-rec-micros .ayv-vp-chips { justify-content: center; }
+.ayv .ayv-rec-antes { display: none; }
+/* A microphone is a setting of «Grabar», not another action: the one chosen with a tint, its border and a check. */
+.ayv .ayv-rec-micros .ayv-vp-word { gap: .45rem; }
+.ayv .ayv-rec-micros .ayv-vp-word .ayv-icon { flex: none; width: 18px; height: 18px; }
+.ayv .ayv-rec-micros .ayv-vp-chip input:checked + .ayv-vp-word { border-color: var(--accent); background: #e2efe9; color: var(--accent); }
+.ayv .ayv-rec-micros .ayv-vp-chip input:checked + .ayv-vp-word::after {
+    content: "";
+    flex: none;
+    width: .32rem;
+    height: .62rem;
+    margin: 0 .1rem 0 .15rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-.08rem) rotate(45deg);
+}
+/* Recording and bringing a recording are two ways: an «or» between them, only when there is a microphone to choose. */
+.ayv .ayv-rec-o { display: flex; align-items: center; gap: .6rem; justify-self: stretch; margin: .1rem 0; color: var(--ink-2); font-size: .85rem; }
+.ayv .ayv-rec-o::before,
+.ayv .ayv-rec-o::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
+.ayv .ayv-rec-micros[hidden] + .ayv-rec-o { display: none; }
+.ayv .ayv-rec-subir-dice { margin: 0; }
 
 /* The pause: what is kept, «Seguir» as the record button, the two choices side by side, and «Terminar» quiet. */
 .ayv .ayv-rec-pausa { justify-items: center; gap: .7rem; width: 100%; text-align: center; }

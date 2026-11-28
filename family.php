@@ -130,6 +130,8 @@ shell::output(
             'strings' => ['voicesending' => $str('voicesending'), 'voicesent' => $str('voicefamilysent'),
                 'voicefailed' => $str('voicefailed'), 'voicenomic' => $str('voicenomic'), 'voicetime' => $str('voicetime'),
                 'voicecut' => $str('voicecut'), 'voicelimit' => $str('voicelimit'), 'voicepreparing' => $str('voicepreparing'),
+                'voiceuploading' => $str('voiceuploading'), 'voiceuploadbad' => $str('voiceuploadbad'),
+                'voiceuploadlong' => $str('voiceuploadlong'),
                 'voicelength' => $str('voicelength'), 'readpage' => $str('readpage')],
         ],
     ]
