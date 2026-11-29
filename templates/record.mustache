@@ -232,7 +232,7 @@
         {{#correct}}
         {{#notice}}<p class="ayv-notice" role="status">{{notice}}</p>{{/notice}}
         {{#error}}<p class="ayv-notice ayv-notice-error" role="alert">{{error}}</p>{{/error}}
-        <p><button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-fix-record">{{correctrecord}}</button></p>
+        <p><button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-fix-record" data-oks-anchor="record.fix">{{correctrecord}}</button></p>
         <dialog class="ayv-modal" id="ayv-fix-record" aria-labelledby="ayv-fix-record-title">
             <div class="ayv-modal-head"><h3 id="ayv-fix-record-title" class="ayv-section-title">{{correctrecord}}</h3>
                 <form method="dialog"><button class="ayv-modal-close" aria-label="{{correctclose}}">{{> local_oksigeniaayvurenda/icon_x}}</button></form></div>
@@ -270,7 +270,7 @@
             <li class="ayv-copy">
                 <span class="ayv-state ayv-state-{{state}}">{{statelabel}}</span>
                 <span class="ayv-copy-where">{{where}}{{#location}} · <strong>{{location}}</strong>{{/location}}</span>
-                {{#fix}}<button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-fix-copy-{{id}}">{{correctcopy}}</button>
+                {{#fix}}<button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-fix-copy-{{id}}" data-oks-anchor="record.copy">{{correctcopy}}</button>
                 <dialog class="ayv-modal" id="ayv-fix-copy-{{id}}" aria-labelledby="ayv-fix-copy-title-{{id}}">
                     <div class="ayv-modal-head"><h3 id="ayv-fix-copy-title-{{id}}" class="ayv-section-title">{{correctcopytitle}}</h3>
                         <form method="dialog"><button class="ayv-modal-close" aria-label="{{correctclose}}">{{> local_oksigeniaayvurenda/icon_x}}</button></form></div>

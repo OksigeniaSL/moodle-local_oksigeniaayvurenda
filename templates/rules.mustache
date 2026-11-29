@@ -80,7 +80,7 @@
     {{#inherited}}<p class="ayv-nr-frase">{{inherited}}</p>{{/inherited}}
     <ul class="ayv-nr-fichas">
         {{#cards}}
-        <li><article class="ayv-nr-ficha ayv-nr-ficha-{{colour}}" id="ayv-nr-norma-{{index}}" aria-labelledby="ayv-nr-norma-{{index}}-t">
+        <li><article class="ayv-nr-ficha ayv-nr-ficha-{{colour}}" data-oks-anchor="rules.card" id="ayv-nr-norma-{{index}}" aria-labelledby="ayv-nr-norma-{{index}}-t">
             <form id="{{form}}" method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="rule" value="{{index}}"></form>
             <header class="ayv-nr-ficha-cab"><h3 id="ayv-nr-norma-{{index}}-t">{{who}}</h3><span>{{what}}</span></header>
             {{#justsaved}}<p class="ayv-cf-guardado-fila"><span class="ayv-cf-guardado" role="status">{{savedword}}</span></p>{{/justsaved}}

@@ -84,7 +84,7 @@
     </form>
     {{/minor}}
     <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{id}}">
-        <div class="ayv-vp" role="radiogroup" aria-labelledby="ayv-lic-{{id}}"><p class="ayv-vp-title" id="ayv-lic-{{id}}"><b>{{voicelicence}}</b></p>
+        <div class="ayv-vp" role="radiogroup" aria-labelledby="ayv-lic-{{id}}" data-oks-anchor="voices.licence"><p class="ayv-vp-title" id="ayv-lic-{{id}}"><b>{{voicelicence}}</b></p>
             <div class="ayv-vp-chips">{{#licences}}<label class="ayv-vp-chip"><input type="radio" name="licence" value="{{value}}"{{#selected}} checked{{/selected}}><span class="ayv-vp-word">{{label}}</span></label>{{/licences}}</div>
             <details class="ayv-vp-otra"><summary>{{voicelicenceother}}</summary>
             <div class="ayv-vp-chips">{{#licencesother}}<label class="ayv-vp-chip"><input type="radio" name="licence" value="{{value}}"><span class="ayv-vp-word">{{label}}</span></label>{{/licencesother}}</div></details></div>
@@ -94,7 +94,7 @@
         <label class="ayv-field ayv-field-wide ayv-vp-firma">{{voicesignaturereview}} <span class="ayv-field-hint">{{voicesignaturereviewhint}}</span>
             <input type="text" name="signature" maxlength="60" value="{{signature}}"></label>
         {{#hasparts}}<input type="hidden" name="all" value="1">{{#parts}}<input type="hidden" name="parts[]" value="{{partid}}">{{/parts}}{{/hasparts}}
-        <p class="ayv-book-actions"><button type="submit" class="ayv-button" name="do" value="approve">{{approvelabel}}</button>
+        <p class="ayv-book-actions"><button type="submit" class="ayv-button" name="do" value="approve" data-oks-anchor="voices.approve">{{approvelabel}}</button>
             {{^hasparts}}<button type="submit" class="ayv-button ayv-button-quiet" name="do" value="reject">{{voicereject}}</button>{{/hasparts}}</p>
     </form>
 </section>

@@ -121,6 +121,7 @@ final class menu {
      * @return array[] key, url, label, current; and, for «More», groups (title, links: url, label, current).
      */
     public static function doors(\stdClass $library, int $userid): array {
+        global $DB;
         $url = fn(string $page) => (new \moodle_url('/local/oksigeniaayvurenda/' . $page, ['library' => $library->slug]))
             ->out(false);
         $here = self::here();
@@ -192,6 +193,21 @@ final class menu {
             }
             if ($shown) {
                 $groups[] = ['key' => $key, 'title' => skins::say((int) $library->entityid, $title), 'links' => $shown];
+            }
+        }
+        // The suggestions and doubts of this centre, for whoever answers them here: its keepers, or whoever looks after the site.
+        $scope = anchors::of_entity((int) $library->entityid);
+        if (proposals::can_read($userid, $scope, 'local_oksigeniaayvurenda')) {
+            $count = $DB->count_records(proposals::TABLE, ['component' => 'local_oksigeniaayvurenda', 'scope' => $scope,
+                'status' => 'new']);
+            $total += $count;
+            $link = ['url' => (new \moodle_url('/local/oksigeniaayvurenda/proposals.php', ['scope' => $scope]))->out(false),
+                'label' => $str('menuproposals'), 'current' => $here === 'proposals.php', 'count' => $count];
+            $at = array_search('waiting', array_column($groups, 'key'), true);
+            if ($at === false) {
+                array_unshift($groups, ['key' => 'waiting', 'title' => $str('menuattend'), 'links' => [$link]]);
+            } else {
+                $groups[$at]['links'][] = $link;
             }
         }
         if (challenges::tutored((int) $library->entityid, $userid)) {

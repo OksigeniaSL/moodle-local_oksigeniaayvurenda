@@ -75,7 +75,7 @@
 </header>
 <form method="post" action="{{action}}" enctype="multipart/form-data" class="ayv-imp-upload" data-busy="{{importreading}}">
     <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="step" value="upload">
-    <label class="ayv-imp-drop" data-ayv-drop>
+    <label class="ayv-imp-drop" data-oks-anchor="import.drop" data-ayv-drop>
         <span class="ayv-imp-fan" aria-hidden="true"><span class="ayv-cover ayv-cover-1"></span><span class="ayv-cover ayv-cover-0"></span><span class="ayv-cover ayv-cover-2"></span></span>
         <span class="ayv-imp-droptitle">{{importdrop}}</span>
         <span class="ayv-imp-dropor">{{importdropor}}</span>
@@ -103,7 +103,7 @@
             <h1 class="ayv-imp-title">{{importreviewtitle}}</h1>
             <p class="ayv-imp-lead">{{intro}}</p>
         </div>
-        <ul class="ayv-imp-figures">
+        <ul class="ayv-imp-figures" data-oks-anchor="import.figures">
             {{#figures}}<li><span class="ayv-imp-num">{{count}}</span> <span class="ayv-imp-figlabel">{{label}}</span></li>{{/figures}}
         </ul>
     </header>
@@ -144,7 +144,7 @@
     {{/abies}}
     {{#csv}}
     <div class="ayv-imp-panel ayv-imp-columns">
-        <div class="ayv-imp-columnshead">
+        <div class="ayv-imp-columnshead" data-oks-anchor="import.columns">
             <span class="ayv-imp-tick{{^allknown}} ayv-imp-tick-warn{{/allknown}}" aria-hidden="true">{{#allknown}}{{> local_oksigeniaayvurenda/icon_check}}{{/allknown}}{{^allknown}}{{> local_oksigeniaayvurenda/icon_circle_alert}}{{/allknown}}</span>
             <p class="ayv-imp-columnsline">{{line}}</p>
             <button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-imp-map">{{importcolumnsreview}}</button>
@@ -180,7 +180,7 @@
     {{/letters}}
     {{#tight}}<p class="ayv-notice" role="status">{{tight}}</p>{{/tight}}
     <div class="ayv-imp-go">
-        {{^cannot}}<button type="submit" class="ayv-button ayv-imp-gobutton">{{gowords}}</button>{{/cannot}}
+        {{^cannot}}<button type="submit" class="ayv-button ayv-imp-gobutton" data-oks-anchor="import.go">{{gowords}}</button>{{/cannot}}
         <button type="submit" class="ayv-button ayv-button-quiet" name="step" value="cancel" data-nobusy>{{importcancel}}</button>
         {{^cannot}}<p class="ayv-imp-safe">{{safe}}</p>{{/cannot}}
     </div>
@@ -193,7 +193,7 @@
             <h1 class="ayv-imp-title">{{importdonetitle}}</h1>
             {{#said}}{{> local_oksigeniaayvurenda/bubble}}{{/said}}
         </div>
-        <ul class="ayv-imp-figures">
+        <ul class="ayv-imp-figures" data-oks-anchor="import.figures">
             {{#figures}}<li><span class="ayv-imp-num">{{count}}</span> <span class="ayv-imp-figlabel">{{label}}</span></li>{{/figures}}
         </ul>
     </header>

@@ -36,7 +36,7 @@
     <div class="ayv-readers-head">
         <h1 class="ayv-results-title">{{heading}}</h1>
         {{#notice}}<p class="ayv-notice" role="status">{{notice}}</p>{{/notice}}
-        <p class="ayv-readers-sum">{{summary}}</p>
+        <p class="ayv-readers-sum" data-oks-anchor="readers.summary">{{summary}}</p>
     </div>
     {{#bring}}<a class="ayv-button ayv-button-quiet" href="{{url}}">{{label}}</a>{{/bring}}
 </header>
@@ -62,7 +62,7 @@
     {{#none}}<p class="ayv-empty">{{none}}</p>{{/none}}
     <ul class="ayv-people ayv-people-grid">
     {{#people}}
-        <li class="ayv-person">
+        <li class="ayv-person" data-oks-anchor="readers.person">
             <span class="ayv-person-face" aria-hidden="true">{{#photo}}<img src="{{photo}}" alt="">{{/photo}}{{^photo}}{{initial}}{{/photo}}</span>
             <span class="ayv-person-text"><a class="ayv-person-name" href="{{url}}">{{name}}</a>
             <span class="ayv-person-card">{{group}}</span></span>
@@ -86,7 +86,7 @@
 {{#people.0}}
 <ul class="ayv-people ayv-people-grid">
 {{#people}}
-    <li class="ayv-person">
+    <li class="ayv-person" data-oks-anchor="readers.person">
         <span class="ayv-person-face" aria-hidden="true">{{#photo}}<img src="{{photo}}" alt="">{{/photo}}{{^photo}}{{initial}}{{/photo}}</span>
         <span class="ayv-person-text"><a class="ayv-person-name" href="{{url}}">{{name}}</a>
         <span class="ayv-person-card"><span class="ayv-sr">{{cardlabel}}: </span>{{cardcode}}</span></span>

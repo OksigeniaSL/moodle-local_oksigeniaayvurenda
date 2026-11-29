@@ -52,13 +52,13 @@
 <nav class="ayv-tabs" aria-label="{{heading}}">{{#tabs}}<a class="ayv-tab" href="{{url}}"{{#current}} aria-current="page"{{/current}}>{{label}}</a>{{/tabs}}</nav>
 {{#oncandidates}}
 {{> local_oksigeniaayvurenda/life }}
-<ul class="ayv-weed-reasons">
+<ul class="ayv-weed-reasons" data-oks-anchor="weed.reasons">
     {{#reasons}}<li><a class="ayv-weed-reason ayv-weed-reason-{{key}}{{#empty}} ayv-weed-reason-empty{{/empty}}" href="{{url}}"{{#current}} aria-current="true"{{/current}}>
         <span class="ayv-weed-count">{{count}}</span> <span class="ayv-weed-label">{{label}}</span> <span class="ayv-weed-hint">{{hint}}</span></a></li>{{/reasons}}
 </ul>
 {{#refine}}
 {{! «Afinar», in sight: each choice a link that shows (a view), the chosen one aria-current. }}
-<section class="ayv-ex-afinar" aria-label="{{weedrefine}}">
+<section class="ayv-ex-afinar" data-oks-anchor="weed.refine" aria-label="{{weedrefine}}">
     <div class="ayv-cf-fila"><span class="ayv-cf-rotulo">{{weedunused}}</span><span class="ayv-cf-chapas">{{#unused}}<a class="ayv-cf-chapa" href="{{url}}"{{#selected}} aria-current="true"{{/selected}}>{{label}}</a>{{/unused}}</span></div>
     {{#before}}<div class="ayv-cf-numero ayv-ex-antes"><span class="ayv-cf-rotulo">{{weedbefore}}</span><span class="ayv-cf-paso" role="group" aria-label="{{weedbefore}}"><a class="ayv-cf-menos" href="{{lessurl}}" aria-label="{{lesslabel}}">−</a><span class="ayv-cf-cifra">{{#year}}<b>{{year}}</b>{{/year}}{{^year}}{{anyyear}}{{/year}}</span><a class="ayv-cf-mas" href="{{moreurl}}" aria-label="{{morelabel}}">+</a></span>
         {{#year}}<a class="ayv-cf-chapa ayv-sd-ninguno" href="{{anyurl}}">{{anyyear}}</a>{{/year}}</div>{{/before}}
@@ -89,7 +89,7 @@
 </div>
 {{/hasrows}}
 {{#box}}
-<aside class="ayv-ex-caja" id="ayv-ex-caja" aria-labelledby="ayv-ex-caja-t">
+<aside class="ayv-ex-caja" id="ayv-ex-caja" data-oks-anchor="weed.box" aria-labelledby="ayv-ex-caja-t">
     <div class="ayv-ex-carton" aria-hidden="true"><span class="ayv-ex-solapa ayv-ex-solapa-i"></span><span class="ayv-ex-solapa ayv-ex-solapa-d"></span>
         <span class="ayv-ex-frente"><small>{{weedboxword}}</small><b>{{count}}</b></span></div>
     <h2 class="ayv-ex-caja-t" id="ayv-ex-caja-t">{{countlabel}}</h2>

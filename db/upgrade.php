@@ -1013,6 +1013,41 @@ function xmldb_local_oksigeniaayvurenda_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112702, 'local', 'oksigeniaayvurenda');
     }
 
+    if ($oldversion < 2026112900) {
+        // The suggestions and «No entiendo algo», from the common kit: proposals, notes on the pieces and their help,
+        // each in the scope of its centre.
+        if (!$dbman->table_exists('local_oksigeniaayvurenda_proposal')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_oksigeniaayvurenda_proposal');
+        }
+        $table = new xmldb_table('local_oksigeniaayvurenda_proposal');
+        // Since Marandu 0.76.0, what each mark rounds; since 0.77.0, the piece of a doubt and its answer.
+        foreach (
+            [new xmldb_field('anchors', XMLDB_TYPE_TEXT, null, null, null, null, null, 'marks'),
+                new xmldb_field('piece', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'anchors'),
+                new xmldb_field('noteid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'piece')] as $field
+        ) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        foreach (['local_oksigeniaayvurenda_note', 'local_oksigeniaayvurenda_help'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        // Since Marandu 0.80.0, the scope of each: a centre of a site that several share (README, «Ámbitos»).
+        foreach (
+            ['local_oksigeniaayvurenda_proposal' => 'noteid', 'local_oksigeniaayvurenda_note' => 'timemissed',
+                'local_oksigeniaayvurenda_help' => 'timemodified'] as $name => $after
+        ) {
+            $field = new xmldb_field('scope', XMLDB_TYPE_CHAR, '100', null, null, null, null, $after);
+            if (!$dbman->field_exists(new xmldb_table($name), $field)) {
+                $dbman->add_field(new xmldb_table($name), $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026112900, 'local', 'oksigeniaayvurenda');
+    }
+
     return true;
 }
 

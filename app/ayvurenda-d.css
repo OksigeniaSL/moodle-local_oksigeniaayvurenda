@@ -976,3 +976,22 @@ html[data-bs-theme="dark"] .ayv [data-group="shelves"] { --g: #b8915f; }
 .ayv .mrdp-capa .btn-secondary { background: var(--paper2); color: var(--ink); }
 .ayv .mrdp-capa .btn-outline-secondary { border-color: var(--line); color: var(--accent); }
 .ayv .mrdp-capa :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+/* «Sugerencias» and «No entiendo algo», the piece of the common kit: it takes its colours from Bootstrap's, which the
+   library's pages do not load, so here it gets the library's, light and dark. In the dark the accent is light, and the
+   words on it go dark. */
+.ayv .sg-boton, .ayv .sg-capa, .ayv .sg-recibe, .ayv .sg-avisos, .ayv .sg-captura, .ayv .sg-notas {
+    --bs-body-bg: var(--surface);
+    --bs-body-color: var(--ink);
+    --bs-secondary-color: var(--ayv-muted);
+    --bs-border-color: var(--line);
+    --bs-tertiary-bg: var(--paper2);
+    --bs-primary: var(--accent);
+}
+html[data-bs-theme="dark"] .ayv .sg-boton, html[data-bs-theme="dark"] .ayv .sg-capa,
+html[data-bs-theme="dark"] .ayv .sg-recibe, html[data-bs-theme="dark"] .ayv .sg-avisos,
+html[data-bs-theme="dark"] .ayv .sg-captura, html[data-bs-theme="dark"] .ayv .sg-notas {
+    --sg-accent-ink: var(--paper);
+}
+/* Its buttons in the library's letter: Moodle's own pages give it to every button, the library's do not. */
+.ayv .sg-capa button, .ayv .sg-capa textarea, .ayv .sg-notas button, .ayv .sg-notas textarea { font-family: inherit; }

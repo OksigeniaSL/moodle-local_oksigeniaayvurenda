@@ -81,11 +81,12 @@ final class provider_test extends provider_testcase {
 
     /**
      * The metadata names the tables, the messages, the files of the daily copies and covers, the places the copies go out
-     * to, and the look of the card the reader chose.
+     * to, the look of the card the reader chose, and the suggestions, notes and helps of the common kit with the receiver
+     * of Oksigenia.
      */
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('local_oksigeniaayvurenda'))->get_collection();
-        $this->assertCount(47, $items);
+        $this->assertCount(51, $items);
     }
 
     /**

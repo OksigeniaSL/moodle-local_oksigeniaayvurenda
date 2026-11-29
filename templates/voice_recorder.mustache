@@ -108,7 +108,7 @@
         </div>
     </div>
     {{/backdrops}}
-    <div class="ayv-rec-controls">
+    <div class="ayv-rec-controls" data-oks-anchor="voice.record">
         <p class="ayv-rec-resumen"{{#backdrops}} data-sound="{{backdropchip}}"{{/backdrops}}><b class="ayv-rec-resumen-parte"></b><span class="ayv-rec-resumen-fondo"></span></p>
         <button type="button" class="ayv-rec-big" id="ayv-rec" {{#consent}}disabled{{/consent}}><span class="ayv-rec-dot">{{> local_oksigeniaayvurenda/icon_mic}}</span><span class="ayv-rec-word">{{voicerecord}}</span></button>
         <div class="ayv-rec-fuente" data-en="listo">
@@ -119,7 +119,7 @@
                 <span class="ayv-rec-icono-micro" hidden>{{> local_oksigeniaayvurenda/icon_mic}}</span>
             </div>
             <p class="ayv-rec-o" aria-hidden="true"><span>{{#str}} voiceor, local_oksigeniaayvurenda {{/str}}</span></p>
-            <button type="button" class="ayv-line-button ayv-rec-con-icono ayv-rec-subir-boton" hidden {{#consent}}disabled{{/consent}}>{{> local_oksigeniaayvurenda/icon_upload}}<span>{{#str}} voiceupload, local_oksigeniaayvurenda {{/str}}</span></button>
+            <button type="button" class="ayv-line-button ayv-rec-con-icono ayv-rec-subir-boton" data-oks-anchor="voice.upload" hidden {{#consent}}disabled{{/consent}}>{{> local_oksigeniaayvurenda/icon_upload}}<span>{{#str}} voiceupload, local_oksigeniaayvurenda {{/str}}</span></button>
             <p class="ayv-field-hint ayv-rec-subir-dice" id="ayv-subir-dice" hidden>{{#str}} voiceuploadhint, local_oksigeniaayvurenda {{/str}}</p>
             <input type="file" id="ayv-subir" accept="audio/*,.wav,.mp3,.flac,.ogg,.oga,.opus,.m4a,.aac,.webm" hidden>
         </div>
@@ -139,7 +139,7 @@
             <p class="ayv-rec-trozos-cuenta"><b class="ayv-rec-trozos-n"></b> <span class="ayv-rec-trozos-t"></span> <span class="ayv-rec-trozos-max">{{calm.piecesmax}}</span></p>
             <div class="ayv-rec-tira" aria-hidden="true"></div>
         </div>
-        <div class="ayv-rec-pausa" id="ayv-pausa" data-en="pausa" role="group" aria-labelledby="ayv-pausa-t">
+        <div class="ayv-rec-pausa" id="ayv-pausa" data-oks-anchor="voice.pause" data-en="pausa" role="group" aria-labelledby="ayv-pausa-t">
             <p class="ayv-rec-pausa-titulo" id="ayv-pausa-t">{{#str}} voicepaused, local_oksigeniaayvurenda {{/str}}</p>
             <p class="ayv-rec-pausa-guarda">{{#str}} voicedraftkept, local_oksigeniaayvurenda {{/str}}</p>
             <div class="ayv-rec-trozos" data-one="{{#str}} voicepiece, local_oksigeniaayvurenda {{/str}}" data-many="{{calm.pieces}}">
@@ -160,7 +160,7 @@
         <div class="ayv-rec-cabecera"><p class="ayv-rec-titulo" id="ayv-rec-titulo" data-says="{{aftertitle}}"></p>
             <button type="button" class="ayv-rec-cambiar" aria-expanded="false"><span class="ayv-rec-cambiar-ancho">{{#parts}}{{#str}} voicechangepartsound, local_oksigeniaayvurenda {{/str}}{{/parts}}{{^parts}}{{#str}} voicechangesound, local_oksigeniaayvurenda {{/str}}{{/parts}}</span><span class="ayv-rec-cambiar-movil">{{#str}} voicechangesound, local_oksigeniaayvurenda {{/str}}</span></button></div>
         <p class="ayv-rec-nota" id="ayv-rec-nota" role="status"></p>
-        <div class="ayv-rec-recorte" id="ayv-recorte" data-seconds="{{calm.trimseconds}}">
+        <div class="ayv-rec-recorte" id="ayv-recorte" data-oks-anchor="voice.trim" data-seconds="{{calm.trimseconds}}">
             <div class="ayv-rec-entera"><svg class="ayv-rec-onda" id="ayv-onda" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ayv-rec-cabeza" aria-hidden="true"></span></div>
             <p class="ayv-rec-dura" id="ayv-dura-t" data-says="{{calm.length}}"></p>
         </div>
@@ -169,7 +169,7 @@
             <p><b id="ayv-oir-t"></b><span class="ayv-rec-oir-dice"></span></p>
         </div>
         <p class="ayv-rec-nivel ayv-rec-junta" id="ayv-nivel" hidden data-same="{{#str}} voicelevelsame, local_oksigeniaayvurenda {{/str}}" data-up="{{#str}} voicelevelup, local_oksigeniaayvurenda {{/str}}" data-upmore="{{#str}} voicelevelupmore, local_oksigeniaayvurenda {{/str}}" data-down="{{#str}} voiceleveldown, local_oksigeniaayvurenda {{/str}}" data-downmore="{{#str}} voiceleveldownmore, local_oksigeniaayvurenda {{/str}}">{{> local_oksigeniaayvurenda/icon_volume}}<span class="ayv-rec-nivel-dice"></span></p>
-        <div class="ayv-rec-mejora ayv-rec-junta" id="ayv-mejora" hidden>
+        <div class="ayv-rec-mejora ayv-rec-junta" id="ayv-mejora" data-oks-anchor="voice.polish" hidden>
             <button type="button" class="ayv-rec-mejora-boton" id="ayv-mejora-boton" aria-pressed="true" aria-describedby="ayv-mejora-dice"><span class="ayv-rec-interruptor" aria-hidden="true"></span><span class="ayv-rec-mejora-t">{{#str}} voicepolish, local_oksigeniaayvurenda {{/str}}</span></button>
             <p class="ayv-rec-mejora-dice" id="ayv-mejora-dice">{{#str}} voicepolishhint, local_oksigeniaayvurenda {{/str}} <span id="ayv-mejora-estado" role="status"></span></p>
         </div>
@@ -214,7 +214,7 @@
         <p class="ayv-book-actions">
             <button type="button" class="ayv-button" id="ayv-send" disabled>{{voicesend}}</button>
             <button type="button" class="ayv-button ayv-button-quiet" id="ayv-again" data-ayv-twice="{{voiceagainsure}}">{{voiceagain}}</button>
-            <button type="button" class="ayv-button ayv-button-quiet ayv-rec-subir-boton" hidden>{{#str}} voiceuploadother, local_oksigeniaayvurenda {{/str}}</button>
+            <button type="button" class="ayv-button ayv-button-quiet ayv-rec-subir-boton" data-oks-anchor="voice.upload" hidden>{{#str}} voiceuploadother, local_oksigeniaayvurenda {{/str}}</button>
         </p>
     </div>
     <p class="ayv-field-hint" id="ayv-voice-said" role="status"></p>

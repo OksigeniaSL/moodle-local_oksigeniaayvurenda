@@ -17,7 +17,7 @@
 namespace local_oksigeniaayvurenda\local;
 
 /**
- * «Propose an improvement»: for whoever works in the library, and only where the site has Oksigenia Marandu.
+ * «Sugerencias» and «No entiendo algo»: for whoever works in the library, with the piece the plugin carries.
  *
  * @package    local_oksigeniaayvurenda
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -66,8 +66,8 @@ final class improve_test extends \advanced_testcase {
     }
 
     /**
-     * Without Marandu, or for who does not work here, the page has no trace of it; with it, the button goes in «More» and
-     * at the end of the page, and the data that Marandu reads is on the page. Never inside a guided help's frame.
+     * For who does not work here, the page has no trace of it; for who does, the button goes in «More» and at the end of
+     * the page, and the data its piece reads is on the page, with or without Marandu. Never inside a guided help's frame.
      */
     public function test_on_the_page(): void {
         global $PAGE;
@@ -79,22 +79,23 @@ final class improve_test extends \advanced_testcase {
             shell::output('Prueba «uno»', '<p>Algo</p>', $library);
             return (string) ob_get_clean();
         };
-        $api = '\local_oksigeniamarandu\api';
-        $there = class_exists($api) && method_exists($api, 'proposal_assets');
         $this->setUser($this->getDataGenerator()->create_user());
         $this->assertNull(improve::assets($library, (int) $GLOBALS['USER']->id));
         $this->assertStringNotContainsString('data-marandu-proposal', $page());
         $this->setAdminUser();
-        $this->assertSame($there, improve::assets($library, (int) $GLOBALS['USER']->id) !== null);
+        $this->assertNotNull(improve::assets($library, (int) $GLOBALS['USER']->id));
         $this->assertNull(improve::assets(null, (int) $GLOBALS['USER']->id));
         $html = $page();
-        $this->assertSame($there ? 2 : 0, substr_count($html, 'data-marandu-proposal="local_oksigeniaayvurenda"'));
-        $this->assertSame($there ? 1 : 0, substr_count($html, 'id="marandu-proposal"'));
+        // Its own piece, with or without Marandu on the site: in «More» and at the end of the page, and its data once.
+        $this->assertSame(2, substr_count($html, 'data-marandu-proposal="local_oksigeniaayvurenda"'));
+        $this->assertSame(1, substr_count($html, 'id="marandu-proposal"'));
+        $this->assertStringContainsString('/local/oksigeniaayvurenda/proposal/proposal.js', $html);
+        $this->assertStringContainsString('data-notes-service="local_oksigeniaayvurenda_notes"', $html);
+        $this->assertStringContainsString('data-screen="Prueba «uno»"', $html);
+        // The administrator looks after the site: they answer in every scope.
+        $this->assertStringContainsString('data-keeper="1"', $html);
         $_GET['help'] = 1;
         $this->assertStringNotContainsString('data-marandu-proposal', $page());
         unset($_GET['help']);
-        if ($there) {
-            $this->assertStringContainsString('data-screen="Prueba «uno»"', $html);
-        }
     }
 }

@@ -122,4 +122,20 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_oksigeniaayvurenda_proposal_send' => [
+        'classname' => \local_oksigeniaayvurenda\external\proposal_send::class,
+        'description' => 'A proposal of improvement of a tool, with the picture of its screen.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniaayvurenda:propose',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
+    'local_oksigeniaayvurenda_notes' => [
+        'classname' => \local_oksigeniaayvurenda\external\notes::class,
+        'description' => '«No entiendo algo»: the notes on the pieces of a page, the help of a piece, and pinning notes.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniaayvurenda:propose',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
 ];

@@ -62,7 +62,7 @@
     <p class="ayv-field-hint">{{designhint}}</p>
     {{! Each stage its row, and its designs as small cards: the one touched is saved for that stage (do=design, one
         stage), the chosen one pressed. Who cannot manage sees the chosen ones only. }}
-    <div class="ayv-cp-disenos">
+    <div class="ayv-cp-disenos" data-oks-anchor="cards.designs">
     {{#designrows}}
         <div class="ayv-cp-fila">
             <span class="ayv-cf-rotulo">{{label}}</span>
@@ -153,7 +153,7 @@
 </div>
 {{#nobody}}<p class="ayv-empty">{{nobody}}</p>{{/nobody}}
 {{#cando}}
-<form method="post" action="{{pageurl}}" class="ayv-cards-go" data-busy="{{makebusy}}" data-busyhint="{{makebusyhint}}">
+<form method="post" action="{{pageurl}}" class="ayv-cards-go" data-oks-anchor="cards.go" data-busy="{{makebusy}}" data-busyhint="{{makebusyhint}}">
     <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="make">
     <button type="submit" class="ayv-button">{{makelabel}}</button>
     {{#makehint}}<p class="ayv-field-hint">{{makehint}}</p>{{/makehint}}

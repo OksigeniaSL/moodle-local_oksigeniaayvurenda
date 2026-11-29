@@ -58,7 +58,7 @@
 <h1 class="ayv-results-title">{{heading}}</h1>
 <p>{{intro}}</p>
 </div>
-<nav class="ayv-in-fichas" aria-label="{{reportsnav}}">
+<nav class="ayv-in-fichas" data-oks-anchor="reports.sheets" aria-label="{{reportsnav}}">
 {{#tabs}}<a class="ayv-in-ficha" href="{{url}}" {{#current}}aria-current="page"{{/current}}><span class="ayv-in-larga">{{label}}</span><span class="ayv-in-corta">{{short}}</span></a>{{/tabs}}
 </nav>
 <section class="ayv-in-hoja{{#overall}} ayv-eg{{/overall}}">
@@ -71,7 +71,7 @@
 {{#period}}
 <div class="ayv-in-periodo" role="group" aria-labelledby="ayv-in-p">
     <span class="ayv-sr" id="ayv-in-p">{{label}}</span>
-    <div class="ayv-in-periodos">{{#sheets}}<a class="ayv-in-p{{#other}} ayv-in-p-otro{{/other}}" href="{{url}}"{{#current}} aria-current="true"{{/current}}><b>{{name}}</b><span>{{dates}}</span></a>{{/sheets}}</div>
+    <div class="ayv-in-periodos" data-oks-anchor="reports.periods">{{#sheets}}<a class="ayv-in-p{{#other}} ayv-in-p-otro{{/other}}" href="{{url}}"{{#current}} aria-current="true"{{/current}}><b>{{name}}</b><span>{{dates}}</span></a>{{/sheets}}</div>
     {{#strip}}<div class="ayv-in-meses" id="ayv-in-meses"><p class="ayv-cf-nota">{{{prompt}}}</p>
         <div class="ayv-in-cursos">{{#earlier}}<a class="ayv-in-curso" href="{{url}}" rel="prev"><span aria-hidden="true">‹</span> {{name}}</a>{{/earlier}}<b class="ayv-in-curso-este">{{year}}</b>{{#later}}<a class="ayv-in-curso" href="{{url}}" rel="next">{{name}} <span aria-hidden="true">›</span></a>{{/later}}</div>
         <div class="ayv-in-tira">{{#months}}{{#url}}<a class="ayv-in-m{{#first}} ayv-in-m-desde{{/first}}" href="{{url}}">{{label}}</a>{{/url}}{{^url}}<span class="ayv-in-m ayv-in-m-no">{{label}}</span>{{/url}}{{/months}}</div>
@@ -81,7 +81,7 @@
 {{#never}}
 <div class="ayv-in-desde" role="group" aria-labelledby="ayv-in-{{key}}">
     <span class="ayv-in-desde-rotulo" id="ayv-in-{{key}}">{{label}}</span>
-    <div class="ayv-in-periodos">{{#options}}<a class="ayv-in-p ayv-in-a" href="{{url}}"{{#current}} aria-current="true"{{/current}}><b>{{name}}</b></a>{{/options}}</div>
+    <div class="ayv-in-periodos" data-oks-anchor="reports.periods">{{#options}}<a class="ayv-in-p ayv-in-a" href="{{url}}"{{#current}} aria-current="true"{{/current}}><b>{{name}}</b></a>{{/options}}</div>
 </div>
 {{/never}}
 {{#overall}}{{> local_oksigeniaayvurenda/report_overall }}{{/overall}}

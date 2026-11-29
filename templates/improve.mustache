@@ -19,13 +19,19 @@
     @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
-    «Propose an improvement»: the piece of Oksigenia Marandu opens it (data-marandu-proposal), with the name of the screen.
+    «Sugerencias» and «No entiendo algo»: the piece of the common kit the plugin carries opens it (data-marandu-proposal,
+    its name in the kit), with the name of the screen, the tool and its version, its services, how many notes it has and
+    whether this person answers in the scope of the page.
 
     Context variables required for this template:
-    * screen - the title of the page
-    * label - what the button says, in Marandu's words
+    * screen, label - the screen and the word of the button
+    * tool, release - the tool and its version, which go with what does not work
+    * service, notesservice - the services of the piece in this plugin
+    * notes - how many notes the tool has; keeper - 1 if this person answers in this scope
 
     Example context (json):
-    { "screen": "Mostrador", "label": "Proponer una mejora" }
+    { "screen": "Mostrador", "label": "Sugerencias", "tool": "Ayvurenda", "release": "1.10.0",
+      "service": "local_oksigeniaayvurenda_proposal_send", "notesservice": "local_oksigeniaayvurenda_notes", "notes": 0,
+      "keeper": "1" }
 }}
-<button type="button" class="ayv-improve" data-marandu-proposal="local_oksigeniaayvurenda" data-screen="{{screen}}">{{> local_oksigeniaayvurenda/icon_message_text}} <span>{{label}}</span></button>
+<button type="button" class="ayv-improve" data-marandu-proposal="local_oksigeniaayvurenda" data-screen="{{screen}}" data-tool="{{tool}}" data-release="{{release}}" data-service="{{service}}" data-notes-service="{{notesservice}}" data-notes="{{notes}}" data-keeper="{{keeper}}">{{> local_oksigeniaayvurenda/icon_message_text}} <span>{{label}}</span></button>

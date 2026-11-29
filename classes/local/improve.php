@@ -17,36 +17,34 @@
 namespace local_oksigeniaayvurenda\local;
 
 /**
- * «Propose an improvement» on the screens of the staff and the tutors, where the site has Oksigenia Marandu: the person
- * marks on a picture of what they see what they would change, and whoever the site chose hears of it.
+ * «Sugerencias» and «No entiendo algo» on the screens of the staff and the tutors, with the piece of the common kit that
+ * the plugin carries (proposals, notes): the person marks on a picture of what they see what they would change, or rounds
+ * what they do not understand and gets its help first; whoever manages the library of that centre hears of it.
  *
  * @package    local_oksigeniaayvurenda
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class improve {
-    /** The piece of Oksigenia Marandu that every tool of the site shares. */
-    private const API = '\local_oksigeniamarandu\api';
+    /** The tool, as the piece knows it. */
+    private const COMPONENT = 'local_oksigeniaayvurenda';
 
     /**
      * What the piece needs on this page: its script, its styles and the data to print.
      *
      * @param \stdClass|null $library
      * @param int $userid
-     * @return array|null Null where there is nothing to offer: no Marandu, or neither staff nor tutor here.
+     * @return array|null Null where there is nothing to offer: neither staff nor tutor here.
      */
     public static function assets(?\stdClass $library, int $userid): ?array {
-        if (!$library || !class_exists(self::API) || !method_exists(self::API, 'proposal_assets')) {
-            return null;
-        }
-        if (!self::works_here($library, $userid)) {
+        if (!$library || !self::works_here($library, $userid)) {
             return null;
         }
         try {
-            return (self::API)::proposal_assets();
+            return proposals::assets();
         } catch (\Throwable $e) {
-            // Another plugin never stops the library.
-            debugging('Ayvurenda could not add «Propose an improvement»: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            // The piece never stops the library.
+            debugging('Ayvurenda could not add «Sugerencias»: ' . $e->getMessage(), DEBUG_DEVELOPER);
             return null;
         }
     }
@@ -78,16 +76,25 @@ class improve {
     }
 
     /**
-     * The button, with the name of the screen it is on.
+     * The button, with the name of the screen it is on and what the piece reads from it: the tool and its version, its
+     * services, how many notes it has and whether this person answers in the scope of this page.
      *
      * @param string $screen The title of the page.
      * @return string
      */
     public static function button(string $screen): string {
-        global $OUTPUT;
+        global $OUTPUT, $PAGE, $USER;
+        $userid = (int) ($USER->id ?? 0);
+        $scope = proposals::scope(self::COMPONENT, $userid, $PAGE->has_set_url() ? $PAGE->url->out(false) : qualified_me());
         return $OUTPUT->render_from_template('local_oksigeniaayvurenda/improve', [
-            'screen' => $screen,
-            'label' => get_string('proposal:button', 'local_oksigeniamarandu'),
+            'screen' => clean_param($screen, PARAM_TEXT),
+            'label' => get_string('proposal:button', self::COMPONENT),
+            'tool' => proposals::tool_name(self::COMPONENT),
+            'release' => proposals::release(self::COMPONENT),
+            'service' => self::COMPONENT . '_proposal_send',
+            'notesservice' => self::COMPONENT . '_notes',
+            'notes' => notes::count(self::COMPONENT),
+            'keeper' => proposals::can_read($userid, $scope, self::COMPONENT) ? '1' : '0',
         ]);
     }
 }

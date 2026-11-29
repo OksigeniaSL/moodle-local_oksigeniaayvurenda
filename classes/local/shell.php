@@ -273,7 +273,7 @@ final class shell {
         // On a page of no library (the list of them), the menu of the one this person works in: it never goes away.
         $menufor = $library ?: menu::home((int) ($USER->id ?? 0));
         $doors = $menufor ? menu::doors($menufor, (int) ($USER->id ?? 0)) : [];
-        // The button «Propose an improvement», where the site has it, for whoever works here; not inside a guided help's frame.
+        // The suggestions and «No entiendo algo», for whoever works here; not inside a guided help's frame.
         $improve = optional_param('help', 0, PARAM_BOOL) ? null : improve::assets($menufor ?: null, (int) ($USER->id ?? 0));
         if (!$menufor && access::can('local/oksigeniaayvurenda:manage', null)) {
             $doors[] = ['key' => 'libraries', 'url' => $base . 'libraries.php', 'label' => $str('navlibraries'),
@@ -290,7 +290,8 @@ final class shell {
                 $badge = !empty($door['count']) ? ' <span class="ayv-badge" aria-hidden="true">' . (int) $door['count']
                     . '</span><span class="ayv-sr">' . $str('menuwaiting', (int) $door['count']) . '</span>' : '';
                 $nav .= '<button type="button" class="ayv-nav ayv-nav-more' . $on . ($badge ? ' ayv-nav-waiting' : '')
-                    . '" data-ayv-open="ayv-more" aria-haspopup="dialog">' . s($door['label']) . $badge . '</button>';
+                    . '" data-ayv-open="ayv-more" data-oks-anchor="menu.more" aria-haspopup="dialog">' . s($door['label'])
+                    . $badge . '</button>';
                 $parts = '';
                 foreach ($door['groups'] as $group) {
                     $items = '';

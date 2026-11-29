@@ -42,7 +42,7 @@
 <h1 class="ayv-results-title">{{heading}}</h1>
 {{#notice}}<p class="ayv-notice" role="status">{{notice}}</p>{{/notice}}
 {{^only}}<nav class="ayv-tabs" aria-label="{{heading}}">{{#tabs}}<a class="ayv-tab" href="{{url}}"{{#current}} aria-current="page"{{/current}}>{{label}}</a>{{/tabs}}</nav>
-<ul class="ayv-weed-reasons ayv-late-spans">
+<ul class="ayv-weed-reasons ayv-late-spans" data-oks-anchor="late.spans">
     {{#spans}}<li><a class="ayv-weed-reason ayv-late-span-{{key}}{{#alarm}} ayv-late-span-old{{/alarm}}" href="{{url}}"{{#current}} aria-current="true"{{/current}}><span class="ayv-weed-count">{{count}}</span> <span class="ayv-weed-label">{{label}}</span></a></li>{{/spans}}
 </ul>{{/only}}
 {{> local_oksigeniaayvurenda/life }}
@@ -74,14 +74,14 @@
     <h2 class="ayv-cf-estante-t" id="{{id}}">{{stage}}</h2>
     <div class="ayv-rt-clases">
     {{#groups}}
-    <article class="ayv-late-group ayv-rt-clase ayv-rt-tono-{{tone}}" aria-labelledby="{{gid}}">
+    <article class="ayv-late-group ayv-rt-clase ayv-rt-tono-{{tone}}" aria-labelledby="{{gid}}" data-oks-anchor="late.class">
         <header class="ayv-rt-cab">
             {{#face}}<span class="ayv-tu-cara ayv-tu-cara-{{colour}} ayv-rt-cara" aria-hidden="true">{{#photo}}<img src="{{photo}}" alt="">{{/photo}}{{^photo}}{{initials}}{{/photo}}</span>{{/face}}
             {{^face}}<span class="ayv-tu-cara ayv-tu-cara-falta ayv-rt-cara" aria-hidden="true">?</span>{{/face}}
             <span class="ayv-rt-quien"><b class="ayv-late-name" id="{{gid}}">{{heading}}</b>
                 <span class="ayv-rt-tutor">{{tutorline}}</span>
                 <span class="ayv-late-summary ayv-late-summary-{{tone}}">{{summary}}</span></span>
-            <div class="ayv-rt-botones">
+            <div class="ayv-rt-botones" data-oks-anchor="late.tell">
                 {{#tell}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="group" value="{{group}}">
                     <button type="submit" class="ayv-button" name="do" value="tell">{{tell}}</button></form>{{/tell}}
                 {{#remind}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="reader" value="{{readerid}}">

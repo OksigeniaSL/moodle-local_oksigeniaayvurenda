@@ -124,6 +124,9 @@ final class copies {
         'digitalread' => 'where each person goes in a digital book, by Moodle account',
         'mailstop' => 'the «no more mail» of an adult without an account is a hash of an address, kept by the site that sent',
         'move' => 'what is needed to undo a move of copies for a while, not the places they are in now',
+        'proposal' => 'suggestions about the tool, with pictures of screens, belong to whoever looks after the site',
+        'note' => 'notes pinned on the screens are the site\'s, kept by scope, not data of the library',
+        'help' => 'the help a piece got from an answer, and its counts, is the site\'s',
     ];
 
     /**

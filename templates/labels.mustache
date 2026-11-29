@@ -95,11 +95,11 @@
 <div class="ayv-et-elige">
     <section class="ayv-et-paso" aria-labelledby="ayv-et-que">
         <h2 id="ayv-et-que">{{kindtitle}}</h2>
-        <div class="ayv-et-tipos">
+        <div class="ayv-et-tipos" data-oks-anchor="labels.kinds">
             {{#kinds}}<a class="ayv-et-tipo" href="{{url}}"{{#current}} aria-current="true"{{/current}}><span class="ayv-et-muestra{{^iscode}} ayv-et-muestra-tej{{/iscode}}" aria-hidden="true">{{#iscode}}<span class="ayv-et-e ayv-et-cod"><small>{{library}}</small><span class="ayv-et-codigo">{{{svg}}}</span><b>{{code}}</b><small>{{booktitle}}</small></span>{{/iscode}}{{^iscode}}<span class="ayv-et-e ayv-et-tej">{{#lines}}{{#top}}<b>{{line}}</b>{{/top}}{{^top}}<span>{{line}}</span>{{/top}}{{/lines}}</span>{{/iscode}}</span><b>{{name}}</b><span>{{sub}}</span></a>{{/kinds}}
         </div>
     </section>
-    <section class="ayv-et-paso" aria-labelledby="ayv-et-de" id="ayv-et-dias">
+    <section class="ayv-et-paso" aria-labelledby="ayv-et-de" id="ayv-et-dias" data-oks-anchor="labels.days">
         <h2 id="ayv-et-de">{{whichtitle}}</h2>
         <div class="ayv-cf-chapas">{{#whiches}}{{#url}}<a class="ayv-cf-chapa" href="{{url}}"{{#current}} aria-current="true"{{/current}}>{{label}}</a>{{/url}}{{^url}}<span class="ayv-et-callada">{{label}}</span>{{/url}}{{/whiches}}</div>
         {{#days}}
@@ -142,7 +142,7 @@
         <a class="ayv-cf-enlace" href="{{adjusturl}}">{{adjustlabel}}</a>
     </div>
     {{#paper}}
-    <div class="ayv-et-papel{{#letter}} ayv-et-papel-carta{{/letter}}" style="--c: {{cols}}; --r: {{rows}};">{{#cells}}<a class="ayv-et-celda{{#first}} ayv-et-primera{{/first}}" href="{{url}}"{{#first}} aria-current="true"{{/first}}><span class="ayv-sr">{{aria}}</span><span class="ayv-et-e{{#used}} ayv-et-usada{{/used}}{{#spine}} ayv-et-tej{{/spine}}{{#code}} ayv-et-cod{{/code}}" aria-hidden="true">{{#spine}}{{#lines}}{{#top}}<b>{{line}}</b>{{/top}}{{^top}}<span>{{line}}</span>{{/top}}{{/lines}}{{/spine}}{{#code}}<small>{{library}}</small><small>{{title}}</small><span class="ayv-et-codigo">{{{svg}}}</span>{{/code}}</span></a>{{/cells}}</div>
+    <div data-oks-anchor="labels.sheet" class="ayv-et-papel{{#letter}} ayv-et-papel-carta{{/letter}}" style="--c: {{cols}}; --r: {{rows}};">{{#cells}}<a class="ayv-et-celda{{#first}} ayv-et-primera{{/first}}" href="{{url}}"{{#first}} aria-current="true"{{/first}}><span class="ayv-sr">{{aria}}</span><span class="ayv-et-e{{#used}} ayv-et-usada{{/used}}{{#spine}} ayv-et-tej{{/spine}}{{#code}} ayv-et-cod{{/code}}" aria-hidden="true">{{#spine}}{{#lines}}{{#top}}<b>{{line}}</b>{{/top}}{{^top}}<span>{{line}}</span>{{/top}}{{/lines}}{{/spine}}{{#code}}<small>{{library}}</small><small>{{title}}</small><span class="ayv-et-codigo">{{{svg}}}</span>{{/code}}</span></a>{{/cells}}</div>
     {{/paper}}
     <p class="ayv-cf-nota">{{note}}</p>
     {{/haslabels}}

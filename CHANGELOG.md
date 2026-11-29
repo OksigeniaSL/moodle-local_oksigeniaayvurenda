@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.10.0 (2026-11-29)
+
+- **«Sugerencias» without Marandu**: the button at the foot of «More» and at the end of each page, for the staff, whoever
+  keeps a library and the tutors, now carries its own piece (the common kit of Oksigenia), so it is there on any site,
+  with or without Marandu. An idea or something that does not work, marked on a picture of the screen; the answer goes
+  back to whoever proposed it, and what is about the tool and not the centre can be passed on to Oksigenia with a button.
+- **«No entiendo algo»**: whoever does not understand a part of a screen rounds it, and gets first the help of that part
+  (the steps of «How do I…?» that matter there, in the words of the centre, and its guided help when it has one); if that
+  is not enough, they ask whoever manages the library, who answers and chooses whether the answer stays pinned on that part
+  for everyone and whether it becomes its help. 41 parts of the desk, adding books, a record, labels, cards, late books,
+  holds, readers, importing, reports, weeding, rules, voices, places, recording and «More» have a name of their own.
+- **Each centre apart on a shared site**: notes, doubts and suggestions stay in the centre of their page, and go to whoever
+  manages the library of that centre; «Suggestions and questions» in «More» is their page, with what waits.
+- «How do I…?» on recording a book says the whole of it now: the count, the pause with «Hear the last bit» and «Read the
+  last piece again», the handles, «Improve the voice» and «Upload a recording».
+
 ## 1.9.0 (2026-11-28)
 
 - **Ten more pieces of music for the soft sound under a reading**: three of piano, three Celtic, two ethereal and two of

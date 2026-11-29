@@ -301,6 +301,7 @@
         var list = el('ul', 'ayv-reader-loans');
         reader.loans.forEach(function(loan) {
             var item = el('li', loan.late ? 'ayv-loan ayv-loan-late' : 'ayv-loan');
+            item.setAttribute('data-oks-anchor', 'desk.loan');
             item.appendChild(el('span', 'ayv-loan-title', loan.title));
             item.appendChild(el('span', 'ayv-loan-due', loan.late || loan.due));
             // The book just lent gets its date stamped: it falls big and blurred and sets sharp.
@@ -326,6 +327,7 @@
                 b.disabled = true;
                 choose({action: 'lost', loanid: loan.id, readerid: reader.id}, loan.title);
             }));
+            item.lastChild.setAttribute('data-oks-anchor', 'desk.lost');
             if (more) {
                 item.appendChild(more);
             }
@@ -442,6 +444,7 @@
             undo('returned');
         } else if (answer.kind === 'returned' && answer.loanid) {
             var notes = el('div', 'ayv-notes');
+            notes.setAttribute('data-oks-anchor', 'desk.notes');
             ['loved', 'unfinished', 'more'].forEach(function(note, index) {
                 var chip = button(str['note' + note], 'ayv-note', function(b) {
                     var on = b.getAttribute('aria-pressed') !== 'true';

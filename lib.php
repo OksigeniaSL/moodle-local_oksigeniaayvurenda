@@ -37,6 +37,19 @@
  */
 function local_oksigeniaayvurenda_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $USER;
+    // The picture of a suggestion, from the common kit: only for whoever reads the suggestions of its scope.
+    if ($context->contextlevel == CONTEXT_SYSTEM && $filearea === \local_oksigeniaayvurenda\local\proposals::AREA) {
+        require_login();
+        if (!\local_oksigeniaayvurenda\local\proposals::can_read_id((int) $USER->id, (int) $args[0])) {
+            return false;
+        }
+        $itemid = (int) array_shift($args);
+        $file = get_file_storage()->get_file($context->id, 'local_oksigeniaayvurenda', $filearea, $itemid, '/', array_pop($args));
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        send_stored_file($file, 0, 0, $forcedownload, ['cacheability' => 'private'] + $options);
+    }
     $areas = ['copies', 'filecopies', 'cover', 'coverdraft', 'digital', 'libraryimage', 'portrait', 'cardlogo', 'reviewdrawing',
         'reviewvoice'];
     if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, $areas, true)) {
@@ -291,4 +304,35 @@ function local_oksigeniaayvurenda_extend_navigation_course(navigation_node $navi
         'local_oksigeniaayvurenda_readings',
         new pix_icon('i/book', '')
     );
+}
+
+/**
+ * The help of each named piece of the screens (data-oks-anchor), for «I don't understand something».
+ *
+ * @param string $ambito The scope of the page, as local_oksigeniaayvurenda_oks_ambito() gave it; '' if not known.
+ * @return array[] By the name of the piece: titulo, texto and, if it has one, pasos.
+ */
+function local_oksigeniaayvurenda_oks_ayudas(string $ambito = ''): array {
+    return \local_oksigeniaayvurenda\local\anchors::helps($ambito);
+}
+
+/**
+ * The scope of a page for someone, so that what a centre pins, asks or proposes stays in that centre on a shared site.
+ *
+ * @param int $userid
+ * @param string $pagina The address of the page.
+ * @return string
+ */
+function local_oksigeniaayvurenda_oks_ambito(int $userid, string $pagina): string {
+    return \local_oksigeniaayvurenda\local\anchors::scope($userid, $pagina);
+}
+
+/**
+ * Who answers the doubts and reads the proposals of a scope: whoever manages the library of that centre.
+ *
+ * @param string $ambito
+ * @return int[]
+ */
+function local_oksigeniaayvurenda_oks_personas(string $ambito): array {
+    return \local_oksigeniaayvurenda\local\anchors::people($ambito);
 }

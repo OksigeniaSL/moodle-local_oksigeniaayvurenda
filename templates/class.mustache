@@ -71,7 +71,7 @@
     {{#canchoose}}<form id="ayv-bc-reto-{{index}}" method="post" action="{{action}}#ayv-class-{{index}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="group" value="{{group}}"></form>
     <h3 class="ayv-section-title">{{choose}}</h3>
     <p class="ayv-field-hint">{{choosehint}}</p>
-    <ul class="ayv-bc-retos">{{#kinds}}<li><button type="submit" form="ayv-bc-reto-{{index}}" name="challenge" value="{{value}}" class="ayv-bc-reto-carta{{#off}} ayv-bc-sin-reto{{/off}}" aria-pressed="{{#checked}}true{{/checked}}{{^checked}}false{{/checked}}" data-elegido="{{chosen}}"><b>{{label}}</b><span>{{phrase}}</span>{{#steps}}{{> local_oksigeniaayvurenda/garland}}{{/steps}}</button></li>{{/kinds}}</ul>{{/canchoose}}
+    <ul class="ayv-bc-retos" data-oks-anchor="myclass.challenge">{{#kinds}}<li><button type="submit" form="ayv-bc-reto-{{index}}" name="challenge" value="{{value}}" class="ayv-bc-reto-carta{{#off}} ayv-bc-sin-reto{{/off}}" aria-pressed="{{#checked}}true{{/checked}}{{^checked}}false{{/checked}}" data-elegido="{{chosen}}"><b>{{label}}</b><span>{{phrase}}</span>{{#steps}}{{> local_oksigeniaayvurenda/garland}}{{/steps}}</button></li>{{/kinds}}</ul>{{/canchoose}}
     {{#booklets}}
     <div class="ayv-lb-banda">
         <span class="ayv-lb-hojas" aria-hidden="true"><span></span><span></span><span>{{{bandmedal}}}<i></i><i></i></span></span>
