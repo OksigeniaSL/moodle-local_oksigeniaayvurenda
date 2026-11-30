@@ -653,15 +653,15 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
     display: grid;
     gap: .5rem;
     padding: .75rem 1rem;
+    --ayv-mark: var(--green2);
     background: var(--surface);
-    border-left: 8px solid var(--green2);
     border-radius: 10px;
-    box-shadow: 0 1px 3px rgba(15, 58, 51, .12);
+    box-shadow: inset 0 0 0 2px var(--ayv-mark), 0 1px 3px rgba(15, 58, 51, .12);
 }
 
-.ayv .ayv-sound-look { border-left-color: var(--sun); }
+.ayv .ayv-sound-look { --ayv-mark: var(--sun); }
 
-.ayv .ayv-sound-no { border-left-color: var(--coral); background: var(--no-bg); }
+.ayv .ayv-sound-no { --ayv-mark: var(--coral); background: var(--no-bg); }
 
 .ayv .ayv-line-text { margin: 0; font-size: 1.15rem; font-weight: 700; }
 
@@ -703,8 +703,8 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
     gap: .5rem 1rem;
     padding: .6rem .9rem;
     background: var(--paper2);
-    border-left: 8px solid var(--sun);
     border-radius: 12px;
+    box-shadow: inset 0 0 0 2px var(--sun);
 }
 
 .ayv .ayv-hand-books { flex: 1 1 14rem; min-width: 0; display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
@@ -806,7 +806,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
     background: var(--paper2);
 }
 
-.ayv .ayv-notice { padding: .75rem 1rem; background: var(--notice-bg); border-left: 6px solid var(--green2); border-radius: 8px; }
+.ayv .ayv-notice { padding: .75rem 1rem; background: var(--notice-bg); border-radius: 8px; box-shadow: inset 0 0 0 2px var(--green2); }
 
 .ayv .ayv-sources { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
 /* The class's island: layers of the same size, one on top of another, as they are drawn. */
@@ -952,7 +952,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
 .ayv .ayv-book-source { font-size: .9rem; color: var(--accent); }
 
 .ayv .ayv-book-existing { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 1rem;
-    background: var(--notice-bg); border-left: 6px solid var(--sun); border-radius: 8px; }
+    background: var(--notice-bg); border-radius: 8px; box-shadow: inset 0 0 0 2px var(--sun); }
 
 .ayv .ayv-book-existing[hidden], .ayv .ayv-book-manual[hidden], .ayv [hidden].ayv-field { display: none; }
 
@@ -1058,7 +1058,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
 /* Softer by its colour, not by opacity, so that a button inside (Listen) keeps its contrast. */
 .ayv .ayv-field-hint { font-size: .85rem; color: color-mix(in srgb, currentColor 80%, transparent); }
 
-.ayv .ayv-notice-error { border-left-color: var(--coral); background: var(--no-bg); }
+.ayv .ayv-notice-error { box-shadow: inset 0 0 0 2px var(--coral); background: var(--no-bg); }
 
 /* The guided help. */
 .ayv .ayv-help-stage { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 2px var(--green2); }
@@ -1253,8 +1253,6 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
     border-bottom: .3mm solid var(--ayv-print-accent);
     font-size: 6.6pt;
     font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-printcard-who .ayv-printcard-name {
@@ -1339,7 +1337,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
 
 .ayv .ayv-label p { margin: 0; line-height: 1.15; }
 
-.ayv .ayv-label-library { font-size: 7pt; text-transform: uppercase; letter-spacing: .04em; }
+.ayv .ayv-label-library { font-size: 7pt; }
 
 .ayv .ayv-label-title { font-size: 8.5pt; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2;
     -webkit-box-orient: vertical; overflow: hidden; }
@@ -1811,8 +1809,6 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
         margin: 0 0 .4rem;
         color: var(--ink-2);
         font-size: .8rem;
-        letter-spacing: .06em;
-        text-transform: uppercase;
     }
     .ayv .ayv-voice > .ayv-vp .ayv-vp-chips {
         display: flex;
@@ -2939,7 +2935,7 @@ html[data-bs-theme="dark"] { scrollbar-color: rgba(143, 211, 193, .35) transpare
 }
 .ayv .ayv-featured:hover { transform: translateY(-2px); }
 .ayv .ayv-featured-text { display: grid; gap: .5rem; justify-items: start; position: relative; z-index: 1; }
-.ayv .ayv-featured-kind { font-size: .95rem; opacity: .9; text-transform: uppercase; letter-spacing: .08em; }
+.ayv .ayv-featured-kind { font-size: .95rem; opacity: .9; }
 .ayv .ayv-featured-name { font-family: var(--title); font-weight: 700; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; }
 .ayv .ayv-featured-motto { font-size: 1.15rem; opacity: .95; }
 .ayv .ayv-featured .ayv-button { margin-top: .75rem; background: var(--surface); color: var(--accent); }
@@ -3076,8 +3072,6 @@ html[data-bs-theme="dark"] .ayv .ayv-featured .ayv-button { background: var(--pa
     margin: 0;
     font-size: .8rem;
     font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
     color: var(--accent);
 }
 .ayv .ayv-entity-head .ayv-section-title { margin: 0; }
@@ -3645,7 +3639,7 @@ html[data-bs-theme="dark"] .ayv .ayv-spine-gap .ayv-spine { background: transpar
 .ayv .ayv-lectern-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
 @keyframes ayv-lectern-turn { from { transform: rotateY(88deg); } to { transform: rotateY(22deg); } }
 @keyframes ayv-lectern-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ayv-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ayv-sheet-in { from { opacity: 0; } to { opacity: 1; } }
 /* The record: the books beside it, a short shelf. */
 .ayv .ayv-bookcase-mini { --u: 6px; width: fit-content; max-width: 100%; }
 .ayv .ayv-beside { margin-top: 1.5rem; }
@@ -3760,7 +3754,7 @@ html[data-bs-theme="dark"] .ayv .ayv-cromo-missing .ayv-cromo-band { color: #b3b
 .ayv .ayv-door-art { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .ayv .ayv-door-img { grid-column: 2; grid-row: 1; width: 100%; height: 100%; min-height: 18rem; object-fit: cover; }
 .ayv .ayv-door-in { grid-column: 1; grid-row: 1; padding: clamp(1.25rem, 4vw, 2.5rem); }
-.ayv .ayv-door-kicker { margin: 0; font-size: .85rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ayv .ayv-door-kicker { margin: 0; font-size: .85rem; font-weight: 700; }
 .ayv .ayv-door-name { margin: .2rem 0 .35rem; font: 600 clamp(1.8rem, 4vw, 2.8rem)/1.1 var(--title); }
 .ayv .ayv-door-motto { margin: 0 0 1.1rem; font-size: 1.15rem; }
 .ayv .ayv-door-search { display: flex; gap: .5rem; margin: 0; }
@@ -3852,7 +3846,7 @@ html[data-bs-theme="dark"] .ayv.ayv-embed {
 .ayv .ayv-postersheet { display: grid; grid-template-rows: 1fr 1fr; width: 210mm; height: 297mm; margin: 0 auto 1rem; background: #fff; color: #1e2b2a; box-shadow: 0 1px 6px rgba(0, 0, 0, .15); }
 .ayv .ayv-poster { display: flex; flex-direction: column; margin: 8mm 10mm; border: 1.5mm solid var(--place); border-radius: 6mm; overflow: hidden; background: #fbf6ec; }
 .ayv .ayv-poster-band { padding: 6mm 9mm 5mm; background: var(--place); color: var(--place-ink); }
-.ayv .ayv-poster-library { margin: 0; font: 700 11pt/1.2 var(--text); letter-spacing: .04em; text-transform: uppercase; }
+.ayv .ayv-poster-library { margin: 0; font: 700 11pt/1.2 var(--text); }
 .ayv .ayv-poster-name { margin: 1mm 0 0; font: 600 34pt/1.05 var(--title); overflow-wrap: anywhere; }
 .ayv .ayv-poster-body { display: flex; flex: 1; gap: 8mm; align-items: center; padding: 6mm 9mm; }
 .ayv .ayv-poster-qr { flex: none; width: 52mm; height: 52mm; padding: 2mm; background: #fff; border-radius: 2mm; }
@@ -4313,7 +4307,7 @@ html[data-bs-theme="dark"] .ayv .ayv-memoir { --bar: var(--accent); }
 .ayv .ayv-roll-gone,
 .ayv .ayv-roll-complete { margin: .25rem 0 0; font-size: .95rem; }
 .ayv .ayv-roll-complete { color: var(--accent); font-weight: 700; }
-.ayv .ayv-roll-label { margin: .6rem 0 .3rem; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ayv .ayv-roll-label { margin: .6rem 0 .3rem; font-size: .85rem; font-weight: 700; }
 .ayv .ayv-roll-books { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .ayv .ayv-roll-book { padding: .2rem .6rem; border-radius: 8px; background: var(--notice-bg); font-size: .9rem; }
 .ayv .ayv-roll-book-missing { background: none; box-shadow: inset 0 0 0 1.5px var(--late); }
@@ -4460,7 +4454,7 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
 }
 .ayv .ayv-profile-face img { width: 100%; height: 100%; object-fit: cover; }
 .ayv .ayv-profile-who { display: grid; gap: .4rem; min-width: 0; }
-.ayv .ayv-profile-type { margin: 0; font-size: .82rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.ayv .ayv-profile-type { margin: 0; font-size: .82rem; font-weight: 700; color: var(--accent); }
 .ayv .ayv-profile-name { margin: 0; font-family: var(--title); font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
 .ayv .ayv-profile-gone { margin: 0; font-weight: 700; color: var(--late); }
 .ayv .ayv-profile-facts { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0; padding: 0; list-style: none; color: var(--soft); }
@@ -4470,7 +4464,7 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
 .ayv .ayv-profile-drawing { display: grid; justify-items: center; gap: .3rem; font-size: .85rem; font-weight: 700; color: var(--accent); }
 .ayv .ayv-profile-drawing svg { width: 7.5rem; height: 7.5rem; }
 .ayv .ayv-profile-code { display: grid; justify-items: center; gap: .15rem; padding: .5rem .8rem; border-radius: 12px; background: #fff; color: #1e2b2a; }
-.ayv .ayv-profile-codelabel { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5f6b67; }
+.ayv .ayv-profile-codelabel { font-size: .72rem; font-weight: 700; color: #5f6b67; }
 .ayv .ayv-profile-barcode svg { display: block; width: 9rem; height: 2.4rem; }
 .ayv .ayv-profile-codetext { font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 .ayv .ayv-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
@@ -4579,8 +4573,8 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
 }
 /* The desk without a network: a band that says how many scans wait, and their lines. */
 .ayv .ayv-desk-offline { margin: .6rem 0 0; padding: .55rem .9rem; border-radius: 12px; background: var(--sun); color: #1e2b2a; font-weight: 700; }
-.ayv .ayv-line-offline { border-left: 4px solid var(--sun); }
-.ayv .ayv-line-online { border-left: 4px solid var(--green2); }
+.ayv .ayv-line-offline { --ayv-mark: var(--sun); }
+.ayv .ayv-line-online { --ayv-mark: var(--green2); }
 /* The readings of a course: by topic, each book with its cover, required or recommended, the teacher's word and whether
    it is free and where; for the library, what the courses ask of it, the shortest first. */
 .ayv .ayv-readings-intro { margin: .25rem 0 1rem; }
@@ -4650,9 +4644,9 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
     padding: .8rem 1rem;
     border-radius: var(--radius);
     background: var(--surface);
-    border-left: 4px solid var(--line);
+    box-shadow: inset 0 0 0 2px var(--ayv-demand-mark, var(--line));
 }
-.ayv .ayv-demand-short { border-left-color: var(--late); }
+.ayv .ayv-demand-short { --ayv-demand-mark: var(--late); }
 .ayv .ayv-demand-title { font-weight: 700; color: var(--ink); }
 .ayv .ayv-demand-courses { grid-column: 1; font-size: .92rem; }
 .ayv .ayv-demand-facts { grid-column: 1; font-size: .92rem; }
@@ -4682,7 +4676,7 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
 .ayv .ayv-dig-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: center; margin: 0 0 1.25rem; }
 .ayv .ayv-dig-cover { width: 5.5rem; padding: 0; }
 .ayv .ayv-dig-who .ayv-results-title { margin: 0; }
-.ayv .ayv-dig-eyebrow { margin: 0 0 .2rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.ayv .ayv-dig-eyebrow { margin: 0 0 .2rem; font-size: .8rem; font-weight: 700; color: var(--accent); }
 .ayv .ayv-dig-authors { margin: .15rem 0 .5rem; font-weight: 700; color: var(--accent); }
 .ayv .ayv-dig-intro { margin: 0; }
 .ayv .ayv-dig-grid {
@@ -4740,8 +4734,6 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
     color: #fbf6ec;
     font-weight: 700;
     font-size: .82rem;
-    letter-spacing: .06em;
-    text-transform: uppercase;
 }
 .ayv .ayv-dig-format-pdf { background: #a3321e; }
 .ayv .ayv-dig-format-audio { background: #3f6e8c; }
@@ -5181,7 +5173,7 @@ html[data-bs-theme="dark"] .ayv .ayv-late-spans .ayv-late-span-mid .ayv-weed-cou
 .ayv .ayv-readers-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: .75rem; }
 .ayv .ayv-readers-head .ayv-results-title { margin-bottom: .1rem; }
 .ayv .ayv-readers-sum { margin: 0; color: color-mix(in srgb, currentColor 80%, transparent); }
-.ayv .ayv-readers-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 1rem; padding: .75rem 1rem; border-left: 4px solid var(--sun); border-radius: var(--radius); background: var(--surface); }
+.ayv .ayv-readers-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 1rem; padding: .75rem 1rem; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 2px var(--sun); }
 .ayv .ayv-readers-bandtext { flex: 1 1 20rem; min-width: 0; }
 .ayv .ayv-readers-find { display: flex; gap: .5rem; margin: 0 0 1.5rem; }
 .ayv .ayv-readers-find input[type="search"] { flex: 1 1 auto; width: 0; min-height: 44px; padding: .4rem .85rem; font: inherit; color: var(--ink); border: 2px solid var(--line); border-radius: 999px; background: var(--surface); }
@@ -5320,7 +5312,7 @@ html[data-bs-theme="dark"] .ayv .ayv-late-spans .ayv-late-span-mid .ayv-weed-cou
 }
 
 /* What the memory says to whoever works: at the altas and in the year's report. */
-.ayv .ayv-book-memory { margin: .5rem 0 0; padding: .35rem 0 .35rem .75rem; border-left: 3px solid var(--sun); font-style: italic; }
+.ayv .ayv-book-memory { margin: .5rem 0 0; padding: .35rem .75rem; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--sun); font-style: italic; }
 .ayv .ayv-memoir-story { display: flex; align-items: flex-start; gap: 1rem; margin: 0 0 1.5rem; padding: 1.1rem 1.25rem; border-radius: var(--radius); background: var(--surface); }
 .ayv .ayv-memoir-story p { margin: 0; }
 .ayv .ayv-memoir-storyface { flex: none; width: 72px; height: 72px; border-radius: 50%; background: #f3e6cc; object-fit: cover; object-position: top; }
@@ -5834,7 +5826,7 @@ html[data-bs-theme="dark"] .ayv .ayv-late-spans .ayv-late-span-mid .ayv-weed-cou
 }
 /* A little life on a staff screen (local\life): its own good news, under the desk's three pennants. */
 .ayv .ayv-life { margin: 1rem 0; padding: .75rem 1rem .85rem; border-radius: var(--radius); background: var(--paper2); }
-.ayv .ayv-life-lead { display: flex; gap: .6rem; align-items: center; margin: 0 0 .35rem; font-weight: 700; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.ayv .ayv-life-lead { display: flex; gap: .6rem; align-items: center; margin: 0 0 .35rem; font-weight: 700; font-size: .82rem; color: var(--accent); }
 .ayv .ayv-life-items { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; line-height: 1.45; }
 .ayv .ayv-life-items a { text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .ayv .ayv-libcard-week { margin: 0; color: var(--accent); font-weight: 600; font-size: .92rem; }
@@ -6118,7 +6110,7 @@ html[data-bs-theme="dark"] .ayv .ayv-late-spans .ayv-late-span-mid .ayv-weed-cou
    fall big and blurred and set sharp, a little askew, in uneven ink. The card that comes lands on the desk. */
 .ayv .ayv-loan-stamp,
 .ayv .ayv-line-stamp { display: inline-block; margin-left: .6rem; padding: .05rem .45rem; border: 2px solid currentColor;
-    border-radius: 4px; font: 700 .78rem/1.25 var(--text); letter-spacing: .05em; text-transform: uppercase;
+    border-radius: 4px; font: 700 .78rem/1.25 var(--text);
     transform: rotate(-6deg); opacity: .88; }
 /* Dark enough to read at its ink's .88: 4.8 to 1 on the card. */
 .ayv .ayv-loan-stamp { color: #a3452f; }
@@ -6604,8 +6596,6 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
     font-family: var(--title);
     font-size: 1.25rem;
     font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
     box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .2);
 }
 
@@ -6792,7 +6782,6 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
     color: var(--muted);
     font-size: .75rem;
     font-weight: 700;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-cf-hoja b {
@@ -10952,8 +10941,6 @@ html[data-bs-theme="dark"] .ayv .ayv-pq-flor .ayv-pq-entra {
 .ayv .ayv-pj-placa small {
     font-size: .75rem;
     font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-pj-cuerpo {
@@ -11737,8 +11724,6 @@ html[data-bs-theme="dark"] .ayv .ayv-challenge-clock-prisa {
     font-family: var(--title);
     font-size: 1.05rem;
     font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-ct-carton-cab img {
@@ -11898,8 +11883,6 @@ html[data-bs-theme="dark"] .ayv .ayv-challenge-clock-prisa {
 .ayv .ayv-ct-sello small {
     font-size: .45rem;
     font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-ct-sello b {
@@ -11983,16 +11966,12 @@ html[data-bs-theme="dark"] .ayv .ayv-challenge-clock-prisa {
 .ayv .ayv-ct-llena-sello small {
     font-size: .7rem;
     font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-ct-llena-sello b {
     font-family: var(--title);
     font-size: clamp(1.4rem, 5vw, 2rem);
-    letter-spacing: .04em;
     line-height: 1.1;
-    text-transform: uppercase;
 }
 
 /* ---------- The reader: the card beside what it is and how it goes ---------- */
@@ -12762,8 +12741,6 @@ html[data-bs-theme="dark"] .ayv .ayv-challenge-clock-prisa {
 .ayv .ayv-cc-numero small {
     font-size: .62rem;
     font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-cc-numero b {
@@ -13005,8 +12982,6 @@ html[data-bs-theme="dark"] .ayv .ayv-challenge-clock-prisa {
     color: var(--accent);
     font-size: .9rem;
     font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-cc-autor {
@@ -13297,8 +13272,6 @@ html[data-bs-theme="dark"] .ayv .ayv-challenge-clock-prisa {
     font-family: "Literata", Georgia, serif;
     font-size: 13pt;
     font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
 }
 
 .ayv-cc-etiqueta-cab img {
@@ -13316,7 +13289,6 @@ html[data-bs-theme="dark"] .ayv .ayv-challenge-clock-prisa {
 
 .ayv-cc-etiqueta-numero small {
     font-size: 16pt;
-    letter-spacing: .04em;
 }
 
 .ayv-cc-etiqueta ol {
@@ -15008,9 +14980,7 @@ html[data-bs-theme="dark"] .ayv-bc-guirnalda::before {
     color: var(--ink);
     font-size: .8rem;
     font-weight: 700;
-    letter-spacing: .06em;
     opacity: .78;
-    text-transform: uppercase;
 }
 
 .ayv .ayv-em-titulo {
@@ -15350,7 +15320,7 @@ html[data-bs-theme="dark"] .ayv .ayv-vp-barra-boton { color: #0e1c1a; }
     padding-bottom: .5rem;
     border-bottom: 2px solid var(--ficha-roja);
 }
-.ayv .ayv-ficha-tipo { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #b3322e; }
+.ayv .ayv-ficha-tipo { font-size: .78rem; font-weight: 700; color: #b3322e; }
 .ayv .ayv-ficha-quien { font-weight: 700; }
 .ayv .ayv-ficha-cuerpo { display: grid; gap: .1rem; margin-top: .55rem; }
 /* Each line: its small printed word on the left (the same width on every line), and what is written by hand on its
@@ -15423,12 +15393,10 @@ html[data-bs-theme="dark"] .ayv .ayv-vp-barra-boton { color: #0e1c1a; }
     transform: rotate(-7deg);
     opacity: .9;
     font: 800 1.05rem/1.05 "Andika", sans-serif;
-    letter-spacing: .1em;
-    text-transform: uppercase;
     pointer-events: none;
     mix-blend-mode: multiply;
 }
-.ayv .ayv-sello small { font-size: .7rem; letter-spacing: .06em; }
+.ayv .ayv-sello small { font-size: .7rem; }
 .ayv .ayv-sello.is-pedido { color: #2f5aa8; }
 .ayv .ayv-sello.is-llegado { color: #1f7a4d; }
 .ayv .ayv-sello.is-no { color: #c0392b; transform: rotate(-4deg); }
@@ -16211,11 +16179,11 @@ html[data-bs-theme="dark"] .ayv .ayv-mv-flecha {
 }
 
 .ayv .ayv-mv-here {
-    border-left-color: var(--line);
+    --ayv-mark: var(--line);
 }
 
 .ayv .ayv-mv-unknown {
-    border-left-color: var(--coral);
+    --ayv-mark: var(--coral);
     background: var(--no-bg);
 }
 
@@ -16763,7 +16731,7 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
 .ayv .ayv-rec-extremos { display: grid; gap: .5rem; }
 .ayv .ayv-rec-puntas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
 .ayv .ayv-rec-punta { display: grid; gap: .3rem; min-width: 0; }
-.ayv .ayv-rec-punta-t { margin: 0; color: var(--ink-2); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ayv .ayv-rec-punta-t { margin: 0; color: var(--ink-2); font-size: .8rem; font-weight: 700; }
 .ayv .ayv-rec-onda-caja { position: relative; height: 5rem; margin: 0 .6rem; border-radius: 10px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
 .ayv .ayv-rec-onda-caja .ayv-rec-onda { top: .45rem; left: 0; width: 100%; height: calc(100% - .9rem); }
 .ayv .ayv-rec-fuera {

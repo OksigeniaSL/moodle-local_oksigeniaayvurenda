@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.11.0 (2026-11-30)
+
+- Small labels (the kind of reader, the box of weeding, the stamps, the facts of a record, the labels of the app and of
+  the booklet) go in their own case, without capitals forced on them or wide spacing.
+- What had a thick stripe of colour on one side (the notices, a book already in the library, the band of readers without
+  an account, the agenda, the lines of the desk, what to light at home) has a thin ring of that colour all round.
+- The sheet that opens from the bottom on a phone, the booklet and the postcard of listening come in fading, without
+  rising.
+- A note pinned on a part of a screen («I don't understand something») no longer makes a phone's page wider when the
+  part reaches the edge: it keeps 40 px from it (the common piece, copied again).
+
 ## 1.10.1 (2026-11-29)
 
 - The desk and the screen that adds books ask the server through two external functions of Moodle,

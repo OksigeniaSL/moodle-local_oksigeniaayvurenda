@@ -730,9 +730,7 @@ body {
     border-radius: 50%;
     color: #a8402a;
     font: 700 .58rem/1.2 "Andika", system-ui, sans-serif;
-    letter-spacing: .06em;
     text-align: center;
-    text-transform: uppercase;
     transform: rotate(-12deg);
 }
 
@@ -887,8 +885,6 @@ body {
 .lb-primero-que {
     color: var(--lb-coral);
     font: 700 .82rem/1.2 "Andika", system-ui, sans-serif;
-    letter-spacing: .08em;
-    text-transform: uppercase;
 }
 
 .lb-primero-titulo {
@@ -1073,7 +1069,6 @@ body {
     @keyframes lb-llega {
         from {
             opacity: 0;
-            transform: translateY(10px);
         }
     }
 }

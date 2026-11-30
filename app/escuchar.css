@@ -152,8 +152,6 @@ body {
     color: var(--lp-coral);
     font-size: .85rem;
     font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
 }
 
 /* A reading in parts says how many, once, before its player. */
@@ -329,7 +327,7 @@ body {
 @keyframes lp-llega {
     from {
         opacity: 0;
-        transform: translateY(18px) rotate(-8deg) scale(.94);
+        transform: rotate(-8deg) scale(.94);
     }
 
     to {
