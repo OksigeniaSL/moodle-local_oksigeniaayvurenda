@@ -283,7 +283,7 @@ shell::output($str('desktitle'), $main, $library, '', [
         ['url' => (new moodle_url('/local/oksigeniaayvurenda/libraries.php'))->out(false), 'label' => $str('librariesnav')],
     ] : [])),
     'config' => [
-        'ajaxurl' => (new moodle_url('/local/oksigeniaayvurenda/desk_ajax.php'))->out(false),
+        'ajaxurl' => shell::service('desk_action'),
         'sesskey' => sesskey(),
         'controlletter' => !empty($settings['controlletter']),
         'preload' => $preload,

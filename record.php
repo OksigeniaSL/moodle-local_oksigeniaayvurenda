@@ -337,8 +337,7 @@ if ($correct) {
         'error' => $fixerror,
         'form' => $form,
         // The subjects as chips, with what the centre already uses offered while typing.
-        'subjectsurl' => (new moodle_url('/local/oksigeniaayvurenda/add_ajax.php', ['library' => $library->slug,
-            'sesskey' => sesskey()]))->out(false),
+        'subjectsurl' => shell::service('add_action'),
         'subjectsadd' => get_string('subjectsadd', 'local_oksigeniaayvurenda'),
         'subjectsremove' => get_string('subjectsremove', 'local_oksigeniaayvurenda'),
         'subjectshint' => get_string('subjectshint', 'local_oksigeniaayvurenda'),
@@ -368,8 +367,7 @@ if ($correct) {
         }
         $data['copies'][$n]['fix']['action'] = $PAGE->url->out(false);
         $data['copies'][$n]['fix']['sesskey'] = sesskey();
-        $data['copies'][$n]['fix']['classesurl'] = (new moodle_url('/local/oksigeniaayvurenda/add_ajax.php', [
-            'library' => $library->slug, 'sesskey' => sesskey()]))->out(false);
+        $data['copies'][$n]['fix']['classesurl'] = shell::service('add_action');
     }
 }
 shell::output($found['record']->title, $OUTPUT->render_from_template('local_oksigeniaayvurenda/record', $data), $library, '', [

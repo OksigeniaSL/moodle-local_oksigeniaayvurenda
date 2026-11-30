@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.1 (2026-11-29)
+
+- The desk and the screen that adds books ask the server through two external functions of Moodle,
+  `local_oksigeniaayvurenda_desk_action` and `local_oksigeniaayvurenda_add_action`, as the other screens do since 1.3.4;
+  `desk_ajax.php` and `add_ajax.php` are gone. The classes and subjects offered while typing in a record go the same way.
+  Nothing changes on the screen: the same answers, and the desk still keeps its scans while the network is down.
+
 ## 1.10.0 (2026-11-29)
 
 - **«Sugerencias» without Marandu**: the button at the foot of «More» and at the end of each page, for the staff, whoever

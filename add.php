@@ -65,8 +65,7 @@ $names = \local_oksigeniaayvurenda\local\practice::is($entityid) ? [$str('practi
     : array_map(fn($s) => lookup::PRESETS[$s]['name'], array_filter(lookup::sources($entityid), fn($s) => lookup::source($s)));
 $data = [
     'heading' => $str('addtitle'),
-    'classesurl' => (new moodle_url('/local/oksigeniaayvurenda/add_ajax.php', ['library' => $library->slug,
-        'sesskey' => sesskey()]))->out(false),
+    'classesurl' => shell::service('add_action'),
     // What was added today, to look back over it.
     'catalogedurl' => (new moodle_url('/local/oksigeniaayvurenda/catalogued.php', ['library' => $library->slug,
         'span' => 'today']))->out(false),
@@ -126,7 +125,7 @@ shell::output($str('addtitle'), $OUTPUT->render_from_template('local_oksigeniaay
             ->out(false), 'label' => $str('helpnav')],
     ]),
     'config' => [
-        'ajaxurl' => (new moodle_url('/local/oksigeniaayvurenda/add_ajax.php'))->out(false),
+        'ajaxurl' => shell::service('add_action'),
         'sesskey' => sesskey(),
         'controlletter' => !empty($settings['controlletter']),
         'strings' => $strings + $tools['strings'],

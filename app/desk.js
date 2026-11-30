@@ -176,33 +176,16 @@
         return more;
     };
 
+    // Through the desk's external function. A gateway that does not reach the site (502 to 504) is as good as no network:
+    // the scan waits (a TypeError, like a fetch without network). Any other page that is not the desk's answer (an error of
+    // the site, a maintenance page) is the server answering: that scan is shown as failed and the desk goes on, never stuck
+    // behind it.
     var post = function(params) {
-        var body = new URLSearchParams();
-        body.set('library', config.library);
-        body.set('sesskey', config.sesskey);
+        var args = {library: config.library};
         Object.keys(params).forEach(function(key) {
-            body.set(key, params[key]);
+            args[key] = params[key];
         });
-        return fetch(config.ajaxurl, {method: 'POST', credentials: 'same-origin', body: body})
-            .then(function(response) {
-                // A gateway that does not reach the site (502 to 504) is as good as no network: the scan waits. Any other
-                // page that is not the desk's answer (an error of the site, a maintenance page) is the server answering:
-                // that scan is shown as failed and the desk goes on, never stuck behind it.
-                if (response.status >= 502 && response.status <= 504) {
-                    throw new TypeError('gateway ' + response.status);
-                }
-                var type = response.headers.get('Content-Type') || '';
-                if (!response.ok || type.indexOf('json') === -1) {
-                    throw new Error('server ' + response.status);
-                }
-                return response.json();
-            })
-            .then(function(answer) {
-                if (answer && answer.error) {
-                    throw new Error(answer.error);
-                }
-                return answer;
-            });
+        return window.ayvServiceJson(config.ajaxurl, args);
     };
 
     // A reader's photo, or the initial of their name in a round.

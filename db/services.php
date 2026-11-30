@@ -138,4 +138,21 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_oksigeniaayvurenda_desk_action' => [
+        'classname' => \local_oksigeniaayvurenda\external\desk_action::class,
+        'description' => 'What the desk asks: lend, give back, renew, a reader\'s panel, the day\'s list.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniaayvurenda:desk',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
+    'local_oksigeniaayvurenda_add_action' => [
+        'classname' => \local_oksigeniaayvurenda\external\add_action::class,
+        'description' => 'What the screen that adds books asks: a book by its ISBN or some words, save, undo; and the '
+            . 'classes and subjects offered while they are typed.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniaayvurenda:catalogue',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
 ];

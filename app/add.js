@@ -84,23 +84,13 @@
         });
     };
 
+    // Through the external function of the screen.
     var post = function(params) {
-        var body = new URLSearchParams();
-        body.set('library', config.library);
-        body.set('sesskey', config.sesskey);
+        var args = {library: config.library};
         Object.keys(params).forEach(function(key) {
-            body.set(key, params[key]);
+            args[key] = params[key];
         });
-        return fetch(config.ajaxurl, {method: 'POST', credentials: 'same-origin', body: body})
-            .then(function(response) {
-                return response.json();
-            })
-            .then(function(answer) {
-                if (answer && answer.error) {
-                    throw new Error(answer.error);
-                }
-                return answer;
-            });
+        return window.ayvServiceJson(config.ajaxurl, args);
     };
 
     // What was read: a book's ISBN (EAN-13 from 978 or 979, or ISBN-10), a copy's label, words of a title or its

@@ -32,6 +32,10 @@
     window.ayvService = function(address, args) {
         return fetch(address, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'},
             body: window.ayvServiceBody(address, args)}).then(function(response) {
+            // A gateway that does not reach the site (502 to 504) is as good as no network.
+            if (response.status >= 502 && response.status <= 504) {
+                throw new TypeError('gateway ' + response.status);
+            }
             if (!response.ok) {
                 throw new Error(response.status);
             }
@@ -46,6 +50,25 @@
                 throw failed;
             }
             return answer.data;
+        });
+    };
+    // A screen whose answers come in many shapes (the desk, adding books): its function gives them in JSON. What a screen
+    // leaves empty is not sent, so the function takes its own default; an error the screen should say comes in «error».
+    window.ayvServiceJson = function(address, args) {
+        var sent = {};
+        Object.keys(args).forEach(function(key) {
+            var value = args[key];
+            if (value === null || value === undefined || value === '' || (typeof value === 'number' && isNaN(value))) {
+                return;
+            }
+            sent[key] = typeof value === 'boolean' ? value : String(value);
+        });
+        return window.ayvService(address, sent).then(function(data) {
+            var answer = JSON.parse(data.json);
+            if (answer && answer.error) {
+                throw new Error(answer.error);
+            }
+            return answer;
         });
     };
     // A voice heard for a while counts one listen, once per page and voice: fifteen seconds of it played, or most of a
@@ -1044,11 +1067,7 @@
                 return;
             }
             var mine = ++asked;
-            var body = new URLSearchParams({action: 'classes', q: typed});
-            fetch(field.getAttribute('data-ayv-classes'), {method: 'POST', body: body, credentials: 'same-origin'})
-                .then(function(response) {
-                    return response.json();
-                })
+            window.ayvServiceJson(field.getAttribute('data-ayv-classes'), {library: config.library, action: 'classes', q: typed})
                 .then(function(answer) {
                     if (mine !== asked) {
                         return answer;
@@ -1255,11 +1274,8 @@
                     return;
                 }
                 var mine = ++asked;
-                fetch(area.getAttribute('data-ayv-subjects'), {method: 'POST', credentials: 'same-origin',
-                    body: new URLSearchParams({action: 'subjects', q: typed})})
-                    .then(function(response) {
-                        return response.json();
-                    })
+                window.ayvServiceJson(area.getAttribute('data-ayv-subjects'), {library: config.library, action: 'subjects',
+                    q: typed})
                     .then(function(answer) {
                         if (mine === asked && document.activeElement === field) {
                             show(answer.subjects || []);

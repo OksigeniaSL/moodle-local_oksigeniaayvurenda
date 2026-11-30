@@ -39,6 +39,8 @@ use local_oksigeniaayvurenda\local\stocktake;
  * @covers     \local_oksigeniaayvurenda\external\hunt_found
  * @covers     \local_oksigeniaayvurenda\external\relay_push
  * @covers     \local_oksigeniaayvurenda\external\relay_pull
+ * @covers     \local_oksigeniaayvurenda\external\desk_action
+ * @covers     \local_oksigeniaayvurenda\external\add_action
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(stocktake_read::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(stocktake_return::class)]
@@ -48,6 +50,8 @@ use local_oksigeniaayvurenda\local\stocktake;
 #[\PHPUnit\Framework\Attributes\CoversClass(hunt_found::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(relay_push::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(relay_pull::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(desk_action::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(add_action::class)]
 final class screens_test extends \advanced_testcase {
     /** @var string Prefix of the plugin tables and functions. */
     private const T = 'local_oksigeniaayvurenda_';
@@ -299,5 +303,71 @@ final class screens_test extends \advanced_testcase {
         $this->assertSame('invalidsesskey', $answer['exception']->errorcode);
         $this->setUser(0);
         $this->assertSame('servicerequireslogin', $this->refusal('relay_pull', []));
+    }
+
+    /**
+     * The desk: a card opens its reader, a copy read with them is lent and comes back from the list; what an action
+     * cannot go without, another library and whoever does not lend get a no.
+     */
+    public function test_desk_action(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $library = $this->gen()->create_library();
+        $reader = $this->gen()->create_reader(['entityid' => $library->entityid]);
+        $item = $this->gen()->create_item(['libraryid' => $library->id]);
+        $desk = fn(array $args) => json_decode($this->answer('desk_action', $args + ['library' => $library->slug])['json'], true);
+
+        $opened = $desk(['action' => 'scan', 'code' => $reader->cardcode]);
+        $this->assertSame('reader', $opened['kind']);
+        $this->assertSame((int) $reader->id, (int) $opened['reader']['id']);
+        $lent = $desk(['action' => 'scan', 'code' => $item->barcode, 'readerid' => $reader->id]);
+        $this->assertSame('lent', $lent['kind']);
+        $this->assertSame('onloan', $DB->get_field(self::T . 'item', 'status', ['id' => $item->id]));
+        $loanid = (int) $DB->get_field(self::T . 'loan', 'id', ['itemid' => $item->id, 'timereturned' => null]);
+        $back = $desk(['action' => 'giveback', 'loanid' => $loanid, 'readerid' => $reader->id]);
+        $this->assertSame('returned', $back['kind']);
+        $this->assertSame('available', $DB->get_field(self::T . 'item', 'status', ['id' => $item->id]));
+        $this->assertSame('today', $desk(['action' => 'today'])['kind']);
+
+        $args = ['library' => $library->slug, 'action' => 'giveback'];
+        $this->assertSame('invalidparameter', $this->refusal('desk_action', $args));
+        $this->assertSame('invalidparameter', $this->refusal('desk_action', ['action' => 'nothing'] + $args));
+        $this->assertSame('nolibrary', $this->refusal('desk_action', ['library' => 'nowhere'] + $args));
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertSame('nopermissions', $this->refusal('desk_action', ['action' => 'today'] + $args));
+    }
+
+    /**
+     * Adding books: a book typed by hand is saved, the same title again is asked about, and it is undone; the classes
+     * offered while typing; whoever does not catalogue gets a no.
+     */
+    public function test_add_action(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $library = $this->gen()->create_library();
+        $add = fn(array $args) => json_decode($this->answer('add_action', $args + ['library' => $library->slug])['json'], true);
+        $book = ['action' => 'save', 'title' => 'El faro <b>del</b> norte', 'author' => 'Ana Ruiz', 'count' => 2];
+
+        $saved = $add($book);
+        $this->assertSame('saved', $saved['kind']);
+        $this->assertTrue($saved['newrecord']);
+        $this->assertCount(2, $saved['itemids']);
+        $this->assertSame('El faro del norte', $DB->get_field(self::T . 'record', 'title', ['id' => $saved['recordid']]));
+        $this->assertSame('similar', $add($book)['kind']);
+        $this->assertSame('saved', $add($book + ['confirmnew' => true, 'count' => 1])['kind']);
+        $undone = $add(['action' => 'undo', 'recordid' => $saved['recordid'], 'itemids' => implode(',', $saved['itemids']),
+            'newrecord' => true]);
+        $this->assertSame('undone', $undone['kind']);
+        $this->assertFalse($DB->record_exists(self::T . 'record', ['id' => $saved['recordid']]));
+        $this->assertSame('classes', $add(['action' => 'classes', 'q' => '8'])['kind']);
+        $this->assertSame('subjects', $add(['action' => 'subjects', 'q' => 'Ma'])['kind']);
+
+        $args = ['library' => $library->slug, 'action' => 'lookup'];
+        $this->assertSame('invalidparameter', $this->refusal('add_action', $args));
+        $this->assertSame('addnotitle', $this->refusal('add_action', ['action' => 'save'] + $args));
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertSame('nopermissions', $this->refusal('add_action', ['action' => 'classes', 'q' => '8'] + $args));
     }
 }
