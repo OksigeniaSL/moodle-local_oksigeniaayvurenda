@@ -30,6 +30,7 @@
     * beside - the books beside it on its shelf (heading, spines, walk, walkurl, bird, bookend), or nothing
     * coverseek - for the staff, on a record without a cover: action, sesskey, label, and none after a search found nothing
     * covers - the covers found by title and author, to choose one (record_covers), or nothing
+    * coverbytitle - for the staff, on a cover put by the title alone: action, sesskey, note and label, or nothing
 
     Example context (json):
     {
@@ -86,6 +87,13 @@
             {{#none}}<span class="ayv-pc-nada" role="status">{{none}}</span>{{/none}}
         </form>
         {{/coverseek}}
+        {{#coverbytitle}}
+        <form method="post" action="{{action}}" class="ayv-pc-buscar">
+            <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="cover" value="wrong">
+            <span class="ayv-pc-nada">{{note}}</span>
+            <button type="submit" class="ayv-line-button ayv-line-quiet">{{label}}</button>
+        </form>
+        {{/coverbytitle}}
     </div>
     <div class="ayv-record-body">
         <h1 class="ayv-record-title">{{title}}</h1>

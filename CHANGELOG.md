@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.12.0 (2026-11-30)
+
+- **Covers by the title, for the books without an ISBN that are lent**: the sweep of covers, and a book lent at the desk,
+  ask Open Library and Google Books by the title and the first author. A cover is put by itself only when it is surely
+  the book's (the same title, a year at most two away and the same author when both say one), and its record says it
+  was found by the title, with «Not this cover» to take it away for good.
+- **Covers to choose**: when the title gives several possible covers and none is sure, a book lent three times or more
+  keeps them, with a small picture of each, for whoever catalogues: on its record, without asking, and in «Covers to
+  choose», in «Waiting for you» of «More», the most lent first. One touch puts the book's own; «None is this one» turns
+  them down for good. A doubtful cover is never put by itself.
+- «How do I…?» answers how to choose a book's cover.
+- The last coloured stripes on one side (a hold ready, a search result under the pointer, the part that sounds in
+  «Listen», each place's plate, a copy's call number, what to put in order in «The places of the library» and the
+  records of a stocktake) are thin rings too.
+
 ## 1.11.0 (2026-11-30)
 
 - Small labels (the kind of reader, the box of weeding, the stamps, the facts of a record, the labels of the app and of

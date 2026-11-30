@@ -42,6 +42,7 @@ final class howto {
         'catalogued' => ['catalogued.php', 'catalogue', ''],
         'subjects' => ['subjects.php', 'catalogue', ''],
         'duplicates' => ['duplicates.php', 'catalogue', ''],
+        'covers' => ['covers.php', 'catalogue', ''],
         'material' => ['material.php', 'catalogue', 'material'],
         'free' => ['free.php', 'catalogue', 'free'],
         'labels' => ['labels.php', 'catalogue', 'labels'],

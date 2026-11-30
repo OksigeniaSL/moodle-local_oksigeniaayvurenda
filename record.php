@@ -190,52 +190,23 @@ if ($correct && \local_oksigeniaayvurenda\local\covers::url($id) === null) {
     $say = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
     $data['coverseek'] = ['action' => $PAGE->url->out(false), 'sesskey' => sesskey(),
         'label' => $say($asked === 'none' || $asked === 'some' ? 'coversseekagain' : 'coversseek'),
-        'none' => $asked === 'none' ? $say('coversnone') : ''];
-    $kept = $asked === 'some' ? \local_oksigeniaayvurenda\local\covers::kept($id) : [];
+        'none' => $asked === 'none' ? $say('coversnone')
+            : ($asked === 'dismissed' ? $say('coversdismissed') : ($asked === 'wrong' ? $say('coverswrongdone') : ''))];
+    // What was found just now for this person, or what the sweep kept for the book to be chosen.
+    $kept = $asked === 'some' ? \local_oksigeniaayvurenda\local\covers::kept($id)
+        : \local_oksigeniaayvurenda\local\covers::choices($id);
     if ($kept) {
-        $edition = $DB->get_record('local_oksigeniaayvurenda_record', ['id' => $id], 'id, pubyear, isbn');
-        $edition->publisher = (string) $DB->get_field_sql(
-            "SELECT a.label FROM {local_oksigeniaayvurenda_recauth} ra
-               JOIN {local_oksigeniaayvurenda_authority} a ON a.id = ra.authorityid AND a.kind = 'publisher'
-              WHERE ra.recordid = :id ORDER BY ra.id",
-            ['id' => $id],
-            IGNORE_MULTIPLE
-        );
-        $mine = trim(implode(', ', array_filter([(string) $edition->publisher, (string) $edition->pubyear])));
-        // What tells one edition from another is its publisher and its year; the authors, only when they are not the book's.
-        $ours = (string) $DB->get_field_sql(
-            "SELECT a.label FROM {local_oksigeniaayvurenda_recauth} ra
-               JOIN {local_oksigeniaayvurenda_authority} a ON a.id = ra.authorityid AND a.kind = 'author'
-              WHERE ra.recordid = :id ORDER BY ra.id",
-            ['id' => $id],
-            IGNORE_MULTIPLE
-        );
-        // The surname of «Surname, Name» or «Name Surname», as the sources write it, without accents or capitals.
-        $surname = \local_oksigeniaayvurenda\core\text::normalise(trim(str_contains($ours, ',') ? explode(',', $ours)[0]
-            : (string) preg_replace('/^.*\s/u', '', trim($ours))));
-        $theirs = fn(array $c) => \local_oksigeniaayvurenda\core\text::normalise((string) ($c['authors'] ?? ''));
-        $edition = fn(array $c) => implode(' · ', array_filter([
-            $surname !== '' && str_contains($theirs($c), $surname) ? '' : (string) ($c['authors'] ?? ''),
-            (string) ($c['publisher'] ?? ''),
-            (string) ($c['year'] ?? ''),
-        ], fn($part) => trim($part) !== ''));
-        $same = fn(array $c) => $mine !== '' && $c['year'] === (string) $edition->pubyear
-            && \local_oksigeniaayvurenda\core\text::normalise($c['publisher']) !== ''
-            && str_contains(
-                \local_oksigeniaayvurenda\core\text::normalise((string) $edition->publisher),
-                \local_oksigeniaayvurenda\core\text::normalise($c['publisher'])
-            );
         $data['covers'] = ['heading' => $say('coversheading'), 'hint' => $say('covershint'),
-            'thisline' => $say('coversthis', (object) [
-                'edition' => $mine !== '' ? '<b>' . s($mine) . '</b>' : s($say('coversunknown')),
-                'isbn' => (string) $edition->isbn !== '' ? ' · ISBN ' . s($edition->isbn) : '']),
             'action' => $PAGE->url->out(false), 'sesskey' => sesskey(),
-            'list' => array_map(fn($i, $c) => ['key' => (string) $i, 'src' => $c['src'], 'line' => $edition($c),
-                'full' => $c['detail'],
-                'same' => $same($c),
-                'samelabel' => $say('coverssame'), 'picklabel' => $say('coverspick')], array_keys($kept), $kept),
-            'nonelabel' => $say('coversnotthese'), 'photolabel' => $say('coversphoto'), 'photourl' => '#ayv-fix-record'];
+            'nonelabel' => $say('coversnotthese'), 'photolabel' => $say('coversphoto'), 'photourl' => '#ayv-fix-record',
+            'uid' => '', 'recordid' => false, 'openurl' => false]
+            + \local_oksigeniaayvurenda\local\covers::offer($id, $kept);
     }
+} else if ($correct && \local_oksigeniaayvurenda\local\covers::by_title_only($id)) {
+    // A cover put by the title alone says so, and can be taken away if it is not the book's.
+    $data['coverbytitle'] = ['action' => $PAGE->url->out(false), 'sesskey' => sesskey(),
+        'note' => get_string('coversbytitle', 'local_oksigeniaayvurenda'),
+        'label' => get_string('coverswrong', 'local_oksigeniaayvurenda')];
 }
 $data['reviews'] = screens::reviews($found, $library, optional_param('reviewed', '', PARAM_ALPHA));
 $data['hold'] = screens::hold($found, $library, optional_param('held', '', PARAM_ALPHA));

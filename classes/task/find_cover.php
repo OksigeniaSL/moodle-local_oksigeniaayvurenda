@@ -30,9 +30,9 @@ namespace local_oksigeniaayvurenda\task;
  */
 class find_cover extends \core\task\adhoc_task {
     /**
-     * Asks for the cover of the book, if it still has none.
+     * Asks for the cover of the book, if it still has none: by its ISBN or, without one, by its title.
      */
     public function execute(): void {
-        \local_oksigeniaayvurenda\local\covers::find((int) ($this->get_custom_data()->recordid ?? 0));
+        \local_oksigeniaayvurenda\local\covers::find_any((int) ($this->get_custom_data()->recordid ?? 0));
     }
 }

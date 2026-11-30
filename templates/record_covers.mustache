@@ -26,6 +26,9 @@
     Context variables required for this template:
     * heading, hint, thisline, action, sesskey, list (key, src, line, full, same, samelabel, picklabel), nonelabel, photolabel,
       photourl
+    * uid - what makes its ids its own when a page shows several (the record), or nothing
+    * recordid - the record, when the page that receives the choice is not the record's, or nothing
+    * openurl, openlabel - the way to the record, on a page of several books, or nothing
 
     Example context (json):
     {"heading": "¿Es esta la portada?", "hint": "Toca la de este libro.", "thisline": "Este libro: Alisio, 2014",
@@ -34,17 +37,18 @@
         "same": true, "samelabel": "Misma editorial y año", "picklabel": "Poner esta"}], "nonelabel": "Ninguna es esta",
         "photolabel": "Hacerle una foto", "photourl": "#"}
 }}
-<section class="ayv-pc" id="ayv-pc" aria-labelledby="ayv-pc-t">
-    <h2 class="ayv-section-title" id="ayv-pc-t">{{heading}}</h2>
-    <p class="ayv-pc-nota">{{hint}}</p>
+<section class="ayv-pc" id="ayv-pc{{uid}}" aria-labelledby="ayv-pc-t{{uid}}">
+    <h2 class="ayv-section-title" id="ayv-pc-t{{uid}}">{{heading}}</h2>
+    <p class="ayv-pc-nota">{{hint}}{{#openurl}} <a href="{{openurl}}">{{openlabel}}</a>{{/openurl}}</p>
     <p class="ayv-pc-esta">{{{thisline}}}</p>
     <form method="post" action="{{action}}" class="ayv-pc-lista">
         <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#recordid}}<input type="hidden" name="record" value="{{recordid}}">{{/recordid}}
         {{#list}}<button type="submit" class="ayv-pc-una{{#same}} ayv-pc-misma{{/same}}" name="cover" value="{{key}}" title="{{full}}"><img src="{{src}}" alt="" loading="lazy"><span class="ayv-pc-datos">{{line}}</span>{{#same}}<span class="ayv-pc-igual">{{samelabel}}</span>{{/same}}<span class="ayv-sr">{{picklabel}}</span></button>{{/list}}
     </form>
     <p class="ayv-pc-otras">
-        <button type="submit" form="ayv-pc-ninguna" class="ayv-line-button ayv-line-quiet">{{nonelabel}}</button>
-        <a class="ayv-line-button ayv-line-quiet ayv-pc-foto" href="{{photourl}}">{{photolabel}}</a>
+        <button type="submit" form="ayv-pc-ninguna{{uid}}" class="ayv-line-button ayv-line-quiet">{{nonelabel}}</button>
+        {{#photourl}}<a class="ayv-line-button ayv-line-quiet ayv-pc-foto" href="{{photourl}}">{{photolabel}}</a>{{/photourl}}
     </p>
-    <form id="ayv-pc-ninguna" method="post" action="{{action}}" hidden><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="cover" value="none"></form>
+    <form id="ayv-pc-ninguna{{uid}}" method="post" action="{{action}}" hidden><input type="hidden" name="sesskey" value="{{sesskey}}">{{#recordid}}<input type="hidden" name="record" value="{{recordid}}">{{/recordid}}<input type="hidden" name="cover" value="none"></form>
 </section>

@@ -2305,7 +2305,7 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder { color-scheme: light; }
 }
 .ayv .ayv-oye-parte[aria-current="true"] {
     background: var(--surface);
-    box-shadow: inset 4px 0 0 var(--coral);
+    box-shadow: inset 0 0 0 2px var(--coral);
 }
 .ayv .ayv-oye-parte[aria-current="true"] .ayv-oye-num {
     color: var(--coral);
@@ -3666,7 +3666,7 @@ html[data-bs-theme="dark"] .ayv .ayv-spine-gap .ayv-spine { background: transpar
     background: var(--surface);
     color: var(--ink);
     text-decoration: none;
-    box-shadow: var(--ayv-shadow, 0 10px 28px -14px rgba(15, 58, 51, .32)), inset 6px 0 0 var(--place);
+    box-shadow: var(--ayv-shadow, 0 10px 28px -14px rgba(15, 58, 51, .32)), inset 0 0 0 2px var(--place);
     transition: transform .15s ease;
 }
 .ayv .ayv-place:hover { transform: translateY(-2px); }
@@ -4976,7 +4976,7 @@ html[data-bs-theme="dark"] .ayv .ayv-late-spans .ayv-late-span-mid .ayv-weed-cou
 /* Reservations: what waits first, as cards; the settings in one line and a sheet. */
 .ayv .ayv-holdcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: .7rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
 .ayv .ayv-holdcard { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; border-radius: var(--radius); background: var(--surface); box-shadow: 0 1px 0 var(--line); }
-.ayv .ayv-holdcard-ready { box-shadow: inset 4px 0 0 var(--sun), 0 1px 0 var(--line); }
+.ayv .ayv-holdcard-ready { box-shadow: inset 0 0 0 2px var(--sun), 0 1px 0 var(--line); }
 .ayv .ayv-holdcard-words { display: grid; flex: 1 1 auto; min-width: 0; gap: .1rem; }
 .ayv .ayv-holdcard-title { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .ayv .ayv-holdcard form { margin: 0; flex: 0 0 auto; }
@@ -5016,9 +5016,9 @@ html[data-bs-theme="dark"] .ayv .ayv-late-spans .ayv-late-span-mid .ayv-weed-cou
 .ayv .ayv-found-item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .ayv .ayv-found-meant { margin: 0 0 .25rem; }
 @media (hover: hover) {
-    .ayv .ayv-found-item:hover { box-shadow: inset 4px 0 0 var(--green), 0 1px 0 var(--line); }
+    .ayv .ayv-found-item:hover { box-shadow: inset 0 0 0 2px var(--green), 0 1px 0 var(--line); }
 }
-.ayv .ayv-found-item:focus-visible { box-shadow: inset 4px 0 0 var(--green), 0 1px 0 var(--line); }
+.ayv .ayv-found-item:focus-visible { box-shadow: inset 0 0 0 2px var(--green), 0 1px 0 var(--line); }
 .ayv .ayv-found-title { overflow-wrap: anywhere; }
 .ayv .ayv-found-by { color: var(--ink); }
 .ayv .ayv-found-facts { font-size: .9em; overflow-wrap: anywhere; }
@@ -10070,10 +10070,10 @@ html[data-bs-theme="dark"] .ayv .ayv-eg {
 .ayv .ayv-st-acta {
     display: grid;
     gap: 2px;
-    padding: 12px 14px 12px 18px;
-    border-radius: 3px 10px 10px 3px;
-    background: linear-gradient(90deg, var(--line) 0 4px, transparent 4px), var(--surface);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-acta-mark, var(--line)), 0 1px 2px rgba(0, 0, 0, .12);
     color: var(--ink);
     text-decoration: none;
 }
@@ -10089,11 +10089,11 @@ html[data-bs-theme="dark"] .ayv .ayv-eg {
 }
 
 .ayv .ayv-st-acta-abierta {
-    background: linear-gradient(90deg, var(--sun) 0 4px, transparent 4px), var(--surface);
+    --ayv-acta-mark: var(--sun);
 }
 
 .ayv .ayv-st-acta:hover {
-    box-shadow: 0 0 0 1.5px var(--green);
+    box-shadow: inset 0 0 0 2px var(--green), 0 1px 2px rgba(0, 0, 0, .12);
 }
 
 /* The one half done, on top: bigger, with its way on as a button (the review of 21 Nov 2026). */
@@ -15535,10 +15535,10 @@ html[data-bs-theme="dark"] .ayv .ayv-vp-barra-boton { color: #0e1c1a; }
     align-items: baseline;
     gap: 2px 14px;
     height: 100%;
-    padding: 14px 16px 14px 22px;
-    border-radius: 4px 14px 14px 4px;
-    background: linear-gradient(90deg, var(--green2) 0 6px, transparent 6px), var(--surface);
-    box-shadow: 0 0 0 1.5px var(--line);
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--ayv-tarea-mark, var(--green2));
     color: var(--ink);
     text-decoration: none;
 }
@@ -15552,11 +15552,11 @@ html[data-bs-theme="dark"] .ayv .ayv-vp-barra-boton { color: #0e1c1a; }
 }
 
 .ayv .ayv-si-tarea-none {
-    background: linear-gradient(90deg, var(--coral) 0 6px, transparent 6px), var(--surface);
+    --ayv-tarea-mark: var(--coral);
 }
 
 .ayv .ayv-si-tarea-names {
-    background: linear-gradient(90deg, var(--sun) 0 6px, transparent 6px), var(--surface);
+    --ayv-tarea-mark: var(--sun);
 }
 
 .ayv .ayv-si-tarea-ir {
@@ -15570,7 +15570,7 @@ html[data-bs-theme="dark"] .ayv .ayv-vp-barra-boton { color: #0e1c1a; }
 
 .ayv .ayv-si-tarea:hover,
 .ayv .ayv-si-tarea:focus-visible {
-    box-shadow: 0 0 0 2px var(--green);
+    box-shadow: 0 0 0 3px var(--ayv-tarea-mark, var(--green2));
 }
 
 /* Two places that look the same: their old names side by side, the difference marked, joined by a ribbon. */
@@ -16310,6 +16310,17 @@ html[data-bs-theme="dark"] .ayv .ayv-mv-flecha {
     display: inline-flex;
     align-items: center;
     text-decoration: none;
+}
+
+/* Covers to choose: a card for each book, one under the other. */
+.ayv .ayv-pcl {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-pcl-mas {
+    margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

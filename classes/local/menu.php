@@ -62,7 +62,7 @@ final class menu {
         $m = 'local/oksigeniaayvurenda:manage';
         return [
             'waiting' => ['menuattend', [['reviews.php', 'menureviews', $d], ['wishes.php', 'menuwishes', $d],
-                ['voices.php', 'menuvoices', $d], ['readings.php', 'menureadings', $d]]],
+                ['voices.php', 'menuvoices', $d], ['readings.php', 'menureadings', $d], ['covers.php', 'menucovers', $c]]],
             'lending' => ['menulending', [['holds.php', 'menuholds', $d], ['late.php', 'menulate', $d],
                 ['sanctions.php', 'menusanctions', $d], ['selfloan.php', 'menuselfloan', $d], ['ill.php', 'menuill', $d],
                 ['lots.php', 'menulots', $d], ['formats.php', 'menuformats', $d]]],
@@ -249,6 +249,7 @@ final class menu {
             'selfloan.php' => selfloan::stopped($library),
             'ill.php' => ill::overdue($library),
             'purchases.php' => purchases::counts($library)['asked'] ?? 0,
+            'covers.php' => covers::waiting($entityid),
         ]);
     }
 

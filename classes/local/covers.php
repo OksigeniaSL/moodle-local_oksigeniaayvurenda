@@ -25,6 +25,7 @@
 namespace local_oksigeniaayvurenda\local;
 
 use local_oksigeniaayvurenda\core\sources\googlebooks;
+use local_oksigeniaayvurenda\core\text;
 
 /**
  * Covers fetched by the server when a book is added, made small (300 pixels high) and kept in the site, with where
@@ -41,15 +42,16 @@ final class covers {
      * @param int $recordid
      * @param string $url
      * @param string $source Where it comes from.
+     * @param string $match How it was found when it was not by the ISBN: «title», by the title alone.
      * @return bool Whether there is a cover now.
      */
-    public static function fetch(int $recordid, string $url, string $source): bool {
+    public static function fetch(int $recordid, string $url, string $source, string $match = ''): bool {
         $data = lookup::fetch($url);
         // Open Library answers a 1×1 picture when it has no cover; anything that small is not one.
         if ($data === null || strlen($data) < 1000) {
             return false;
         }
-        return self::store($recordid, $data, $source, $url);
+        return self::store($recordid, $data, $source, $url, $match);
     }
 
     /**
@@ -59,9 +61,10 @@ final class covers {
      * @param string $data
      * @param string $source
      * @param string $url
+     * @param string $match How it was found when it was not by the ISBN («title»), or ''.
      * @return bool
      */
-    public static function store(int $recordid, string $data, string $source, string $url = ''): bool {
+    public static function store(int $recordid, string $data, string $source, string $url = '', string $match = ''): bool {
         global $DB;
         // Already made small when it was a draft.
         $small = @getimagesizefromstring($data)[1] ?? 0;
@@ -81,7 +84,10 @@ final class covers {
             'filename' => 'cover.jpg',
         ], $small);
         $extra = json_decode((string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]), true) ?: [];
-        $extra['cover'] = ['source' => $source, 'url' => $url, 'time' => time()];
+        $extra['cover'] = ['source' => $source, 'url' => $url, 'time' => time()] + ($match !== '' ? ['match' => $match] : []);
+        // A book with its cover has nothing left to choose.
+        unset($extra['covercandidates']);
+        $fs->delete_area_files($context->id, 'local_oksigeniaayvurenda', self::CHOICE, $recordid);
         $DB->set_field('local_oksigeniaayvurenda_record', 'extra', json_encode($extra), ['id' => $recordid]);
         return true;
     }
@@ -170,9 +176,11 @@ final class covers {
      */
     public static function remove(int $recordid): void {
         global $DB;
-        get_file_storage()->delete_area_files(\context_system::instance()->id, 'local_oksigeniaayvurenda', 'cover', $recordid);
+        $fs = get_file_storage();
+        $fs->delete_area_files(\context_system::instance()->id, 'local_oksigeniaayvurenda', 'cover', $recordid);
+        $fs->delete_area_files(\context_system::instance()->id, 'local_oksigeniaayvurenda', self::CHOICE, $recordid);
         $extra = json_decode((string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]), true) ?: [];
-        unset($extra['cover']);
+        unset($extra['cover'], $extra['covercandidates']);
         $DB->set_field('local_oksigeniaayvurenda_record', 'extra', json_encode($extra), ['id' => $recordid]);
     }
 
@@ -357,9 +365,16 @@ final class covers {
     /** @var int How many candidates a book without an ISBN shows at most. */
     public const CANDIDATES = 6;
 
+    /** @var int From how many loans a book without an ISBN keeps its doubtful covers for whoever catalogues to choose. */
+    public const MOSTLENT = 3;
+
+    /** @var string The file area of the covers a book keeps to be chosen, a small picture of each. */
+    private const CHOICE = 'covercandidate';
+
     /**
-     * A book whose cover would help (it is lent, comes back, is looked at): if it has an ISBN and no cover, and it was not
-     * asked lately, it is asked for once in the background, right away. The rest come with the sweep, a few at a time.
+     * A book whose cover would help (it is lent, comes back, is looked at): if it has an ISBN, or has none and has been
+     * lent, and no cover, and it was not asked lately, it is asked for once in the background, right away. The rest come
+     * with the sweep, a few at a time.
      *
      * @param int $recordid
      * @param int|null $now
@@ -369,7 +384,10 @@ final class covers {
         global $DB;
         $now = $now ?? time();
         $record = $DB->get_record('local_oksigeniaayvurenda_record', ['id' => $recordid], 'id, entityid, isbn, extra');
-        if (!$record || trim((string) $record->isbn) === '' || practice::is((int) $record->entityid)) {
+        if (!$record || practice::is((int) $record->entityid)) {
+            return false;
+        }
+        if (trim((string) $record->isbn) === '' && !self::loans($recordid)) {
             return false;
         }
         $extra = json_decode((string) $record->extra, true) ?: [];
@@ -418,8 +436,21 @@ final class covers {
     }
 
     /**
-     * One round of the sweep: the books with an ISBN and no cover, the most lent of the last two years first, then those
-     * never asked, a few each time; each asked once in a while (ASK_AGAIN), and none while the sources ask for calm.
+     * Asks for a book's cover by its ISBN or, without one, by its title (by_title).
+     *
+     * @param int $recordid
+     * @return bool Whether it has a cover now.
+     */
+    public static function find_any(int $recordid): bool {
+        global $DB;
+        $isbn = trim((string) $DB->get_field('local_oksigeniaayvurenda_record', 'isbn', ['id' => $recordid]));
+        return $isbn !== '' ? self::find($recordid) : self::by_title($recordid) === 'found';
+    }
+
+    /**
+     * One round of the sweep: the books without a cover, the most lent of the last two years first (by their ISBN or,
+     * without one, by their title), then those with an ISBN never asked, then those without one that have been lent at
+     * all; a few each time, each asked once in a while (ASK_AGAIN), and none while the sources ask for calm.
      *
      * @param int $now
      * @param int $max
@@ -436,23 +467,27 @@ final class covers {
             AND f.filearea = 'cover' AND f.itemid = r.id AND f.filename = 'cover.jpg')";
         $params = ['ctx' => \context_system::instance()->id, 'empty' => ''];
         // The most lent first, and then the rest that were never asked, the newest first.
+        $lent = "SELECT i.recordid, COUNT(1) AS demand
+                   FROM {local_oksigeniaayvurenda_loan} l
+                   JOIN {local_oksigeniaayvurenda_item} i ON i.id = l.itemid";
         $rounds = [
-            "SELECT r.id, r.entityid, r.extra
+            "SELECT r.id, r.entityid, r.isbn, r.extra
                FROM {local_oksigeniaayvurenda_record} r
-               JOIN (SELECT i.recordid, COUNT(1) AS demand
-                       FROM {local_oksigeniaayvurenda_loan} l
-                       JOIN {local_oksigeniaayvurenda_item} i ON i.id = l.itemid
-                      WHERE l.timeloaned >= :since
-                   GROUP BY i.recordid) d ON d.recordid = r.id
-              WHERE r.isbn IS NOT NULL AND r.isbn <> :empty AND $nocover
+               JOIN ($lent WHERE l.timeloaned >= :since GROUP BY i.recordid) d ON d.recordid = r.id
+              WHERE $nocover
            ORDER BY d.demand DESC, r.id DESC",
-            "SELECT r.id, r.entityid, r.extra
+            "SELECT r.id, r.entityid, r.isbn, r.extra
                FROM {local_oksigeniaayvurenda_record} r
               WHERE r.isbn IS NOT NULL AND r.isbn <> :empty AND $nocover
                     AND " . $DB->sql_like('COALESCE(r.extra, :none)', ':asked', true, true, true) . "
            ORDER BY r.id DESC",
+            "SELECT r.id, r.entityid, r.isbn, r.extra
+               FROM {local_oksigeniaayvurenda_record} r
+               JOIN ($lent GROUP BY i.recordid) d ON d.recordid = r.id
+              WHERE (r.isbn IS NULL OR r.isbn = :empty2) AND $nocover
+           ORDER BY d.demand DESC, r.id DESC",
         ];
-        $params += ['since' => $now - self::DEMAND, 'none' => '', 'asked' => '%"coverasked"%'];
+        $params += ['since' => $now - self::DEMAND, 'none' => '', 'asked' => '%"coverasked"%', 'empty2' => ''];
         $practice = [];
         foreach ($rounds as $sql) {
             foreach ([0, 200, 400] as $from) {
@@ -466,7 +501,8 @@ final class covers {
                     $extra['coverasked'] = $now;
                     $DB->set_field('local_oksigeniaayvurenda_record', 'extra', json_encode($extra), ['id' => $row->id]);
                     $asked++;
-                    $found += self::find((int) $row->id) ? 1 : 0;
+                    $found += (trim((string) $row->isbn) !== '' ? self::find((int) $row->id)
+                        : self::by_title((int) $row->id) === 'found') ? 1 : 0;
                     if ($asked >= $max || (!self::calm('openlibrary') && !self::calm('googlebooks'))) {
                         return [$asked, $found];
                     }
@@ -492,13 +528,7 @@ final class covers {
         if (!$record || practice::is((int) $record->entityid) || trim((string) $record->title) === '') {
             return [];
         }
-        $author = (string) $DB->get_field_sql(
-            "SELECT a.label FROM {local_oksigeniaayvurenda_recauth} ra
-               JOIN {local_oksigeniaayvurenda_authority} a ON a.id = ra.authorityid AND a.kind = 'author'
-              WHERE ra.recordid = :recordid ORDER BY ra.id",
-            ['recordid' => $recordid],
-            IGNORE_MULTIPLE
-        );
+        $author = self::author_of($recordid);
         // An author written «Surname, Name» is asked as «Name Surname».
         if (preg_match('/^([^,]+),\s*(.+)$/u', $author, $m)) {
             $author = trim(preg_replace('/[\d\-–()]+$/u', '', $m[2])) . ' ' . $m[1];
@@ -524,16 +554,345 @@ final class covers {
     }
 
     /**
+     * A book without an ISBN that has been lent, by its title and its first author: the cover that is surely its own (the
+     * same title, a year at most two away, and the same author when both say one) is put by itself, marked as found by
+     * the title; if there is none so sure, a book lent MOSTLENT times or more keeps the covers found for whoever catalogues
+     * to choose one, or none. A doubtful cover is never put by itself: another book's cover misleads a child.
+     *
+     * @param int $recordid
+     * @return string found, waiting (covers to choose) or none.
+     */
+    public static function by_title(int $recordid): string {
+        global $DB;
+        $record = $DB->get_record('local_oksigeniaayvurenda_record', ['id' => $recordid], 'id, entityid, title, pubyear, extra');
+        if (!$record || practice::is((int) $record->entityid) || self::url($recordid) !== null) {
+            return 'none';
+        }
+        $extra = json_decode((string) $record->extra, true) ?: [];
+        $refused = (array) ($extra['coverrefused'] ?? []);
+        $found = array_values(array_filter(self::candidates($recordid), fn($c) => !in_array($c['url'], $refused, true)));
+        if (!$found) {
+            return 'none';
+        }
+        $author = self::author_of($recordid);
+        foreach ($found as $candidate) {
+            if (
+                self::same_book((string) $record->title, (string) $record->pubyear, $author, $candidate)
+                && self::fetch($recordid, $candidate['url'], $candidate['source'], 'title')
+            ) {
+                return 'found';
+            }
+        }
+        return self::loans($recordid) >= self::MOSTLENT && self::keep_choice($recordid, $found) ? 'waiting' : 'none';
+    }
+
+    /**
+     * Whether a cover found by the title is surely the book's: the same title (without accents, capitals or punctuation),
+     * a year at most two away (both must say one) and, when both say one, an author with the book's first surname; when
+     * one of them says no author, a title of three words at least («El faro» alone may be many books).
+     *
+     * @param string $title The book's title.
+     * @param string $year The book's year, as the record has it.
+     * @param string $author The book's first author, «Surname, Name» or «Name Surname».
+     * @param array $candidate title, year and authors of the cover found.
+     * @return bool
+     */
+    public static function same_book(string $title, string $year, string $author, array $candidate): bool {
+        $mine = text::normalise($title);
+        if ($mine === '' || $mine !== text::normalise((string) ($candidate['title'] ?? ''))) {
+            return false;
+        }
+        if (!preg_match('/\d{4}/', $year, $ours) || !preg_match('/\d{4}/', (string) ($candidate['year'] ?? ''), $theirs)) {
+            return false;
+        }
+        if (abs((int) $ours[0] - (int) $theirs[0]) > 2) {
+            return false;
+        }
+        $surname = text::normalise(trim(str_contains($author, ',') ? explode(',', $author)[0]
+            : (string) preg_replace('/^.*\s/u', '', trim($author))));
+        $authors = text::normalise((string) ($candidate['authors'] ?? ''));
+        if ($surname === '' || $authors === '') {
+            return count(explode(' ', $mine)) >= 3;
+        }
+        return str_contains(' ' . $authors . ' ', ' ' . $surname . ' ');
+    }
+
+    /**
+     * The first author of a record, as the catalogue writes it, or ''.
+     *
+     * @param int $recordid
+     * @return string
+     */
+    private static function author_of(int $recordid): string {
+        global $DB;
+        return (string) $DB->get_field_sql(
+            "SELECT a.label FROM {local_oksigeniaayvurenda_recauth} ra
+               JOIN {local_oksigeniaayvurenda_authority} a ON a.id = ra.authorityid AND a.kind = 'author'
+              WHERE ra.recordid = :recordid ORDER BY ra.id",
+            ['recordid' => $recordid],
+            IGNORE_MULTIPLE
+        );
+    }
+
+    /**
+     * How many times the copies of a record have been lent, ever.
+     *
+     * @param int $recordid
+     * @return int
+     */
+    private static function loans(int $recordid): int {
+        global $DB;
+        return (int) $DB->count_records_sql(
+            "SELECT COUNT(1) FROM {local_oksigeniaayvurenda_loan} l
+               JOIN {local_oksigeniaayvurenda_item} i ON i.id = l.itemid
+              WHERE i.recordid = :recordid",
+            ['recordid' => $recordid]
+        );
+    }
+
+    /**
+     * Keeps the covers found for a book, a small picture of each in the site, for whoever catalogues to choose.
+     *
+     * @param int $recordid
+     * @param array[] $found As candidates() gives them.
+     * @return bool Whether any was kept.
+     */
+    private static function keep_choice(int $recordid, array $found): bool {
+        global $DB;
+        $fs = get_file_storage();
+        $context = \context_system::instance();
+        $fs->delete_area_files($context->id, 'local_oksigeniaayvurenda', self::CHOICE, $recordid);
+        $kept = [];
+        foreach ($found as $candidate) {
+            $data = lookup::fetch($candidate['url']);
+            $small = $data !== null && strlen($data) >= 1000 ? self::thumb($data, 160) : null;
+            if ($small === null) {
+                continue;
+            }
+            $fs->create_file_from_string([
+                'contextid' => $context->id,
+                'component' => 'local_oksigeniaayvurenda',
+                'filearea' => self::CHOICE,
+                'itemid' => $recordid,
+                'filepath' => '/',
+                'filename' => 'c' . count($kept) . '.jpg',
+            ], $small);
+            $kept[] = array_intersect_key($candidate, array_flip(['url', 'source', 'title', 'authors', 'publisher', 'year',
+                'detail']));
+        }
+        $extra = json_decode((string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]), true) ?: [];
+        if ($kept) {
+            $extra['covercandidates'] = $kept;
+        } else {
+            unset($extra['covercandidates']);
+        }
+        $DB->set_field('local_oksigeniaayvurenda_record', 'extra', json_encode($extra), ['id' => $recordid]);
+        return (bool) $kept;
+    }
+
+    /**
+     * The covers a book keeps to be chosen, each with its small picture inside the page (src), or none.
+     *
+     * @param int $recordid
+     * @param string|null $extra The record's extra, if at hand.
+     * @return array[] url, source, title, authors, publisher, year, detail and src.
+     */
+    public static function choices(int $recordid, ?string $extra = null): array {
+        global $DB;
+        $extra ??= (string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]);
+        $list = (array) ((json_decode($extra, true) ?: [])['covercandidates'] ?? []);
+        $fs = get_file_storage();
+        $context = \context_system::instance();
+        $out = [];
+        foreach ($list as $n => $candidate) {
+            $file = $fs->get_file($context->id, 'local_oksigeniaayvurenda', self::CHOICE, $recordid, '/', 'c' . $n . '.jpg');
+            if ($file) {
+                $out[$n] = $candidate + ['src' => 'data:image/jpeg;base64,' . base64_encode($file->get_content())];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * The covers to choose for a record as a page shows them: this book's publisher and year, and of each cover found
+     * what tells its edition apart (its authors only when they are not the book's, its publisher and its year), with a
+     * tag on the one of the same publisher and year.
+     *
+     * @param int $recordid
+     * @param array[] $kept As kept() or choices() give them.
+     * @return array thisline and list, for the template record_covers.
+     */
+    public static function offer(int $recordid, array $kept): array {
+        global $DB;
+        $say = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
+        $edition = $DB->get_record('local_oksigeniaayvurenda_record', ['id' => $recordid], 'id, pubyear, isbn', MUST_EXIST);
+        $publisher = (string) $DB->get_field_sql(
+            "SELECT a.label FROM {local_oksigeniaayvurenda_recauth} ra
+               JOIN {local_oksigeniaayvurenda_authority} a ON a.id = ra.authorityid AND a.kind = 'publisher'
+              WHERE ra.recordid = :id ORDER BY ra.id",
+            ['id' => $recordid],
+            IGNORE_MULTIPLE
+        );
+        $mine = trim(implode(', ', array_filter([$publisher, (string) $edition->pubyear])));
+        // The surname of «Surname, Name» or «Name Surname», as the sources write it, without accents or capitals.
+        $ours = self::author_of($recordid);
+        $surname = text::normalise(trim(str_contains($ours, ',') ? explode(',', $ours)[0]
+            : (string) preg_replace('/^.*\s/u', '', trim($ours))));
+        $theirs = fn(array $c) => text::normalise((string) ($c['authors'] ?? ''));
+        // What tells one edition from another is its publisher and its year; the authors, only when they are not the book's.
+        $line = fn(array $c) => implode(' · ', array_filter([
+            $surname !== '' && str_contains($theirs($c), $surname) ? '' : (string) ($c['authors'] ?? ''),
+            (string) ($c['publisher'] ?? ''),
+            (string) ($c['year'] ?? ''),
+        ], fn($part) => trim($part) !== ''));
+        $same = fn(array $c) => $mine !== '' && (string) ($c['year'] ?? '') === (string) $edition->pubyear
+            && text::normalise((string) ($c['publisher'] ?? '')) !== ''
+            && str_contains(text::normalise($publisher), text::normalise((string) $c['publisher']));
+        return [
+            'thisline' => $say('coversthis', (object) [
+                'edition' => $mine !== '' ? '<b>' . s($mine) . '</b>' : s($say('coversunknown')),
+                'isbn' => (string) $edition->isbn !== '' ? ' · ISBN ' . s($edition->isbn) : '']),
+            'list' => array_map(fn($i, $c) => ['key' => (string) $i, 'src' => $c['src'], 'line' => $line($c),
+                'full' => (string) ($c['detail'] ?? ''), 'same' => $same($c),
+                'samelabel' => $say('coverssame'), 'picklabel' => $say('coverspick')], array_keys($kept), $kept),
+        ];
+    }
+
+    /**
+     * Whoever catalogues answers for a book's kept covers: a number puts that one; «none» says none is the book's, and
+     * those are never offered or put again.
+     *
+     * @param int $recordid
+     * @param string $key A number or «none».
+     * @return string chosen, dismissed or none (nothing to choose).
+     */
+    public static function settle(int $recordid, string $key): string {
+        global $DB;
+        $extra = json_decode((string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]), true) ?: [];
+        $list = (array) ($extra['covercandidates'] ?? []);
+        if (!$list) {
+            return 'none';
+        }
+        if ($key === 'none') {
+            $extra['coverrefused'] = array_values(array_unique(array_merge(
+                (array) ($extra['coverrefused'] ?? []),
+                array_column($list, 'url')
+            )));
+            unset($extra['covercandidates']);
+            $extra['coverasked'] = time();
+            $DB->set_field('local_oksigeniaayvurenda_record', 'extra', json_encode($extra), ['id' => $recordid]);
+            get_file_storage()->delete_area_files(
+                \context_system::instance()->id,
+                'local_oksigeniaayvurenda',
+                self::CHOICE,
+                $recordid
+            );
+            return 'dismissed';
+        }
+        $chosen = ctype_digit($key) ? ($list[(int) $key] ?? null) : null;
+        return $chosen && self::choose($recordid, (string) $chosen['url']) ? 'chosen' : 'none';
+    }
+
+    /**
+     * Whether a book's cover was put by its title, not by its ISBN nor by a person.
+     *
+     * @param int $recordid
+     * @param string|null $extra The record's extra, if at hand.
+     * @return bool
+     */
+    public static function by_title_only(int $recordid, ?string $extra = null): bool {
+        global $DB;
+        $extra ??= (string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]);
+        return ((json_decode($extra, true) ?: [])['cover']['match'] ?? '') === 'title';
+    }
+
+    /**
+     * A cover put by the title that is not the book's: taken away, and never put again.
+     *
+     * @param int $recordid
+     * @return bool Whether it was taken away.
+     */
+    public static function wrong(int $recordid): bool {
+        global $DB;
+        $extra = json_decode((string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]), true) ?: [];
+        if (($extra['cover']['match'] ?? '') !== 'title') {
+            return false;
+        }
+        $url = (string) ($extra['cover']['url'] ?? '');
+        self::remove($recordid);
+        $extra = json_decode((string) $DB->get_field('local_oksigeniaayvurenda_record', 'extra', ['id' => $recordid]), true) ?: [];
+        $extra['coverrefused'] = array_values(array_unique(array_merge((array) ($extra['coverrefused'] ?? []), [$url])));
+        $extra['coverasked'] = time();
+        $DB->set_field('local_oksigeniaayvurenda_record', 'extra', json_encode($extra), ['id' => $recordid]);
+        return true;
+    }
+
+    /**
+     * The books of a centre with covers to choose.
+     *
+     * @param int $entityid
+     * @return int
+     */
+    public static function waiting(int $entityid): int {
+        global $DB;
+        return $DB->count_records_select(
+            'local_oksigeniaayvurenda_record',
+            'entityid = :entityid AND ' . $DB->sql_like('extra', ':kept'),
+            ['entityid' => $entityid, 'kept' => '%"covercandidates"%']
+        );
+    }
+
+    /**
+     * The books of a centre with covers to choose, the most lent first: each with its first author, how many times it was
+     * lent and its covers (choices()).
+     *
+     * @param int $entityid
+     * @param int $from
+     * @param int $max
+     * @return array[] id, title, pubyear, author, loans and choices.
+     */
+    public static function waiting_list(int $entityid, int $from, int $max): array {
+        global $DB;
+        $rows = $DB->get_records_sql(
+            "SELECT r.id, r.title, r.pubyear, r.extra, COUNT(l.id) AS loans
+               FROM {local_oksigeniaayvurenda_record} r
+          LEFT JOIN {local_oksigeniaayvurenda_item} i ON i.recordid = r.id
+          LEFT JOIN {local_oksigeniaayvurenda_loan} l ON l.itemid = i.id
+              WHERE r.entityid = :entityid AND " . $DB->sql_like('r.extra', ':kept') . "
+           GROUP BY r.id, r.title, r.pubyear, r.extra
+           ORDER BY COUNT(l.id) DESC, r.id DESC",
+            ['entityid' => $entityid, 'kept' => '%"covercandidates"%'],
+            $from,
+            $max
+        );
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = ['id' => (int) $row->id, 'title' => (string) $row->title, 'pubyear' => (string) $row->pubyear,
+                'author' => self::author_of((int) $row->id), 'loans' => (int) $row->loans,
+                'choices' => self::choices((int) $row->id, (string) $row->extra)];
+        }
+        return $out;
+    }
+
+    /**
      * What whoever catalogues asks of a book without a cover, from its record: «seek» asks now by its ISBN and, without it,
      * by title and author, keeping the candidates (with a small picture of each, inside the page) for the person; a number
-     * chooses one of them; «none» says none is this one.
+     * chooses one of them, of those the sweep kept for the book first; «none» says none is this one; «wrong» takes away a
+     * cover put by the title that is not the book's.
      *
      * @param int $recordid
      * @param string $action
-     * @return string found, some, none, chosen or dismissed.
+     * @return string found, some, none, chosen, dismissed or wrong.
      */
     public static function ask_now(int $recordid, string $action): string {
         global $SESSION;
+        if ($action === 'wrong') {
+            return self::wrong($recordid) ? 'wrong' : 'none';
+        }
+        // The covers the sweep kept for the book come first: what is chosen or turned down there is kept for good.
+        if (($action === 'none' || ctype_digit($action)) && self::choices($recordid)) {
+            return self::settle($recordid, $action);
+        }
         $kept = $SESSION->ayvcovers[$recordid] ?? [];
         if ($action === 'none') {
             unset($SESSION->ayvcovers[$recordid]);
