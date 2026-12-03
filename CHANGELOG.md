@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1 (2026-12-03)
+
+- **The title of the browser tab**: the page and the library, joined with Moodle's own separator, as the rest of the
+  site; the front page of a library says its name once («Demo Library», no longer «Demo Library · Demo Library»).
+
 ## 1.12.0 (2026-11-30)
 
 - **Covers by the title, for the books without an ISBN that are lent**: the sweep of covers, and a book lent at the desk,

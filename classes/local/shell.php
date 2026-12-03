@@ -189,6 +189,28 @@ final class shell {
     }
 
     /**
+     * The title of the browser tab: its parts joined as Moodle joins its own, each said once.
+     *
+     * A title of a page may come in pieces of its own («My shelf · 3 B»); they are parts of the tab too. The front
+     * page of a library is called as the library, and the tab says the name once.
+     *
+     * @param string ...$parts The page first, then where it is.
+     * @return string
+     */
+    public static function tab(string ...$parts): string {
+        $said = [];
+        foreach ($parts as $part) {
+            foreach (explode(' · ', $part) as $piece) {
+                $piece = trim($piece);
+                if ($piece !== '' && !in_array($piece, $said, true)) {
+                    $said[] = $piece;
+                }
+            }
+        }
+        return implode(\moodle_page::TITLE_SEPARATOR, $said);
+    }
+
+    /**
      * Sends a whole page.
      *
      * @param string $title
@@ -454,7 +476,7 @@ final class shell {
         ? '
 <link rel="alternate" type="' . opds::TYPE . '" href="' . s($options['feed']) . '">' : '') .
             self::share($options['share'] ?? null) . '
-<title>' . s($title) . ' · ' . s($name) . '</title>
+<title>' . s(self::tab($title, $name)) . '</title>
 <link rel="icon" href="' . $app . 'favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="' . $app . 'emblema-pequeno.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="' . $app . 'apple-touch-icon.png">
@@ -666,7 +688,7 @@ Oksigenia Ayvurenda</button>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>' . s($title) . '</title>
+<title>' . s(self::tab($title)) . '</title>
 <link rel="icon" href="' . $app . 'emblema.svg" type="image/svg+xml">
 <link rel="stylesheet" href="' . $app . 'ayvurenda.css?v=' . $version . '">
 <script nonce="' . self::nonce() . '">if (window.matchMedia && window.matchMedia(\'(prefers-color-scheme: dark)\').matches) {
@@ -894,7 +916,7 @@ document.addEventListener(\'error\', function(e) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>' . s($title) . '</title>
+<title>' . s(self::tab($title)) . '</title>
 <link rel="icon" href="' . $app . 'favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="stylesheet" href="' . $app . 'ayvurenda.css?v=' . $version . '">
 <link rel="stylesheet" href="' . $app . 'ayvurenda-d.css?v=' . $version . '">

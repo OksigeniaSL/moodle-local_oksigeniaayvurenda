@@ -86,4 +86,32 @@ final class shell_test extends \advanced_testcase {
             }
         }
     }
+
+    /**
+     * The tab says the page and then the library, joined as Moodle joins its own, and the front page of a library
+     * says its name once.
+     */
+    public function test_tab(): void {
+        global $PAGE;
+        $sep = \moodle_page::TITLE_SEPARATOR;
+        $this->assertSame('Mostrador' . $sep . 'Biblioteca Faro', shell::tab('Mostrador', 'Biblioteca Faro'));
+        $this->assertSame('Biblioteca Faro', shell::tab('Biblioteca Faro', 'Biblioteca Faro'));
+        $this->assertSame(
+            'Mi estantería' . $sep . '3 B' . $sep . 'Biblioteca Faro',
+            shell::tab('Mi estantería · 3 B', 'Biblioteca Faro')
+        );
+        $this->assertSame('Entrar', shell::tab('Entrar', ''));
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $library = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda')->create_library();
+        $PAGE->set_url(new \moodle_url('/local/oksigeniaayvurenda/index.php'));
+        $name = format_string($library->name, true, ['escape' => false]);
+        foreach (['Mostrador' => 'Mostrador' . $sep . $name, $name => $name] as $title => $tab) {
+            ob_start();
+            shell::output($title, '<p>Algo</p>', $library);
+            $html = ob_get_clean();
+            $this->assertStringContainsString('<title>' . s($tab) . '</title>', $html);
+            $this->assertStringNotContainsString(' · ', preg_replace('#^.*<title>|</title>.*$#s', '', $html));
+        }
+    }
 }

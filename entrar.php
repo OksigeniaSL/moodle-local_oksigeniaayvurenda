@@ -96,6 +96,6 @@ $data = [
     'legallabel' => $str('entrarlegal'),
 ];
 shell::standalone(
-    $str('entrartitle') . ' · ' . $data['site'],
+    shell::tab($str('entrartitle'), $data['site']),
     $OUTPUT->render_from_template('local_oksigeniaayvurenda/entrar', $data)
 );
