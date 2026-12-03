@@ -42,4 +42,3 @@
 <p>Site administration → Plugins → Local plugins → Library (Oksigenia Ayvurenda); the rest from the library itself. Two roles come with it, Librarian and Library manager. Covered by the Privacy API; a reader can be erased on request, and old loans stop saying who took them. Everything stays in your Moodle; outside services only when the library asks for them (catalogue lookups and covers, copies to its own storage).</p>
 <p><strong>Languages and requirements</strong></p>
 <p>English, Spanish, French and Portuguese (Brazil and Portugal). Moodle 4.5 to 5.3, any theme. Tested with PHPUnit and Behat in CI. GPL v3 or later; bundled libraries in thirdpartylibs.xml.</p>
-<p>Free and open source. The same library, hosted with nothing to install and with its illustrated building to visit, at <a href="https://ayvurenda.com/en/">ayvurenda.com</a>.</p>
