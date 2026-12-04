@@ -212,6 +212,8 @@ if ($canedit && data_submitted() && confirm_sesskey()) {
     }
 }
 $items = $list ? readings::items($list, $library) : [];
+// The books of the list read aloud, as whoever looks may hear them.
+$listens = readings::listens($items, $library, (int) $USER->id);
 $onreserve = reserves::of_library($library, time(), (int) $course->id);
 // By topic, in the order the teacher put them; what has no topic goes first.
 $topics = ['' => ['topic' => '', 'hastopic' => false, 'books' => []]];
@@ -239,6 +241,7 @@ foreach ($items as $item) {
         ) : '',
         'note' => $item['note'],
         'digital' => $item['digital'],
+        'listens' => $listens[(int) $item['recordid']] ?? [],
         'topic' => $item['topic'],
         'first' => !$topics[$key]['books'],
         'last' => false,

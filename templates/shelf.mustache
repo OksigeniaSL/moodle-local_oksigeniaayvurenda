@@ -23,7 +23,10 @@
 
     Example context (json):
     {
-        "heading": "Mi estantería · 4º B", "notice": "", "undo": null, "action": "#", "sesskey": "abc",
+        "heading": "Mi estantería: 4º B", "notice": "Ana Montes ha devuelto «El faro dormido».",
+        "undo": {"loan": 3, "what": "returned"}, "action": "#", "sesskey": "abc",
+        "notes": {"loan": 3, "label": "¿Qué le pareció?", "chips": [{"value": "loved", "label": "Le encantó", "pressed": "false"},
+            {"value": "", "label": "No lo terminó", "pressed": "true"}, {"value": "more", "label": "Quiere más así", "pressed": "false"}]},
         "haschildren": true, "whogroups": [{"label": "4º A", "names": [{"id": 1, "name": "Ana Montes", "group": "4º A", "has": 1,
             "url": "#", "current": true}]}],
         "hasbooks": true, "books": [{"itemid": 1, "recordid": 1, "title": "El faro dormido", "cover": null, "colour": 1,
@@ -36,10 +39,14 @@
 }}
 <section class="ayv-shelf">
 <h1 class="ayv-results-title">{{heading}}</h1>
-{{#notice}}<div class="ayv-notice ayv-shelf-notice" role="status"><span>{{notice}}</span>
+{{#notice}}<div id="ayv-done" class="ayv-notice ayv-shelf-notice" role="status"><span>{{notice}}</span>
     {{#undo}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
         <input type="hidden" name="loan" value="{{loan}}"><input type="hidden" name="what" value="{{what}}">
         <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="undo">{{shelfundo}}</button></form>{{/undo}}
+    {{#notes}}<form method="post" action="{{action}}" class="ayv-notes ayv-shelf-notes">
+        <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="loan" value="{{loan}}"><input type="hidden" name="do" value="note">
+        <span>{{label}}</span>{{#chips}}<button type="submit" class="ayv-line-button ayv-note" name="note" value="{{value}}" aria-pressed="{{pressed}}">{{label}}</button>{{/chips}}
+    </form>{{/notes}}
 </div>{{/notice}}
 {{#nogroup}}<p class="ayv-empty">{{nogroup}}</p>{{/nogroup}}
 {{#boxes}}
@@ -61,7 +68,7 @@
 {{/whogroups}}
 {{/haschildren}}
 <h2 class="ayv-section-title" id="ayv-what">{{shelfwhat}}</h2>
-<p class="ayv-field-hint">{{hint}} · {{shelftapback}}</p>
+<p class="ayv-field-hint">{{hint}}. {{shelftapback}}</p>
 {{^hasbooks}}<p class="ayv-empty">{{empty}}</p>{{/hasbooks}}
 <ul class="ayv-shelf-books">
 {{#books}}

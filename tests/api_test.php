@@ -100,7 +100,8 @@ final class api_test extends \advanced_testcase {
         $gen->create_item(['libraryid' => $central->id, 'recordid' => $faro->id, 'timecreated' => $now - 3 * DAYSECS]);
         $gen->create_item(['libraryid' => $room->id, 'recordid' => $faro->id, 'timecreated' => $now - DAYSECS]);
         $nube = $gen->create_record(['entityid' => $entityid, 'title' => 'La nube']);
-        $gen->create_item(['libraryid' => $central->id, 'recordid' => $nube->id, 'timecreated' => $now - 2 * DAYSECS]);
+        $gen->create_item(['libraryid' => $central->id, 'recordid' => $nube->id, 'timecreated' => $now - 2 * DAYSECS,
+            'status' => 'onloan']);
         $old = $gen->create_record(['entityid' => $entityid, 'title' => 'Antiguo']);
         $gen->create_item(['libraryid' => $central->id, 'recordid' => $old->id, 'timecreated' => $now - 30 * DAYSECS]);
         $text = $gen->create_record(['entityid' => $entityid, 'title' => 'Matemáticas 3']);
@@ -125,6 +126,8 @@ final class api_test extends \advanced_testcase {
         $this->assertNull($books[0]['cover']);
         $this->assertMatchesRegularExpression('/^#[0-9a-f]{6}$/', $books[0]['colour']['background']);
         $this->assertStringContainsString('record.php', $books[0]['url']);
+        // Whether it can be taken now: «El faro» is on two shelves, «La nube» is out.
+        $this->assertSame(['free', 'out'], array_column($books, 'state'));
         $this->assertCount(1, api::new_books($now - 7 * DAYSECS, 1));
         $this->assertSame([], api::new_books($now - 7 * DAYSECS, 12, (int) $closed->entityid));
 

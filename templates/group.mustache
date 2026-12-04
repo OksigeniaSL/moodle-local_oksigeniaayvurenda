@@ -65,6 +65,7 @@
             <div class="ayv-segmented">{{#kinds}}<label><input type="radio" name="challenge" value="{{value}}" {{#checked}}checked{{/checked}}><span>{{label}}</span></label>{{/kinds}}</div>
         </fieldset>
         <p class="ayv-classbar-hint">{{choosehint}}</p>
+        {{#byturn}}<p class="ayv-classbar-hint">{{byturn}}</p>{{/byturn}}
         <p class="ayv-book-actions"><button type="submit" class="ayv-button ayv-button-quiet">{{save}}</button></p>
     </form>{{/locked}}
     <div class="ayv-classbar-box ayv-classbar-garden">

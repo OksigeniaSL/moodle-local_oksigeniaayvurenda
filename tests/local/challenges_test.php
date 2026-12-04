@@ -276,6 +276,54 @@ final class challenges_test extends \advanced_testcase {
     }
 
     /**
+     * The classes of the flower start each term with «Everyone», from the terms that began on 5 December 2026; the others
+     * go by turns, and «My class» says who put a challenge nobody chose.
+     */
+    public function test_flower_turn(): void {
+        $this->resetAfterTest();
+        $gen = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda');
+        $library = $gen->create_library();
+        $entityid = (int) $library->entityid;
+        $tz = zones::of($entityid);
+        $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
+            'timestart' => (new \DateTimeImmutable('2026-09-01 00:00:00', $tz))->getTimestamp(),
+            'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', $tz))->getTimestamp()]);
+        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-19', '2027-06-22']));
+        $november = (new \DateTimeImmutable('2026-11-10 10:00:00', $tz))->getTimestamp();
+        $january = (new \DateTimeImmutable('2027-01-20 10:00:00', $tz))->getTimestamp();
+        $year = years::around($entityid, $january);
+        $little = $gen->create_reader(['entityid' => $entityid]);
+        $gen->create_member(['readerid' => $little->id, 'yearid' => $year->id, 'groupname' => '1.º A', 'stage' => 'Primaria']);
+        $big = $gen->create_reader(['entityid' => $entityid]);
+        $gen->create_member(['readerid' => $big->id, 'yearid' => $year->id, 'groupname' => '3.º ESO A', 'stage' => 'ESO']);
+        $str = fn(string $key) => get_string($key, 'local_oksigeniaayvurenda');
+
+        // The second term began after the change: the flower's class plays «Everyone»; the other, its turn (counting).
+        $flower = challenges::of($entityid, '1.º A', $january);
+        $this->assertSame(['everyone', false, true], [$flower->kind, $flower->chosen, $flower->young]);
+        $sky = challenges::of($entityid, '3.º ESO A', $january);
+        $this->assertSame(['notes', false], [$sky->kind, $sky->young]);
+        $this->assertSame($str('challengebyturnflower'), challenges::choices($flower)['byturn']);
+        $this->assertSame($str('challengebyturn'), challenges::choices($sky)['byturn']);
+        // The first term began before: it keeps the turn it had.
+        $before = challenges::of($entityid, '1.º A', $november);
+        $this->assertSame(['corners', false], [$before->kind, $before->young]);
+
+        // Met, the flower's next is counting; chosen, nothing says who put it.
+        $record = $gen->create_record(['entityid' => $entityid]);
+        $item = $gen->create_item(['libraryid' => $library->id, 'recordid' => $record->id]);
+        $gen->create_loan(['libraryid' => $library->id, 'itemid' => $item->id, 'readerid' => $little->id,
+            'timeloaned' => $january - HOURSECS]);
+        $met = challenges::of($entityid, '1.º A', $january);
+        $this->assertTrue($met->complete);
+        $choices = challenges::choices($met);
+        $this->assertSame('notes', array_search(true, array_column($choices['kinds'], 'checked', 'value'), true));
+        $this->assertSame('', $choices['byturn']);
+        challenges::choose($entityid, '3.º ESO A', 'everyone', $january);
+        $this->assertSame('', challenges::choices(challenges::of($entityid, '3.º ESO A', $january))['byturn']);
+    }
+
+    /**
      * Once met, another challenge in the same term: it counts from the day it started, the garden keeps both, and turning
      * it off goes back to the one met (JV-D5).
      */

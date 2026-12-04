@@ -888,7 +888,7 @@ final class catalogue {
      * @param \stdClass[] $items
      * @return string free, out, held or consult.
      */
-    private static function state(array $items): string {
+    public static function state(array $items): string {
         $lendable = array_filter($items, fn($i) => $i->itemtype !== 'reference');
         if (!$lendable) {
             return 'consult';

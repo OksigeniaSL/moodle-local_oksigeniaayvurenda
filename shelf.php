@@ -69,13 +69,22 @@ if (data_submitted() && confirm_sesskey()) {
             $library
         ), $now);
         $params = ['done' => 'lotback', 'home' => $back['home'], 'pending' => count($back['pending'])];
+    } else if ($do === 'note') {
+        // What the child said of the book on bringing it back, as at the desk: it counts for the class's challenge.
+        $loan = $DB->get_record('local_oksigeniaayvurenda_loan', ['id' => required_param('loan', PARAM_INT),
+            'libraryid' => $library->id], '*', MUST_EXIST);
+        (new desk($library, (int) $USER->id, $now))->note((int) $loan->id, optional_param('note', '', PARAM_ALPHA));
+        $params = ['done' => 'back', 'loan' => $loan->id];
+        $readerid = 0;
     } else if ($do === 'undo') {
         $loan = $DB->get_record('local_oksigeniaayvurenda_loan', ['id' => required_param('loan', PARAM_INT),
             'libraryid' => $library->id], '*', MUST_EXIST);
         (new desk($library, (int) $USER->id, $now))->undo((int) $loan->id, required_param('what', PARAM_ALPHA));
         $params = ['done' => 'undone'];
     }
-    redirect(new moodle_url($url(($readerid ? ['reader' => $readerid] : []) + $params), null, 'ayv-what'));
+    // Back on the shelf, the page opens where it says so, with what the child thought of the book; else, at the books.
+    $anchor = in_array($do, ['back', 'note'], true) && !empty($params['loan']) ? 'ayv-done' : 'ayv-what';
+    redirect(new moodle_url($url(($readerid ? ['reader' => $readerid] : []) + $params), null, $anchor));
 }
 
 $groups = shelf::groups($library);
@@ -112,6 +121,7 @@ foreach ($children as $child) {
 $done = optional_param('done', '', PARAM_ALPHA);
 $notice = '';
 $undo = null;
+$notes = null;
 if (in_array($done, ['lent', 'back'], true)) {
     $loan = $DB->get_record('local_oksigeniaayvurenda_loan', ['id' => optional_param('loan', 0, PARAM_INT),
         'libraryid' => $library->id]);
@@ -121,6 +131,14 @@ if (in_array($done, ['lent', 'back'], true)) {
         $who = (new desk($library, 0, $now))->reader((int) $loan->readerid)['name'];
         $notice = $str($done === 'lent' ? 'shelflent' : 'shelfreturned', (object) ['title' => $title, 'name' => $who]);
         $undo = ['loan' => (int) $loan->id, 'what' => $done === 'lent' ? 'lent' : 'returned'];
+        // Back, what they thought of it: a touch, and another touch takes it away.
+        if ($done === 'back' && $loan->timereturned) {
+            $notes = ['loan' => (int) $loan->id, 'label' => $str('shelfnotes'), 'chips' => array_map(fn($note) => [
+                'value' => $loan->returnnote === $note ? '' : $note,
+                'label' => $str('note' . $note),
+                'pressed' => $loan->returnnote === $note ? 'true' : 'false',
+            ], desk::NOTES)];
+        }
     }
 } else if ($done === 'lotback') {
     $notice = \local_oksigeniaayvurenda\local\skins::say(
@@ -166,6 +184,7 @@ $data = [
     'heading' => $str('shelftitle', $group !== '' ? $group : format_string($library->name, true, ['escape' => false])),
     'notice' => $notice,
     'undo' => $undo,
+    'notes' => $notes,
     'action' => $url($readerid ? ['reader' => $readerid] : [])->out(false),
     'sesskey' => sesskey(),
     // A name takes the page down to the books, which on a phone are below a whole class of names.
@@ -184,7 +203,7 @@ foreach (['shelfwho', 'shelfwhat', 'shelfundo', 'shelfread', 'shelftapback', 'sh
     $data[$key] = $str($key);
 }
 shell::output(
-    $str('shelftitle', $group),
+    $data['heading'],
     $OUTPUT->render_from_template('local_oksigeniaayvurenda/shelf', $data),
     $library,
     '',

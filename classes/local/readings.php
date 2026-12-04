@@ -232,6 +232,51 @@ final class readings {
     }
 
     /**
+     * The readings aloud of the books of a list that someone may hear, by book: a teacher who read one for the class
+     * leaves it in the course, and the class hears it at home.
+     *
+     * @param array[] $items As items() gives them.
+     * @param \stdClass $library
+     * @param int $userid Who looks.
+     * @return array[] By record id: url, label and by (who reads it, if it is signed), one for each reading.
+     */
+    public static function listens(array $items, \stdClass $library, int $userid): array {
+        global $DB;
+        if (!$items) {
+            return [];
+        }
+        $viewer = digital::viewer((int) $library->entityid, $userid);
+        [$in, $params] = $DB->get_in_or_equal(array_map(fn($i) => (int) $i['recordid'], $items), SQL_PARAMS_NAMED);
+        $byrecord = [];
+        foreach (
+            $DB->get_records_select(
+                self::T . 'digital',
+                "entityid = :entityid AND kind = 'voice' AND recordid $in",
+                $params + ['entityid' => $library->entityid],
+                'timecreated, id'
+            ) as $voice
+        ) {
+            $byrecord[(int) $voice->recordid][] = $voice;
+        }
+        $out = [];
+        foreach ($byrecord as $recordid => $voices) {
+            foreach (voices::readings(voices::audible($voices, $viewer)) as $reading) {
+                $first = $reading['item'];
+                $signature = trim((string) ($first->signature ?? ''));
+                $out[$recordid][] = [
+                    'url' => (new \moodle_url(
+                        '/local/oksigeniaayvurenda/' . ($first->part !== null ? 'read.php' : 'record.php'),
+                        ['library' => $library->slug, 'id' => $first->part !== null ? (int) $first->id : $recordid]
+                    ))->out(false),
+                    'label' => get_string('readingslisten', 'local_oksigeniaayvurenda'),
+                    'by' => $signature !== '' ? get_string('readingslistenby', 'local_oksigeniaayvurenda', $signature) : '',
+                ];
+            }
+        }
+        return $out;
+    }
+
+    /**
      * A course's readings for a reference manager, in their order: RIS (Zotero, Mendeley, EndNote) or BibTeX, each
      * with where it is on the shelf and, as its note, its topic, whether it is required and the teacher's word.
      *

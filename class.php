@@ -185,6 +185,7 @@ foreach ($shown as $i => $group) {
         ]), $choices['kinds']),
         'choose' => $choices['choose'],
         'choosehint' => $choices['choosehint'],
+        'byturn' => $choices['byturn'],
         'save' => $choices['save'],
         'garden' => $garden,
         'hasgarden' => (bool) $garden,

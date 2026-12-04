@@ -37,6 +37,16 @@ final class challenges {
     /** @var array Kinds of challenge and their target; «everyone» is the size of the group. */
     public const KINDS = ['corners' => 6, 'notes' => 20, 'everyone' => 0];
 
+    /**
+     * @var string[] The turn of the flower's classes: everyone takes a book home, every term, and the others come after it
+     *     once it is met. The youngest take few books home and nearly all from one corner (six classes of six-year-olds,
+     *     three months into a year: two corners of six each), and a class of six sees «everyone» flower by flower.
+     */
+    public const FLOWER = ['everyone', 'notes', 'corners'];
+
+    /** @var int The terms that began before 5 December 2026 keep the turn they had: no class sees its challenge change. */
+    private const FLOWER_FROM = 1796428800;
+
     /** @var int How long the herald celebrates a challenge met: two weeks. */
     public const CHEER = 14 * DAYSECS;
 
@@ -386,9 +396,10 @@ final class challenges {
         if ($row && $row->kind === 'off') {
             return null;
         }
-        $kinds = array_keys(self::KINDS);
-        $kind = $row ? $row->kind : $kinds[($term - 1) % count($kinds)];
         [$start, $end] = self::bounds($year, $term);
+        $young = $start >= self::FLOWER_FROM && self::flower($entityid, (int) $year->id, $group);
+        $kinds = array_keys(self::KINDS);
+        $kind = $row ? $row->kind : ($young ? self::FLOWER[0] : $kinds[($term - 1) % count($kinds)]);
         // Another one after the first was met counts from the day it started, not from the start of the term.
         $seq = $row ? max(1, (int) $row->seq) : 1;
         if ($seq > 1) {
@@ -410,13 +421,32 @@ final class challenges {
         $done = $members ? self::progress($kind, array_map('intval', $members), $start, min($end, $now)) : 0;
         $challenge = (object) ['yearid' => (int) $year->id, 'group' => $group, 'term' => $term, 'kind' => $kind,
             'target' => $target, 'done' => min($done, $target), 'complete' => $target > 0 && $done >= $target,
-            'chosen' => (bool) $row, 'id' => $row ? (int) $row->id : 0, 'seq' => $seq];
+            'chosen' => (bool) $row, 'id' => $row ? (int) $row->id : 0, 'seq' => $seq, 'young' => $young];
         // A challenge met is kept, with when: it is the class's garden.
         if ($challenge->complete) {
             $challenge->id = self::keep($challenge, $row, $now);
             $challenge->timecompleted = $row && $row->timecompleted ? (int) $row->timecompleted : $now;
         }
         return $challenge;
+    }
+
+    /**
+     * Whether a class plays with the flower: its stage and its name say it, or the centre chose the flower for its stage.
+     *
+     * @param int $entityid
+     * @param int $yearid
+     * @param string $group
+     * @return bool
+     */
+    public static function flower(int $entityid, int $yearid, string $group): bool {
+        global $DB;
+        $stage = (string) $DB->get_field_sql(
+            'SELECT MAX(stage) FROM {' . self::T . 'member} WHERE yearid = :yearid AND groupname = :groupname',
+            ['yearid' => $yearid, 'groupname' => $group]
+        );
+        $settings = json_decode((string) $DB->get_field(self::T . 'entity', 'settings', ['id' => $entityid]), true) ?: [];
+        $guess = \local_oksigeniaayvurenda\core\card_look::guess('student', $stage, $group, skins::unknown_look($entityid));
+        return \local_oksigeniaayvurenda\core\card_look::resolve($guess, $settings['cardlooks'][$stage] ?? null, null) === 'flower';
     }
 
     /**
@@ -600,16 +630,18 @@ final class challenges {
      * What the staff choose from: the kinds, or, once the challenge is met, another one for the term.
      *
      * @param \stdClass|null $challenge As of() gives it.
-     * @return array kinds (value, label, checked), again, choose, choosehint and save.
+     * @return array kinds (value, label, checked), again, byturn (who put it, if nobody chose it), choose, choosehint and save.
      */
     public static function choices(?\stdClass $challenge): array {
         $str = fn(string $key) => get_string($key, 'local_oksigeniaayvurenda');
         $all = array_keys(self::KINDS);
+        // The next in turn: the flower's go from everyone to counting and corners.
+        $turn = $challenge && !empty($challenge->young) ? self::FLOWER : $all;
         $again = $challenge && $challenge->complete;
         $kinds = [];
         if ($again) {
             // The next in turn after the one met, ready.
-            $next = $all[((int) array_search($challenge->kind, $all, true) + 1) % count($all)];
+            $next = $turn[((int) array_search($challenge->kind, $turn, true) + 1) % count($turn)];
             foreach ($all as $kind) {
                 $kinds[] = ['value' => $kind, 'label' => $str('challengekind' . $kind), 'checked' => $kind === $next];
             }
@@ -620,7 +652,10 @@ final class challenges {
                     'label' => $str('challengekind' . $kind . ($kind === 'off' && $followup ? 'again' : ''))];
             }
         }
-        return ['kinds' => $kinds, 'again' => $again,
+        // Who put it: a tutor who did not choose it would not know where it came from (a tutor of six-year-olds, 4 December 2026).
+        $byturn = $challenge && !$again && empty($challenge->chosen)
+            ? $str(!empty($challenge->young) ? 'challengebyturnflower' : 'challengebyturn') : '';
+        return ['kinds' => $kinds, 'again' => $again, 'byturn' => $byturn,
             'choose' => $str($again ? 'challengeagain' : 'challengechoose'),
             'choosehint' => $str($again ? 'challengeagainhint' : 'challengechoosehint'),
             'save' => $str($again ? 'challengeagainsave' : 'challengesave')];

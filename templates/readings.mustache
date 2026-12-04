@@ -27,7 +27,7 @@
     * heading, intro, notice, canedit, action, courseid, risurl, biburl, readingsexport, readingsexportris,
       readingsexportbib, sesskey, hasbooks, empty, query, topic, searched, hasfound
     * topics - topic, hastopic, books (id, title, authors, url, hascover, coverurl, colour, statelabel, stateclass,
-      location, required, reserve, note, digital, topic, first, last)
+      location, required, reserve, note, digital, listens (url, label, by: a reading aloud of it and who reads it), topic, first, last)
     * found - recordid, title, authors
     * topiclist - value
     * readingsadd, readingsfind, readingsfindbutton, readingstopic, readingstopichint, readingsrequired,
@@ -43,7 +43,9 @@
         "topics": [{"topic": "Tema 1", "hastopic": true, "books": [{"id": 1, "title": "El faro dormido",
             "authors": "Ana Ruiz", "url": "#", "hascover": true, "coverurl": "https://example.com/portada.jpg",
             "colour": 2, "statelabel": "Libre", "stateclass": "free", "location": "Estantería", "required": true,
-            "note": "Para la semana 3", "reserve": "En reserva: un día", "digital": false, "topic": "Tema 1", "first": true, "last": true} ]} ],
+            "note": "Para la semana 3", "reserve": "En reserva: un día", "digital": false,
+            "listens": [{"url": "https://example.com/local/oksigeniaayvurenda/read.php?id=4", "label": "Escuchar", "by": "Lo lee Marta"}],
+            "topic": "Tema 1", "first": true, "last": true} ]} ],
         "readingsadd": "Añadir un libro", "readingsfind": "Título, autor o ISBN", "readingsfindbutton": "Buscar",
         "readingstopic": "Tema", "readingstopichint": "Opcional", "readingsrequired": "Obligatoria",
         "readingsrecommended": "Recomendada", "readingsnote": "Una palabra", "readingssave": "Guardar",
@@ -69,7 +71,8 @@
                 <a class="ayv-reading-title" href="{{url}}">{{title}}</a>
                 {{#authors}}<span class="ayv-reading-authors">{{authors}}</span>{{/authors}}
                 {{#note}}<p class="ayv-reading-note">{{note}}</p>{{/note}}
-                <p class="ayv-reading-state"><span class="ayv-state ayv-state-{{stateclass}}">{{statelabel}}</span>{{#location}} · {{location}}{{/location}}{{#digital}} · <a href="{{url}}">{{readingsread}}</a>{{/digital}}</p>
+                <p class="ayv-reading-state"><span class="ayv-state ayv-state-{{stateclass}}">{{statelabel}}</span>{{#location}}<span>{{location}}</span>{{/location}}{{#digital}}<a href="{{url}}">{{readingsread}}</a>{{/digital}}</p>
+                {{#listens}}<p class="ayv-reading-voice"><a class="ayv-button ayv-button-quiet ayv-reading-listen" href="{{url}}">{{> local_oksigeniaayvurenda/icon_volume}}<span>{{label}}</span></a>{{#by}}<span>{{by}}</span>{{/by}}</p>{{/listens}}
                 {{#canedit}}
                 <details class="ayv-reading-edit">
                     <summary>{{readingschange}}</summary>

@@ -55,7 +55,9 @@ final class api {
      * them: «Ana Montes»); cover (the stored_file of its picture, or null); colour (background and ink of its drawn cover,
      * as hexadecimal colours, for when there is no picture); arrived (when its newest copy came); library and libraryid
      * (its name, plain text); entityid; url (its record: the public one if anyone may see the catalogue, else the one
-     * that asks to sign in).
+     * that asks to sign in); state, whether it can be taken now: free (a copy is on its shelf), out (all are lent), held
+     * (set aside for whoever reserved it) or consult (only to read there). A screen that shows the new books says it: the
+     * children look and come to ask for one (4 December 2026).
      *
      * @param int $since Only what came from this time on.
      * @param int $limit How many, from 1 to 50.
@@ -117,6 +119,19 @@ final class api {
         ) {
             $where[$item->recordid] ??= $item;
         }
+        // Every copy of those books in a reading library, also the older ones: a new copy of a book they had is one more.
+        $copies = [];
+        foreach (
+            $DB->get_records_sql(
+                "SELECT i.id, i.recordid, i.status, i.itemtype
+                   FROM {" . self::T . "item} i
+                   JOIN {" . self::T . "library} b ON b.id = i.libraryid
+                  WHERE i.recordid $rin AND b.kind <> :kind AND i.status <> 'withdrawn' AND i.status <> 'lost'",
+                $rparams + ['kind' => bank::KIND]
+            ) as $copy
+        ) {
+            $copies[$copy->recordid][] = $copy;
+        }
         $authors = [];
         $classes = [];
         foreach (
@@ -162,6 +177,7 @@ final class api {
                 'libraryid' => (int) $library->libraryid,
                 'entityid' => (int) $library->entityid,
                 'url' => $url->out(false),
+                'state' => catalogue::state($copies[$record->id] ?? []),
             ];
         }
         return $books;

@@ -226,6 +226,7 @@ if ($group === null) {
             'kinds' => $choices['kinds'],
             'choose' => $choices['choose'],
             'choosehint' => $choices['choosehint'],
+            'byturn' => $choices['byturn'],
             'save' => $choices['save'],
             'action' => $PAGE->url->out(false),
             'sesskey' => sesskey(),

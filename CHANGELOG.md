@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.13.0 (2026-12-04)
+
+- **The youngest classes start each term with «Everyone»**: in the classes that play with the flower, the challenge
+  nobody chose is that each one of the class takes a book home, a pennant of the garland for each; once it is met, the
+  next offered is counting and then corners. The six-year-olds take few books home and nearly all from one corner, and
+  «Corners» was out of their reach. From the terms that began on 5 December 2026: no class sees its challenge change
+  halfway. The older classes go by turns as before.
+- **«My class» says who put the challenge**: when nobody chose it, a line says that the library put it by turns (or,
+  with the flower, «Everyone») and that touching another changes it. The page of a group says it too.
+- **The readings of a course, read aloud**: a book of the list with a reading aloud that the student may hear shows
+  «Listen», with who reads it when it is signed; a reading in parts opens by its first part. The teacher who reads a
+  book to the class leaves it in the course, and the class hears it at home. A voice still waiting for its approval,
+  only who recorded it and the library.
+- **The shelf of a classroom, what the child thought**: a book brought back to the shelf of a classroom library shows
+  the three notes of the desk («Loved it», «Did not finish it», «Wants more like it»); a touch keeps one, another takes it
+  away. It counts for «Counting», as at the desk, so a class with a box from the library can play it.
+- **The new books, whether they can be taken now**: each book of `api::new_books()` says whether a copy is on its
+  shelf, all are out, one is set aside for whoever reserved it or it is only to read there, for the screens that show
+  the new books.
+- The line of each book of a course's readings, the title and the hint of a classroom's shelf, without dots between
+  their parts; back on the shelf, the page opens where it says so, with the notes in sight.
+- The stamp of a book that came for a class (in «My class»), dark enough to read (4.2:1 before, 4.5:1 or more now).
+- «How do I…?»: recording a book aloud ends with leaving it in the course's «Readings», and the readings of a course
+  say that a book read aloud shows «Listen».
+
 ## 1.12.1 (2026-12-03)
 
 - **The title of the browser tab**: the page and the library, joined with Moodle's own separator, as the rest of the

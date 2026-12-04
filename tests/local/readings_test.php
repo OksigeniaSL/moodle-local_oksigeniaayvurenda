@@ -27,6 +27,9 @@ namespace local_oksigeniaayvurenda\local;
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(readings::class)]
 final class readings_test extends \advanced_testcase {
+    /** @var string Prefix of the plugin tables. */
+    private const T = 'local_oksigeniaayvurenda_';
+
     /**
      * A course takes its books from the library of the centre whose category holds it; elsewhere, from the site's.
      */
@@ -97,6 +100,58 @@ final class readings_test extends \advanced_testcase {
         delete_course($course, false);
         $this->assertFalse($DB->record_exists('local_oksigeniaayvurenda_readinglist', ['id' => $list->id]));
         $this->assertFalse($DB->record_exists('local_oksigeniaayvurenda_readingitem', ['listid' => $list->id]));
+    }
+
+    /**
+     * The books of a list read aloud: a student hears the readings published for them, signed by who read them, a whole
+     * reading by its first part; not a voice still waiting.
+     */
+    public function test_listens(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $gen = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda');
+        $library = $gen->create_library();
+        $entityid = (int) $library->entityid;
+        $teacher = $this->getDataGenerator()->create_user();
+        $gen->create_reader(['entityid' => $entityid, 'userid' => $teacher->id, 'readertype' => 'teacher']);
+        $pupil = $this->getDataGenerator()->create_user();
+        $gen->create_reader(['entityid' => $entityid, 'userid' => $pupil->id, 'readertype' => 'student']);
+        $now = time();
+        $voice = fn(int $recordid, string $status, ?int $part = null) => (int) $DB->insert_record(self::T . 'digital', [
+            'entityid' => $entityid, 'recordid' => $recordid, 'kind' => 'voice', 'format' => 'audio',
+            'title' => $part === null ? 'Entero' : 'Capítulo ' . $part, 'part' => $part, 'status' => $status,
+            'audience' => 'students', 'licence' => 'rights', 'signature' => $part === null ? 'Seño Marta' : null,
+            'createdby' => $teacher->id, 'timecreated' => $now, 'timemodified' => $now]);
+        $whole = $gen->create_item(['libraryid' => $library->id]);
+        $voice((int) $whole->recordid, 'published');
+        $chapters = $gen->create_item(['libraryid' => $library->id]);
+        $voice((int) $chapters->recordid, 'published', 2);
+        $first = $voice((int) $chapters->recordid, 'published', 1);
+        $waiting = $gen->create_item(['libraryid' => $library->id]);
+        $voice((int) $waiting->recordid, 'pending');
+        $list = readings::start($this->getDataGenerator()->create_course(), $library, (int) $teacher->id);
+        foreach ([$whole, $chapters, $waiting] as $item) {
+            readings::add($list, (int) $item->recordid);
+        }
+        $listens = readings::listens(readings::items($list, $library), $library, (int) $pupil->id);
+        $this->assertSame([(int) $whole->recordid, (int) $chapters->recordid], array_keys($listens));
+        $this->assertSame(
+            get_string('readingslistenby', 'local_oksigeniaayvurenda', 'Seño Marta'),
+            $listens[(int) $whole->recordid][0]['by']
+        );
+        $this->assertStringContainsString('record.php', $listens[(int) $whole->recordid][0]['url']);
+        $this->assertSame(
+            [get_string('readingslisten', 'local_oksigeniaayvurenda'), ''],
+            [$listens[(int) $chapters->recordid][0]['label'], $listens[(int) $chapters->recordid][0]['by']]
+        );
+        $this->assertStringContainsString('read.php', $listens[(int) $chapters->recordid][0]['url']);
+        $this->assertStringContainsString('id=' . $first, $listens[(int) $chapters->recordid][0]['url']);
+        // Who read it hears it waiting too.
+        $this->assertArrayHasKey((int) $waiting->recordid, readings::listens(
+            readings::items($list, $library),
+            $library,
+            (int) $teacher->id
+        ));
     }
 
     /**

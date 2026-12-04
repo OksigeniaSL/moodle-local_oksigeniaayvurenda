@@ -1519,7 +1519,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
 
 .ayv .ayv-shelf-who-has { font-size: .85rem; color: var(--accent); }
 
-.ayv .ayv-shelf-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.ayv .ayv-shelf-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; scroll-margin-top: 6rem; }
 
 .ayv .ayv-shelf-group { margin: .75rem 0 .4rem; font-size: 1rem; font-weight: 700; color: var(--accent); }
 
@@ -4616,7 +4616,9 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
 .ayv .ayv-reading-title:hover { text-decoration: underline; }
 .ayv .ayv-reading-authors { font-size: .92rem; }
 .ayv .ayv-reading-note { margin: .2rem 0 0; font-style: italic; }
-.ayv .ayv-reading-state { margin: .25rem 0 0; font-size: .92rem; }
+.ayv .ayv-reading-state { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .75rem; margin: .25rem 0 0; font-size: .92rem; }
+.ayv .ayv-reading-voice { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin: .55rem 0 0; font-size: .92rem; }
+.ayv .ayv-reading-listen { display: inline-flex; align-items: center; gap: .45rem; }
 .ayv .ayv-reading-edit { margin: .4rem 0 0; }
 .ayv .ayv-reading-edit summary { cursor: pointer; font-size: .92rem; color: var(--accent); }
 .ayv .ayv-reading-form { display: grid; gap: .5rem; margin: .5rem 0 0; }
@@ -15398,7 +15400,7 @@ html[data-bs-theme="dark"] .ayv .ayv-vp-barra-boton { color: #0e1c1a; }
 }
 .ayv .ayv-sello small { font-size: .7rem; }
 .ayv .ayv-sello.is-pedido { color: #2f5aa8; }
-.ayv .ayv-sello.is-llegado { color: #1f7a4d; }
+.ayv .ayv-sello.is-llegado { color: #17603d; }
 .ayv .ayv-sello.is-no { color: #c0392b; transform: rotate(-4deg); }
 .ayv .ayv-ficha.is-no .ayv-ficha-escrito { text-decoration: line-through 2px rgba(192, 57, 43, .7); }
 @media (max-width: 36rem) {
