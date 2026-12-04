@@ -320,7 +320,7 @@ final class cartilla {
         if ($full) {
             $when = $str('cartillafullon', zones::date($finished, 'strftimedate', $entityid));
         } else if ($days >= 1 && (int) $quest->timestart <= $now) {
-            $when .= ' · ' . ($days === 1 ? $str('cartillalastday') : $str('cartillaleft', $days));
+            $when .= ', ' . ($days === 1 ? $str('cartillalastday') : $str('cartillaleft', $days));
         }
         return [
             'cartilla' => true,
@@ -329,7 +329,7 @@ final class cartilla {
             'full' => $full,
             'library' => format_string($library->name, true, ['escape' => false]),
             'when' => $when,
-            'count' => $joined ? $str('cartillacount', $filled) . ($lines ? ' · ' . (count($lines) === 1
+            'count' => $joined ? $str('cartillacount', $filled) . ($lines ? ', ' . (count($lines) === 1
                 ? $str('cartillaoneline') : $str('cartillalines', count($lines))) : '') : '',
             'cheer' => $cheer ? ['text' => $said['text'] ?? get_string($cheer[0], 'local_oksigeniaayvurenda', (object) $cheer[1]),
                 'figure' => $said['figure'] ?? null] : null,

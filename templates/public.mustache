@@ -25,8 +25,7 @@
 
     Example context (json):
     {
-        "door": {"name": "Biblioteca de demostración", "motto": "Un lugar para leer", "colour": 2, "image": null,
-                 "kicker": "La ventana de la biblioteca"},
+        "door": {"name": "Biblioteca de demostración", "motto": "Un lugar para leer", "colour": 2, "image": null},
         "heading": "La ventana de la Biblioteca", "text": "Bienvenidos.", "notice": "", "closednote": "", "query": "",
         "slug": "demo-1", "action": "#", "searchlabel": "Busca en la biblioteca",
         "haspulse": true, "pulse": [{"text": "Hoy han salido 12 libros"}],
@@ -59,7 +58,6 @@
 <header class="ayv-door ayv-cover-{{colour}}{{#image}} ayv-door-art{{/image}}">
     {{#image}}<img class="ayv-door-img" src="{{image}}" alt="">{{/image}}
     <div class="ayv-door-in">
-        <p class="ayv-door-kicker">{{kicker}}</p>
         <h1 class="ayv-door-name">{{name}}</h1>
         {{#motto}}<p class="ayv-door-motto">{{motto}}</p>{{/motto}}
         <form class="ayv-door-search" role="search" method="get" action="{{action}}">
@@ -152,7 +150,7 @@
 {{#agenda.0}}
 <section class="ayv-section" aria-labelledby="ayv-window-agenda">
     <h2 id="ayv-window-agenda" class="ayv-section-title">{{agendaheading}}</h2>
-    <ul class="ayv-door-agenda">{{#agenda}}<li><span class="ayv-field-hint">{{when}}</span> <b>{{title}}</b>{{#place}} <span class="ayv-field-hint">· {{place}}</span>{{/place}}{{#audience}} <span class="ayv-field-hint">· {{audience}}</span>{{/audience}}</li>{{/agenda}}</ul>
+    <ul class="ayv-door-agenda">{{#agenda}}<li><span class="ayv-field-hint">{{when}}</span> <b>{{title}}</b>{{#place}}<span class="ayv-field-hint">, {{place}}</span>{{/place}}{{#audience}}<span class="ayv-field-hint">, {{audience}}</span>{{/audience}}</li>{{/agenda}}</ul>
 </section>
 {{/agenda.0}}
 {{#hascards}}

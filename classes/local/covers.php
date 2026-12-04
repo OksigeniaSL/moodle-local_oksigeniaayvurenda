@@ -546,7 +546,7 @@ final class covers {
             foreach ($ask() as $cover) {
                 $found[$cover['url']] = ['url' => $cover['url'], 'source' => $source, 'title' => $cover['title'],
                     'authors' => $cover['authors'], 'publisher' => $cover['publisher'], 'year' => $cover['year'],
-                    'detail' => implode(' · ', array_filter([$cover['authors'], $cover['publisher'], $cover['year']]))];
+                    'detail' => implode(', ', array_filter([$cover['authors'], $cover['publisher'], $cover['year']]))];
             }
             self::heed($source);
         }
@@ -740,7 +740,7 @@ final class covers {
             : (string) preg_replace('/^.*\s/u', '', trim($ours))));
         $theirs = fn(array $c) => text::normalise((string) ($c['authors'] ?? ''));
         // What tells one edition from another is its publisher and its year; the authors, only when they are not the book's.
-        $line = fn(array $c) => implode(' · ', array_filter([
+        $line = fn(array $c) => implode(', ', array_filter([
             $surname !== '' && str_contains($theirs($c), $surname) ? '' : (string) ($c['authors'] ?? ''),
             (string) ($c['publisher'] ?? ''),
             (string) ($c['year'] ?? ''),
@@ -751,7 +751,7 @@ final class covers {
         return [
             'thisline' => $say('coversthis', (object) [
                 'edition' => $mine !== '' ? '<b>' . s($mine) . '</b>' : s($say('coversunknown')),
-                'isbn' => (string) $edition->isbn !== '' ? ' · ISBN ' . s($edition->isbn) : '']),
+                'isbn' => (string) $edition->isbn !== '' ? ', ISBN ' . s($edition->isbn) : '']),
             'list' => array_map(fn($i, $c) => ['key' => (string) $i, 'src' => $c['src'], 'line' => $line($c),
                 'full' => (string) ($c['detail'] ?? ''), 'same' => $same($c),
                 'samelabel' => $say('coverssame'), 'picklabel' => $say('coverspick')], array_keys($kept), $kept),

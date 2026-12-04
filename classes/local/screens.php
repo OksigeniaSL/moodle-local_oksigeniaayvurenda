@@ -655,7 +655,7 @@ final class screens {
                 // Waiting whole, it says so; with parts approved already, how many are still to approve.
                 $waits = count(array_filter($group['parts'], fn($p) => $p->status === 'pending'));
                 $left = $waits === 1 ? self::str('voicependingpart') : self::str('voicependingparts', $waits);
-                $still = $waits === count($group['parts']) ? ' ' . self::str('voicependingshort') : ($waits ? ' · ' . $left : '');
+                $still = $waits === count($group['parts']) ? ' ' . self::str('voicependingshort') : ($waits ? ', ' . $left : '');
                 $items[] = [
                     'label' => voices::reading_label($group['parts']) . $still,
                     'action' => self::str('digitalactionaudio'),
@@ -668,7 +668,7 @@ final class screens {
             $label = $item->title !== '' && $item->title !== null ? $item->title : self::str('format' . $item->format);
             // A voice's signature, once someone has read and approved it.
             if ($item->kind === 'voice' && $item->status === 'published' && (string) $item->signature !== '') {
-                $label .= ' · ' . $item->signature;
+                $label .= ', ' . $item->signature;
             }
             $items[] = [
                 'label' => $label . ($item->status === 'pending' ? ' ' . self::str('voicependingshort') : ''),

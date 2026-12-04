@@ -230,7 +230,7 @@ final class work {
             'key' => 'library-' . $entityid,
             'title' => $named ? $str('worktitlecentre', $name) : $str('worktitle'),
             'url' => $door,
-            'status' => $parts ? implode(' · ', $parts) : $str('workmanage'),
+            'status' => $parts ? implode(', ', $parts) : $str('workmanage'),
             'alerts' => $alerts,
             'actions' => $actions,
         ];

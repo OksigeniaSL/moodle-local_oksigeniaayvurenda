@@ -153,14 +153,14 @@ foreach ($readers as $reader) {
     // The seal of «Llévatelo», of the hidden books found and taken home, where the centre has the games on or it was won.
     $seal = \local_oksigeniaayvurenda\local\carry::seal((int) $reader->id);
     $seal = $seal['level'] || \local_oksigeniaayvurenda\local\skins::on((int) $reader->entityid, 'games') ? $seal : null;
-    $drawn = $card['stage'] . ($seal ? ' · ' . \local_oksigeniaayvurenda\local\carry::says($seal, $str) : '');
+    $drawn = $card['stage'] . ($seal ? ', ' . \local_oksigeniaayvurenda\local\carry::says($seal, $str) : '');
     $card['flowersvg'] = $look === 'flower' ? cards::flower_svg($stage, $album['flower']['levels'], $drawn, 160, $seal)
         : ($sky ? cards::sky_svg($stage, $album['flower']['levels'], $drawn, 160, $sober, $seal) : '');
     $classic = $look === 'classic' ? garden::classic($reader, $album['year']) : [];
     $paths = [];
     foreach ($look === 'none' ? [] : flower::PATHS as $path) {
         $level = $album['flower']['levels'][$path];
-        $name = $sky ? $str('constellation' . $path) . ' · ' . core_text::strtolower($str('path' . $path)) : $str('path' . $path);
+        $name = $sky ? $str('constellation' . $path) . ', ' . core_text::strtolower($str('path' . $path)) : $str('path' . $path);
         $levellabel = $str('pathlevel', (object) ['path' => $name, 'level' => $level]);
         $marks = $look === 'flower' ? cards::path_svg($path, $level, $levellabel)
             : ($sky ? cards::sky_path_svg($path, $level, $levellabel, $sober) : '');
@@ -172,7 +172,7 @@ foreach ($readers as $reader) {
     }
     $past = [];
     foreach ($look === 'flower' || $sky ? $album['past'] : [] as $p) {
-        $label = ($sky ? $str('stagesky' . $p['stage']) : $str('stage' . flower::STAGES[$p['stage']])) . ' · ' . $p['year'];
+        $label = ($sky ? $str('stagesky' . $p['stage']) : $str('stage' . flower::STAGES[$p['stage']])) . ', ' . $p['year'];
         $past[] = ['year' => $p['year'], 'flower' => cards::flower_url($p['stage']), 'stage' => $label,
             'pastclass' => $p['met'] ? $str('cardpastclass', (object) ['group' => $p['group'], 'met' => $p['met']]) : '',
             'svg' => $sky ? cards::sky_svg($p['stage'], $p['levels'], $label, 72, $sober)
@@ -184,7 +184,7 @@ foreach ($readers as $reader) {
     if ($group !== '' && ($look === 'flower' || $sky)) {
         $plantedall = \local_oksigeniaayvurenda\local\challenges::garden((int) $reader->entityid, $group);
         foreach ($plantedall as $planted) {
-            $label = $str('challengeplanted', $planted['term']) . ' · ' . $str('challengekind' . $planted['kind']);
+            $label = $str('challengeplanted', $planted['term']) . ', ' . $str('challengekind' . $planted['kind']);
             $classgarden[] = ['label' => $label, 'svg' => $sky ? cards::sky_svg(3, [], $label, 56, $sober)
                 : cards::flower_svg(3, [], $label, 56)];
         }

@@ -219,7 +219,7 @@ final class covers_test extends \advanced_testcase {
             $found = covers::candidates((int) $record->id);
             $this->assertStringContainsString('author=Ana%20Ruiz', $asked[0]);
             $this->assertSame(['openlibrary', 'googlebooks'], array_column($found, 'source'));
-            $this->assertSame('Ana Ruiz · Lumen · 2023', $found[0]['detail']);
+            $this->assertSame('Ana Ruiz, Lumen, 2023', $found[0]['detail']);
             $this->assertNull(covers::url((int) $record->id));
             $this->assertFalse(covers::choose((int) $record->id, 'https://example.org/cover.jpg'));
             $this->assertTrue(covers::choose((int) $record->id, $found[1]['url']));

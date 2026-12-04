@@ -125,7 +125,7 @@
     {{#rows}}
         <li class="ayv-self-row">
             <span class="ayv-self-row-when">{{when}}</span>
-            <span class="ayv-self-row-what"><strong>{{title}}</strong> · {{verb}} {{reader}}{{#post}} · {{post}}{{/post}}</span>
+            <span class="ayv-self-row-what"><strong>{{title}}</strong>, {{verb}} {{reader}}{{#post}}, {{post}}{{/post}}</span>
             {{#undo}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
                 <input type="hidden" name="do" value="undo"><input type="hidden" name="loan" value="{{loanid}}"><input type="hidden" name="what" value="{{what}}">
                 <button type="submit" class="ayv-button ayv-button-quiet">{{selfundo}}</button></form>{{/undo}}

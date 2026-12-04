@@ -360,7 +360,7 @@ final class ltitool {
         $existing = $DB->get_record(self::T . 'ltiplatform', ['issuer' => $config['issuer'],
             'clientid' => (string) $answer['client_id'], 'entityid' => $entityid]);
         $id = self::save_platform($entityid, [
-            'name' => $existing->name ?? ($product !== '' ? ucfirst($product) . ' · ' : '') . $config['issuer'],
+            'name' => $existing->name ?? ($product !== '' ? ucfirst($product) . ', ' : '') . $config['issuer'],
             'issuer' => $config['issuer'],
             'clientid' => (string) $answer['client_id'],
             'authloginurl' => $config['authorization_endpoint'],

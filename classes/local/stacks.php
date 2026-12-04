@@ -487,7 +487,7 @@ final class stacks {
             $lines = $first ? array_values(array_filter([(string) $first->callnumber1, (string) $first->callnumber2,
                 (string) $first->callnumber3], fn($l) => trim($l) !== '')) : [];
             $place = $first && $first->locationid ? catalogue::tidy_label((string) ($places[$first->locationid] ?? '')) : '';
-            $who = implode(' · ', $authors[$id] ?? []);
+            $who = implode('; ', $authors[$id] ?? []);
             $size2 = $size['width'] < 30 ? 11 : 13;
             // Room along the spine: its height less the label, the two headbands and a little air.
             $room = $size['cm'] * 8 - 64;

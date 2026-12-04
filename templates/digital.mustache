@@ -38,7 +38,7 @@
 
     Example context (json):
     {
-        "heading": "La ladrona del faro", "eyebrow": "En digital", "authors": "Ana Ruiz", "hascover": false, "coverurl": "data:image/gif;base64,R0lGODlhAQABAAAAACw=", "colour": 2,
+        "heading": "La ladrona del faro", "authors": "Ana Ruiz", "hascover": false, "coverurl": "data:image/gif;base64,R0lGODlhAQABAAAAACw=", "colour": 2,
         "intro": "Manda su licencia.", "notice": "", "action": "https://example.org/digital.php", "sesskey": "abc", "hasitems": true,
         "recordurl": "#", "close": "Cerrar", "hasstages": true, "hascourses": true, "until": "2027-06-30",
         "items": [{"id": 1, "title": "Capítulo 3", "rawtitle": "Capítulo 3", "format": "PDF", "formatkey": "pdf",
@@ -73,7 +73,6 @@
 <header class="ayv-dig-head">
     <span class="ayv-dig-cover ayv-cover ayv-cover-{{colour}}{{#hascover}} ayv-cover-photo{{/hascover}}" aria-hidden="true">{{#hascover}}<img class="ayv-cover-img" src="{{coverurl}}" alt="">{{/hascover}}</span>
     <div class="ayv-dig-who">
-        <p class="ayv-dig-eyebrow">{{eyebrow}}</p>
         <h1 class="ayv-results-title">{{heading}}</h1>
         {{#authors}}<p class="ayv-dig-authors">{{authors}}</p>{{/authors}}
         <p class="ayv-dig-intro">{{intro}}</p>
@@ -99,7 +98,7 @@
             <h2 class="ayv-dig-title">{{title}}</h2>
             <p class="ayv-dig-licence">{{licencelabel}}</p>
             <ul class="ayv-dig-chips">{{#accessible}}<li class="ayv-dig-chip-access">{{digitalaccessiblechip}}</li>{{/accessible}}{{#audiencechips}}<li>{{.}}</li>{{/audiencechips}}{{#homechip}}<li class="ayv-dig-chip-home">{{homechip}}</li>{{/homechip}}</ul>
-            {{#onlyline}}<p class="ayv-dig-only">{{onlyline}}{{#pages}} · {{pages}}{{/pages}}</p>{{/onlyline}}
+            {{#onlyline}}<p class="ayv-dig-only">{{onlyline}}{{#pages}}, {{pages}}{{/pages}}</p>{{/onlyline}}
             {{#proxied}}<p class="ayv-dig-only">{{digitalsubscribedline}}</p>{{/proxied}}
             <p class="ayv-dig-actions"><a class="ayv-button" href="{{readurl}}">{{digitalread}}</a>
                 {{^open}}<a class="ayv-button ayv-button-quiet" href="{{changeurl}}">{{> local_oksigeniaayvurenda/icon_pencil}} {{digitalchange}}</a>{{/open}}

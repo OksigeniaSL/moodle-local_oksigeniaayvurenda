@@ -67,7 +67,7 @@ if (data_submitted() && confirm_sesskey()) {
                 $told[] = fullname($user);
             }
         }
-        $notice = $told ? $str('latetutortoldname', (object) ['names' => implode(' · ', $told), 'group' => $groupname])
+        $notice = $told ? $str('latetutortoldname', (object) ['names' => implode(', ', $told), 'group' => $groupname])
             : $str('latenotutor', $groupname);
     } else if ($do === 'lost') {
         // A book its reader says is lost, from the list: as at the desk (it may leave something to pay).
@@ -231,7 +231,7 @@ foreach ($boxes as $box) {
         'gid' => 'ayv-rt-g' . count($shown),
         // The tutor's face, as in Tutors (or the reader's, where there are no classes); a question mark without one.
         'face' => $adults ? $readerface($box) : ($tutorfaces[$box['group']] ?? false),
-        'tutorline' => $adults ? '' : ($tutors ? $str('latetutorline', implode(' · ', $tutors)) : $str('latenotutoryet')),
+        'tutorline' => $adults ? '' : ($tutors ? $str('latetutorline', implode(', ', $tutors)) : $str('latenotutoryet')),
         'told' => $told ? $str('latetoldtoday', userdate($toldat[$box['group']], get_string('strftimetime', 'langconfig'))) : '',
         'stage' => $adults ? '' : ($stageof[$box['group']] ?? ''),
         'heading' => $heading,
@@ -242,7 +242,7 @@ foreach ($boxes as $box) {
         'open' => $only !== '',
         // To whom it goes, by name: the group's tutors; at a university, the reader.
         'tell' => !$all && !$adults && $box['group'] !== '' && $tutors && !$told
-            ? $str('latetellname', implode(' · ', $tutorfirst[$box['group']])) : '',
+            ? $str('latetellname', implode(', ', $tutorfirst[$box['group']])) : '',
         'settutor' => !$all && !$adults && $box['group'] !== '' && !$tutors
             ? (new moodle_url('/local/oksigeniaayvurenda/tutors.php', ['library' => $library->slug]))->out(false) : '',
         'remind' => !$all && $adults && $box['oldest'] > 0 ? $str('latetellname', $box['name']) : '',

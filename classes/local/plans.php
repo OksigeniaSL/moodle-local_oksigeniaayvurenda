@@ -351,8 +351,8 @@ final class plans {
             $parts[] = $plan[$what] ? $str('planused' . $what, (object) ['used' => self::number($used[$what]),
                 'limit' => self::number($plan[$what])]) : $str('planfree' . $what, self::number($used[$what]));
         }
-        return $plan['name'] !== '' ? $str('plansummary', (object) ['plan' => $plan['name'], 'parts' => implode(' · ', $parts)])
-            : $str('plansummaryunnamed', implode(' · ', $parts));
+        return $plan['name'] !== '' ? $str('plansummary', (object) ['plan' => $plan['name'], 'parts' => implode(', ', $parts)])
+            : $str('plansummaryunnamed', implode(', ', $parts));
     }
 
     /**

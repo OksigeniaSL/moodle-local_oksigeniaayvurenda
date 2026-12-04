@@ -92,9 +92,9 @@
         <p class="ayv-vp-title" id="ayv-vp-t"><b>{{partswhich}}</b></p>
         <p class="ayv-field-hint ayv-vp-progress">{{partsprogress}}</p>
         <div class="ayv-vp-chips" id="ayv-vp-chips-parts">
-            {{#partsopening}}<label class="ayv-vp-chip{{#chipdone}} is-done{{/chipdone}}{{#chipwaiting}} is-waiting{{/chipwaiting}}"><input type="radio" name="ayv-part" value="{{chipvalue}}" data-title="{{chiptitle}}" data-sound="{{chipsound}}"{{#chipchecked}} checked{{/chipchecked}}><span class="ayv-vp-word">{{chiplabel}}</span>{{#chipstate}}<span class="ayv-sr"> · {{chipstate}}</span>{{/chipstate}}</label>{{/partsopening}}
+            {{#partsopening}}<label class="ayv-vp-chip{{#chipdone}} is-done{{/chipdone}}{{#chipwaiting}} is-waiting{{/chipwaiting}}"><input type="radio" name="ayv-part" value="{{chipvalue}}" data-title="{{chiptitle}}" data-sound="{{chipsound}}"{{#chipchecked}} checked{{/chipchecked}}><span class="ayv-vp-word">{{chiplabel}}</span>{{#chipstate}}<span class="ayv-sr">, {{chipstate}}</span>{{/chipstate}}</label>{{/partsopening}}
             <span class="ayv-vp-label" aria-hidden="true">{{partschapter}}</span>
-            {{#chips}}<label class="ayv-vp-chip ayv-vp-number{{#chipdone}} is-done{{/chipdone}}{{#chipwaiting}} is-waiting{{/chipwaiting}}"><input type="radio" name="ayv-part" value="{{chipvalue}}" data-title="{{chiptitle}}" data-sound="{{chipsound}}" aria-label="{{chiptitle}}{{#chipstate}} · {{chipstate}}{{/chipstate}}"{{#chipchecked}} checked{{/chipchecked}}><span class="ayv-vp-word" aria-hidden="true">{{chiplabel}}</span></label>{{/chips}}
+            {{#chips}}<label class="ayv-vp-chip ayv-vp-number{{#chipdone}} is-done{{/chipdone}}{{#chipwaiting}} is-waiting{{/chipwaiting}}"><input type="radio" name="ayv-part" value="{{chipvalue}}" data-title="{{chiptitle}}" data-sound="{{chipsound}}" aria-label="{{chiptitle}}{{#chipstate}}, {{chipstate}}{{/chipstate}}"{{#chipchecked}} checked{{/chipchecked}}><span class="ayv-vp-word" aria-hidden="true">{{chiplabel}}</span></label>{{/chips}}
             <button type="button" class="ayv-vp-more-button" id="ayv-vp-more">{{> local_oksigeniaayvurenda/icon_plus}}<span>{{partsmore}}</span></button>
             <label class="ayv-vp-chip"><input type="radio" name="ayv-part" value="-1" data-title=""><span class="ayv-vp-word">{{partsother}}</span></label>
         </div>

@@ -55,13 +55,13 @@
         </div>
         {{#cartilla}}
         <div class="ayv-ct-reto-mini"><div class="ayv-ct-carton ayv-ct-carton-mini"><div class="ayv-ct-rejilla"><ol class="ayv-ct-casillas" aria-hidden="true">{{#mini}}<li class="ayv-ct-casilla{{#empty}} ayv-ct-hueco{{/empty}}">{{#art}}<img class="ayv-ct-dibujo" src="{{art}}" alt="" width="512" height="512">{{/art}}</li>{{/mini}}</ol></div></div></div>
-        <p class="ayv-field-hint">{{when}} · {{for}}{{#draft}} · {{cartilladraft}}{{/draft}}</p>
+        <p class="ayv-field-hint">{{when}}, {{for}}{{#draft}}, {{cartilladraft}}{{/draft}}</p>
         <p class="ayv-ct-sumas">{{sums}}</p>
         {{#hardest}}<p class="ayv-ct-dificil">{{hardest}}</p>{{/hardest}}
         <p><a class="ayv-cf-chapa" href="{{url}}">{{cartillachange}}</a></p>
         {{/cartilla}}
         {{^cartilla}}
-        <p class="ayv-field-hint">{{when}} · {{for}} · {{goalline}}</p>
+        <p class="ayv-field-hint">{{when}}, {{for}}, {{goalline}}</p>
         {{#text}}<p>{{text}}</p>{{/text}}
         <dl class="ayv-quest-figures">
             <div><dt>{{questreaders}}</dt><dd>{{readers}}</dd></div>

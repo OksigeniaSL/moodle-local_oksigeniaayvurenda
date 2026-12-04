@@ -40,7 +40,7 @@
     Example context (json):
     {
         "name": "Lucía Arenas Faro", "hasphoto": true, "photo": "https://example.com/foto.jpg", "initial": "L", "type": "Alumno",
-        "facts": [{"fact": "2.º A · Primaria"}], "cardcode": "12018N", "barcode": "", "since": "Lectora desde mayo",
+        "facts": [{"fact": "2.º A, Primaria"}], "cardcode": "12018N", "barcode": "", "since": "Lectora desde mayo",
         "gone": false, "drawing": false, "stagename": "Brote",
         "loans": [{"title": "El faro dormido", "url": "#", "hascover": true, "coverurl": "https://example.com/portada.jpg", "colour": 2,
             "due": "Hasta el 14 de noviembre", "library": "Biblioteca", "late": ""}], "hasloans": true,
@@ -112,7 +112,7 @@
                 <li class="{{#late}}ayv-profile-late{{/late}}">
                     <a class="ayv-profile-book" href="{{url}}">
                         <span class="ayv-cover ayv-cover-{{colour}}{{#hascover}} ayv-cover-photo{{/hascover}}" aria-hidden="true">{{#hascover}}<img class="ayv-cover-img" src="{{coverurl}}" alt="" loading="lazy">{{/hascover}}</span>
-                        <span class="ayv-profile-booktext"><b>{{title}}</b><span>{{due}} · {{library}}</span>{{#late}}<span class="ayv-profile-latetag">{{late}}</span>{{/late}}</span>
+                        <span class="ayv-profile-booktext"><b>{{title}}</b><span>{{due}}, {{library}}</span>{{#late}}<span class="ayv-profile-latetag">{{late}}</span>{{/late}}</span>
                     </a>
                     {{#canlose}}<details class="ayv-profile-lost"><summary>{{lostlabel}}</summary>
                         <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="lost">
@@ -154,7 +154,7 @@
                 <button type="submit" name="needs" value="{{#needs}}0{{/needs}}{{^needs}}1{{/needs}}" class="ayv-switch" aria-pressed="{{#needs}}true{{/needs}}{{^needs}}false{{/needs}}" aria-labelledby="ayv-needs-label"><span></span></button>
             </form>
             {{#asks.0}}<h3 class="ayv-profile-sub">{{profileneedsasks}}</h3>
-            <ul class="ayv-profile-holds">{{#asks}}<li><b>{{title}}</b> <span>{{format}} · {{state}}</span></li>{{/asks}}</ul>{{/asks.0}}
+            <ul class="ayv-profile-holds">{{#asks}}<li><b>{{title}}</b> <span>{{format}}, {{state}}</span></li>{{/asks}}</ul>{{/asks.0}}
         </section>
         <section class="ayv-profile-box ayv-notas">
             <h2 class="ayv-profile-heading">{{profilenotes}}</h2>
@@ -230,7 +230,7 @@
                 {{#read}}
                 {{! The same book on the same day comes once, with how many times on its spine («×10»): data, «times». }}
                 <li><a href="{{url}}"><span class="ayv-sd-lomo"><span class="ayv-cover ayv-cover-{{colour}}{{#hascover}} ayv-cover-photo{{/hascover}}" aria-hidden="true">{{#hascover}}<img class="ayv-cover-img" src="{{coverurl}}" alt="" loading="lazy">{{/hascover}}</span>{{#times}}<span class="ayv-sd-veces" aria-hidden="true">×{{times}}</span>{{/times}}</span>
-                    <span><b>{{title}}</b><span>{{when}}{{#timeslabel}} · {{timeslabel}}{{/timeslabel}}{{#note}} · {{note}}{{/note}}</span></span></a></li>
+                    <span><b>{{title}}</b><span>{{when}}{{#timeslabel}}, {{timeslabel}}{{/timeslabel}}{{#note}}, {{note}}{{/note}}</span></span></a></li>
                 {{/read}}
             </ul>
             {{#historyurl}}<p class="ayv-book-actions"><a class="ayv-button ayv-button-quiet" href="{{historyurl}}">{{historylabel}}</a></p>{{/historyurl}}

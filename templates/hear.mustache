@@ -26,7 +26,7 @@
     Example context (json):
     {
         "lang": "es", "title": "Iker ha leído «La isla del cometa» para los pequeños",
-        "ogdescription": "Biblioteca de ejemplo · escúchalo y mándaselo a quien quieras",
+        "ogdescription": "Biblioteca de ejemplo, escúchalo y mándaselo a quien quieras",
         "ogimage": "https://example.com/mailimage.php?a=cover", "url": "https://example.com/hear.php?i=1&s=x",
         "css": "https://example.com/app/escuchar.css", "js": "https://example.com/app/escuchar.js",
         "listenscss": "https://example.com/app/escuchas.css", "heardurl": "https://example.com/hear.php?i=1&s=x",
@@ -36,7 +36,7 @@
         "emblem": "https://example.com/app/emblema.svg", "library": "Biblioteca de ejemplo",
         "cover": "https://example.com/mailimage.php?a=cover", "coveralt": "La portada de «La isla del cometa»",
         "coverbg": "#17574c", "coverink": "#ffffff", "booktitle": "La isla del cometa",
-        "kicker": "Leído para los pequeños", "name": "Iker",
+        "name": "Iker",
         "sentence": "ha leído «La isla del cometa» para los lectores más pequeños de su biblioteca.",
         "audio": "https://example.com/hear.php?i=1&s=x&play=1", "play": "Escuchar", "pause": "Pausa",
         "parts": "https://example.com/hear.php?i=1&s=x&play=1&p=0 https://example.com/hear.php?i=1&s=x&play=1&p=1",
@@ -68,7 +68,6 @@
 <main class="lp"><div class="lp-contenido">
     <p class="lp-biblio"><img src="{{emblem}}" alt="" width="32" height="32">{{library}}</p>
     <div class="lp-libro">{{#cover}}<img src="{{cover}}" alt="{{coveralt}}" width="400" height="600">{{/cover}}{{^cover}}<span class="lp-tapa-sin" style="background: {{coverbg}}; color: {{coverink}};">{{booktitle}}</span>{{/cover}}</div>
-    <p class="lp-etiqueta">{{kicker}}</p>
     <h1 class="lp-frase"><b>{{name}}</b> {{sentence}}</h1>
     {{#partsline}}<p class="lp-partes">{{partsline}}</p>{{/partsline}}
     <audio class="lp-audio-sin-js" controls preload="metadata" src="{{audio}}" data-parts="{{parts}}" data-heard="{{heardurl}}"></audio>

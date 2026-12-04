@@ -63,7 +63,7 @@
     <ul class="ayv-people">
     {{#sure}}
         <li class="ayv-person"><span class="ayv-person-name">{{reader}}</span>
-            <span class="ayv-person-card">{{readergroup}}</span> → <span>{{account}} {{#accountgroup}}· {{accountgroup}}{{/accountgroup}}</span></li>
+            <span class="ayv-person-card">{{readergroup}}</span> → <span>{{account}}{{#accountgroup}}, {{accountgroup}}{{/accountgroup}}</span></li>
     {{/sure}}
     </ul>
     <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
@@ -85,7 +85,7 @@
                 <span class="ayv-choices">
                 {{#options}}
                     <label class="ayv-field ayv-field-check"><input type="radio" name="pick[{{readerid}}]" value="{{userid}}">
-                        {{name}} {{#group}}· {{group}}{{/group}}</label>
+                        {{name}}{{#group}}, {{group}}{{/group}}</label>
                 {{/options}}
                     <label class="ayv-field ayv-field-check"><input type="radio" name="pick[{{readerid}}]" value="0">
                         {{nobody}}</label>

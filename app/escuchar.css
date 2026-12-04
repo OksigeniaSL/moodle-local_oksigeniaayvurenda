@@ -147,13 +147,6 @@ body {
     transform: rotate(-3deg);
 }
 
-.lp-etiqueta {
-    margin: 0 0 .5rem;
-    color: var(--lp-coral);
-    font-size: .85rem;
-    font-weight: 700;
-}
-
 /* A reading in parts says how many, once, before its player. */
 .lp-partes {
     margin: -1rem 0 1rem;

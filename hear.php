@@ -94,7 +94,6 @@ echo $OUTPUT->render_from_template('local_oksigeniaayvurenda/hear', [
     'coverbg' => $book['coverbg'],
     'coverink' => $book['coverink'],
     'booktitle' => $title,
-    'kicker' => $str('familypagekicker'),
     'name' => $name,
     'sentence' => $str('familypagesentence', $title),
     'audio' => (new moodle_url('/local/oksigeniaayvurenda/hear.php', ['i' => $id, 's' => $seal, 'play' => 1]))->out(false),

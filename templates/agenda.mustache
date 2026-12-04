@@ -169,9 +169,9 @@
 <div class="ayv-ag-mesa">
 <section class="ayv-cs-hoja ayv-ag-hoja" aria-labelledby="ayv-ag-mes-t">
     <div class="ayv-ag-mes-cab">
-        <a class="ayv-ag-flecha" href="{{prevurl}}" aria-label="{{prevlabel}}">‹</a>
+        <a class="ayv-ag-flecha" href="{{prevurl}}" aria-label="{{prevlabel}}">{{> local_oksigeniaayvurenda/icon_prev }}</a>
         <h2 class="ayv-cf-estante-t" id="ayv-ag-mes-t">{{monthname}} <span>{{monthyear}}</span></h2>
-        <a class="ayv-ag-flecha" href="{{nexturl}}" aria-label="{{nextlabel}}">›</a>
+        <a class="ayv-ag-flecha" href="{{nexturl}}" aria-label="{{nextlabel}}">{{> local_oksigeniaayvurenda/icon_next }}</a>
     </div>
     <div class="ayv-cs-semana ayv-ag-semana" aria-hidden="true">{{#letters}}<span{{#rest}} class="ayv-cs-finde"{{/rest}}>{{letter}}</span>{{/letters}}</div>
     <div class="ayv-ag-dias">{{#cells}}{{#blank}}<span class="ayv-ag-hueco" aria-hidden="true"></span>{{/blank}}{{^blank}}<a class="ayv-ag-dia{{#rest}} ayv-ag-finde{{/rest}}{{#past}} ayv-ag-pasado{{/past}}{{#today}} ayv-ag-hoy{{/today}}{{#touched}} ayv-ag-tocado{{/touched}}" href="{{url}}"{{#today}} aria-current="date"{{/today}}><b aria-hidden="true">{{n}}</b>{{#acts}}<span class="ayv-ag-marca ayv-ag-m-{{colour}}" aria-hidden="true">{{short}}</span>{{/acts}}<span class="ayv-sr">{{aria}}</span></a>{{/blank}}{{/cells}}</div>

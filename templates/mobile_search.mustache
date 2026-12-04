@@ -43,7 +43,7 @@
     {{#cards}}
     <ion-item button detail="true" core-site-plugins-new-content [preSets]="{getFromCache: 0}" component="local_oksigeniaayvurenda" method="mobile_record_view" title="{{title}}" [args]="{library: '{{library}}', id: {{id}} }">
         {{#thumb}}<img slot="start" src="{{thumb}}" alt="" style="width: 40px; height: 60px; object-fit: cover; border-radius: 3px;">{{/thumb}}
-        <ion-label class="ion-text-wrap"><h3>{{title}}</h3>{{#authors}}<p>{{authors}}</p>{{/authors}}<p>{{#free}}<strong>{{/free}}{{statelabel}}{{#free}}</strong>{{/free}}{{#location}} · {{location}}{{/location}}</p></ion-label>
+        <ion-label class="ion-text-wrap"><h3>{{title}}</h3>{{#authors}}<p>{{authors}}</p>{{/authors}}<p>{{#free}}<strong>{{/free}}{{statelabel}}{{#free}}</strong>{{/free}}{{#location}}, {{location}}{{/location}}</p></ion-label>
     </ion-item>
     {{/cards}}
     {{#more}}<ion-item button detail="false" core-site-plugins-new-content [preSets]="{getFromCache: 0}" component="local_oksigeniaayvurenda" method="mobile_search_view" samePage="true" [args]="{library: '{{library}}', q: CONTENT_OTHERDATA.q, page: {{nextpage}} }"><ion-label class="ion-text-center"><strong>{{more}}</strong></ion-label></ion-item>{{/more}}

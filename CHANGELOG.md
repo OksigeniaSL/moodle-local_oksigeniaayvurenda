@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.14.0 (2026-12-04)
+
+- **No middle dots between data**: what the pages, the e-mails, the booklet and the app showed as «A · B · C» reads
+  with its own punctuation: a comma between short data, a semicolon in the long lists and between authors, a colon
+  before what explains something and brackets for a lone number (55 strings in each language, the templates, the PHP
+  and the JavaScript that joined data, and the dots drawn with CSS).
+- **No arrows glued to a label**: «My home» in the header, «Move» and «Open» in the library's places and «Go on
+  reading the books» go without one; the arrows that move a month in the agenda or a year in the reports are icons.
+- **No eyebrows over a title**: the small line over the title of the digital forms of a book, of the public window, of
+  each centre in «Libraries» and of the family's page goes; «The library is not open to its readers yet» is said under
+  the title of the list to open.
+- In «Late», the name of each class is a heading under its stage, for screen readers too.
+- The public window's line of facts, apart by space, without the dot that beat as if something were live.
+
 ## 1.13.2 (2026-12-04)
 
 - The year sheet says when the terms end and that the library works them out, with nothing to open: the sentence of the

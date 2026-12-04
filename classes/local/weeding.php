@@ -286,7 +286,7 @@ final class weeding {
         foreach ($ids as $id) {
             if (isset($rows[$id])) {
                 $out[] = ['id' => $id, 'title' => format_string($rows[$id]->title, true, ['escape' => false]),
-                    'detail' => trim(implode(' · ', array_filter([trim(implode(' ', array_filter([(string) $rows[$id]->callnumber1,
+                    'detail' => trim(implode(', ', array_filter([trim(implode(' ', array_filter([(string) $rows[$id]->callnumber1,
                         (string) $rows[$id]->callnumber2, (string) $rows[$id]->callnumber3]))), (string) $rows[$id]->barcode])))];
             }
         }

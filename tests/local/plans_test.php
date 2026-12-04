@@ -67,7 +67,7 @@ final class plans_test extends \advanced_testcase {
         $this->assertSame(['name' => 'Free', 'copies' => 3, 'readers' => 2, 'lti' => false, 'connectors' => true,
             'voices' => true, 'offsite' => true, 'app' => false, 'madewith' => true], plans::of($entityid));
         $this->assertFalse(plans::allows($entityid, 'lti'));
-        $this->assertSame('Plan Free: 0 of 3 copies · 0 of 2 readers', plans::summary($entityid));
+        $this->assertSame('Plan Free: 0 of 3 copies, 0 of 2 readers', plans::summary($entityid));
 
         $this->site_plan('Annual', 0, 0, ['lti' => true]);
         $this->assertSame('Free', plans::of($entityid)['name']);
@@ -75,7 +75,7 @@ final class plans_test extends \advanced_testcase {
         plans::save($entityid, ['name' => 'Annual', 'copies' => -5]);
         $this->assertSame(['name' => 'Annual', 'copies' => 0, 'readers' => 0, 'lti' => true, 'connectors' => true,
             'voices' => true, 'offsite' => true, 'app' => false, 'madewith' => false], plans::of($entityid));
-        $this->assertSame('Plan Annual: 0 copies · 0 readers', plans::summary($entityid));
+        $this->assertSame('Plan Annual: 0 copies, 0 readers', plans::summary($entityid));
     }
 
     /**

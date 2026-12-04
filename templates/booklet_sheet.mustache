@@ -35,7 +35,7 @@
             {"bookcover": "https://example.com/atlas.jpg", "bookbg": "#17574c", "bookink": "#ffffff", "booktitle": "Mi primer atlas", "premiere": ""}],
         "body": true, "islandonly": false,
         "island": {"islandhead": "La isla de mi clase", "islandlabel": "La isla de 3.º de Primaria B",
-            "layers": [{"layer": "https://example.com/isla/base.webp"}], "planted": [{"plantedlabel": "Trimestre 1 · Rincones"}]},
+            "layers": [{"layer": "https://example.com/isla/base.webp"}], "planted": [{"plantedlabel": "Trimestre 1, Rincones"}]},
         "cromos": {"cromoshead": "Mis cromos", "cromoscount": "1 de 7",
             "list": [{"cromoart": "https://example.com/cromo-8.webp", "cromoname": "Lengua y literatura", "cromowhen": "16 de octubre"}]},
         "cartilla": {"cartillahead": "Mi cartilla", "cartillaimg": "https://example.com/d.jpg", "cartillaalt": "El diploma",
@@ -46,7 +46,7 @@
             "voice": {"voicetext": "Leí «La isla del cometa» en voz alta", "audio": "https://example.com/v.mp3",
                 "qr": "https://example.com/qr.png", "paper": "Leí «La isla del cometa» en voz alta. Escanéalo con el móvil para oírla.",
                 "listen": "Escuchar", "pause": "Pausar"} },
-        "note": {"notetext": "Gracias por cada visita de este curso.", "notesign": "La biblioteca · Biblioteca de ejemplo",
+        "note": {"notetext": "Gracias por cada visita de este curso.", "notesign": "Biblioteca de ejemplo",
             "stamp": "Biblioteca", "stampyear": "2026-2027"}
     }
 }}
@@ -54,7 +54,7 @@
     <header class="lb-portada">
         <h1 class="lb-titulo" id="lb-titulo-{{sheetid}}">{{sheettitle}}</h1>
         <p class="lb-etiqueta"><span class="lb-nombre" id="lb-nombre-{{sheetid}}">{{readername}}</span></p>
-        <p class="lb-clase">{{#groupname}}<b>{{groupname}}</b> · {{/groupname}}{{yearname}}</p>
+        <p class="lb-clase">{{#groupname}}<b>{{groupname}}</b>, {{/groupname}}{{yearname}}</p>
         <figure class="lb-medalla">{{{medal}}}<figcaption><b>{{stagename}}</b>{{stageline}}</figcaption></figure>
     </header>
     {{#hasbooks}}

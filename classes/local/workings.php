@@ -658,7 +658,7 @@ final class workings {
      */
     private static function rule_says(\stdClass $library, array $rule, callable $str, callable $b): string {
         $days = fn(int $n) => $str($n === 1 ? 'rulesdayone' : 'rulesdaysn', $n);
-        $who = $b(self::who($library, (string) $rule['readertype'], $str)) . ' · '
+        $who = $b(self::who($library, (string) $rule['readertype'], $str)) . ', '
             . s(\core_text::strtolower(self::what((string) $rule['itemtype'], $str))) . ': ';
         $low = fn(string $text) => \core_text::strtolower(\core_text::substr($text, 0, 1)) . \core_text::substr($text, 1);
         $hours = loan_rules::hours($rule);

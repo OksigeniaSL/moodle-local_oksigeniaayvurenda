@@ -54,7 +54,7 @@
     {{#corrected}}<p class="ayv-corrected">{{correctedtext}} <a href="{{asisurl}}">{{asislabel}}</a></p>{{/corrected}}
     {{#facets}}
     <details class="ayv-facets-fold" open data-ayv-fold="{{#chosen}}keep{{/chosen}}">
-    <summary class="ayv-chip">{{refinelabel}} · {{chips}}</summary>
+    <summary class="ayv-chip">{{refinelabel}} ({{chips}})</summary>
     <div class="ayv-facets">
         {{#hascorners}}<p class="ayv-facet"><span class="ayv-facet-label">{{cornerslabel}}</span>
             {{#corners}}<a class="ayv-chip" href="{{url}}" role="button" aria-pressed="{{pressed}}">{{label}} <span class="ayv-chip-count">{{count}}</span></a> {{/corners}}</p>{{/hascorners}}

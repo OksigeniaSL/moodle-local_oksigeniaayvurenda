@@ -39,7 +39,7 @@
 <h2 class="ayv-section-title">{{lotssent}}</h2>
 <ul class="ayv-holds">
 {{#sent}}<li class="ayv-holds-row"><a class="ayv-holds-title" href="{{url}}">{{name}}</a>
-    <span class="ayv-holds-who">{{other}} · {{state}}{{#late}} · <strong class="ayv-is-late">{{lotlate}}</strong>{{/late}}</span>
+    <span class="ayv-holds-who">{{other}}, {{state}}{{#late}}, <strong class="ayv-is-late">{{lotlate}}</strong>{{/late}}</span>
     <span class="ayv-holds-when">{{counts}}</span></li>{{/sent}}
 </ul>
 {{/hassent}}
@@ -47,7 +47,7 @@
 <h2 class="ayv-section-title">{{lotsreceived}}</h2>
 <ul class="ayv-holds">
 {{#received}}<li class="ayv-holds-row"><a class="ayv-holds-title" href="{{url}}">{{name}}</a>
-    <span class="ayv-holds-who">{{other}} · {{state}}</span> <span class="ayv-holds-when">{{counts}}</span></li>{{/received}}
+    <span class="ayv-holds-who">{{other}}, {{state}}</span> <span class="ayv-holds-when">{{counts}}</span></li>{{/received}}
 </ul>
 {{/hasreceived}}
 <form method="post" action="{{action}}" class="ayv-book">

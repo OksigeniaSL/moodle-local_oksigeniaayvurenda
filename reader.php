@@ -173,7 +173,7 @@ $book = fn(array $b) => ['title' => $b['title'], 'url' => $link('record.php', ['
     'hascover' => isset($covers[$b['recordid']]), 'coverurl' => $covers[$b['recordid']] ?? '',
     'colour' => $b['recordid'] % 6];
 $facts = array_values(array_filter([
-    $record['group'] !== '' ? $record['group'] . ($record['stage'] !== '' ? ' · ' . $record['stage'] : '') : '',
+    $record['group'] !== '' ? $record['group'] . ($record['stage'] !== '' ? ', ' . $record['stage'] : '') : '',
     !$limited && $record['tutor'] !== '' ? $str('profiletutor', $record['tutor']) : '',
     $limited ? '' : $record['email'],
     !$limited && !$record['hasaccount'] ? $str('profilenoaccount') : '',

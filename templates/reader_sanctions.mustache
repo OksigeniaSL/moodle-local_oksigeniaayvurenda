@@ -39,7 +39,7 @@
     <ul class="ayv-sanction-rows">
         {{#laterows}}
         <li class="ayv-sanction-row{{#open}} ayv-sanction-open{{/open}}">
-            <span class="ayv-sanction-what"><b>{{what}}</b>{{#state}} · {{state}}{{/state}}<br>{{why}} · {{when}}</span>
+            <span class="ayv-sanction-what"><b>{{what}}</b>{{#state}}, {{state}}{{/state}}<br>{{why}}, {{when}}</span>
             <form method="post" action="{{action}}" class="ayv-sanction-acts"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="row" value="{{id}}">
                 {{#open}}{{#money}}<button type="submit" class="ayv-button ayv-button-quiet" name="do" value="pay">{{sanctionpay}}</button>
                 <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="waive">{{sanctionwaive}}</button>{{/money}}

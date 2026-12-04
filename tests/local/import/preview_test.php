@@ -65,7 +65,7 @@ final class preview_test extends \advanced_testcase {
         $this->assertSame('821 RAM fa', $lighthouse['callnumber']);
         $this->assertSame('Sala general', $lighthouse['place']);
         $this->assertSame(2, $lighthouse['copies']);
-        $this->assertSame('Coral Duna · Teo Marín', $maps['authors']);
+        $this->assertSame('Coral Duna; Teo Marín', $maps['authors']);
         $this->assertNotSame($lighthouse['colour'], $maps['colour']);
 
         // What is missing is there, empty: a template looks for what is not there in the page around it.

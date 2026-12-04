@@ -171,7 +171,7 @@ $mine = array_map(fn($v) => [
             'sochecked' => (string) $v->backdrop === $key], array_keys($sounds))
     ),
     'id' => (int) $v->id,
-    'title' => voices::part_label($v) . ((string) $v->signature !== '' ? ' · ' . $v->signature : ''),
+    'title' => voices::part_label($v) . ((string) $v->signature !== '' ? ', ' . $v->signature : ''),
     'url' => digital::file_url($v),
     'state' => $str($v->status === 'pending' ? 'voicepending' : 'voiceapproved'),
     // How many times it has been heard, as an audience; nothing while it waits for approval.

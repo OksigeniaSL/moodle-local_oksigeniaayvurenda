@@ -47,7 +47,7 @@
     <ul class="ayv-profile-read">
         {{#rows}}
         <li><a href="{{url}}"><span class="ayv-cover ayv-cover-{{colour}}{{#hascover}} ayv-cover-photo{{/hascover}}" aria-hidden="true">{{#hascover}}<img class="ayv-cover-img" src="{{coverurl}}" alt="" loading="lazy">{{/hascover}}</span>
-            <span><b>{{title}}</b><span>{{when}} · {{copies}}{{#call}} · {{call}}{{/call}}{{#location}} · {{location}}{{/location}}</span>
+            <span><b>{{title}}</b><span>{{when}}, {{copies}}{{#call}}, {{call}}{{/call}}{{#location}}, {{location}}{{/location}}</span>
             {{#twice}}<span class="ayv-cataloged-flag">{{twicelabel}}</span>{{/twice}}{{#twin}}<span class="ayv-cataloged-flag" title="{{twinhint}}">{{twinlabel}}</span>{{/twin}}</span></a></li>
         {{/rows}}
     </ul>

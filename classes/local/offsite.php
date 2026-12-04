@@ -217,7 +217,7 @@ final class offsite {
         }
         $id = substr(bin2hex(random_bytes(6)), 0, 10);
         $places[] = ['id' => $id, 'kind' => 's3', 'url' => $endpoint . '/' . $bucket . '/', 'user' => trim($accesskey),
-            'region' => trim($region) !== '' ? trim($region) : 'us-east-1', 'label' => $host . ' · ' . $bucket];
+            'region' => trim($region) !== '' ? trim($region) : 'us-east-1', 'label' => $host . ', ' . $bucket];
         secrets::put('offsite' . $entityid . '_' . $id, $secret);
         self::change($entityid, ['places' => $places]);
         \local_oksigeniaayvurenda\event\offsite_place_added::fire($entityid, null, ['kind' => 's3']);

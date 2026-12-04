@@ -449,6 +449,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
 
 /* When the copy was added, and whether its spine label is still to print: a quiet line under it, for whoever catalogues. */
 .ayv .ayv-copy-added { flex-basis: 100%; font-size: .85rem; color: var(--ink-2); }
+.ayv .ayv-copy-added a { margin-left: .75em; }
 
 .ayv .ayv-foot {
     /* Room on the left for the floating button of an accessibility plugin, which sits there. */
@@ -2657,7 +2658,7 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder { color-scheme: light; }
 .ayv .ayv-agenda-words { display: grid; gap: .35rem; min-width: 0; }
 .ayv .ayv-agenda-title { margin: 0; font: 600 1.2rem/1.25 var(--title); }
 .ayv .ayv-agenda-when { font-weight: 700; color: var(--accent); }
-.ayv .ayv-agenda-words .ayv-field-hint span + span::before { content: " · "; }
+.ayv .ayv-agenda-words .ayv-field-hint span + span { margin-left: .75em; }
 .ayv .ayv-agenda-new { display: flex; min-height: 0; padding: 0; }
 .ayv .ayv-agenda-new button { min-height: 4.5rem; flex-direction: row; }
 .ayv .ayv-board-agenda-list,
@@ -3066,13 +3067,6 @@ html[data-bs-theme="dark"] .ayv .ayv-featured .ayv-button { background: var(--pa
     align-items: center;
     gap: .25rem 1rem;
     margin-bottom: 1rem;
-}
-.ayv .ayv-entity-kicker {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: .8rem;
-    font-weight: 700;
-    color: var(--accent);
 }
 .ayv .ayv-entity-head .ayv-section-title { margin: 0; }
 /* What the centre uses of its plan, when it has one. */
@@ -3754,7 +3748,6 @@ html[data-bs-theme="dark"] .ayv .ayv-cromo-missing .ayv-cromo-band { color: #b3b
 .ayv .ayv-door-art { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .ayv .ayv-door-img { grid-column: 2; grid-row: 1; width: 100%; height: 100%; min-height: 18rem; object-fit: cover; }
 .ayv .ayv-door-in { grid-column: 1; grid-row: 1; padding: clamp(1.25rem, 4vw, 2.5rem); }
-.ayv .ayv-door-kicker { margin: 0; font-size: .85rem; font-weight: 700; }
 .ayv .ayv-door-name { margin: .2rem 0 .35rem; font: 600 clamp(1.8rem, 4vw, 2.8rem)/1.1 var(--title); }
 .ayv .ayv-door-motto { margin: 0 0 1.1rem; font-size: 1.15rem; }
 .ayv .ayv-door-search { display: flex; gap: .5rem; margin: 0; }
@@ -3773,12 +3766,9 @@ html[data-bs-theme="dark"] .ayv .ayv-cromo-missing .ayv-cromo-band { color: #b3b
 }
 .ayv .ayv-door-search input::placeholder { color: #5f6b67; }
 .ayv .ayv-door-search .ayv-button { flex: none; }
-/* The pulse is a line that reads, not three buttons: its facts with «·» between, and the coral dot only before the first. */
-.ayv .ayv-pulse { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
-.ayv .ayv-pulse li { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--ayv-muted, #5f6b67); }
-.ayv .ayv-pulse li + li::before { content: "·"; }
-.ayv .ayv-pulse li:first-child::before { content: ""; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--coral); animation: ayv-pulse 2.4s ease-in-out infinite; }
-@keyframes ayv-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(226, 101, 76, .45); } 50% { box-shadow: 0 0 0 6px rgba(226, 101, 76, 0); } }
+/* The pulse is a line that reads, not three buttons: its facts apart by space. */
+.ayv .ayv-pulse { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.ayv .ayv-pulse li { font-weight: 600; color: var(--ayv-muted, #5f6b67); }
 .ayv .ayv-window-corners { margin-top: 1rem; }
 @media (max-width: 40rem) {
     .ayv .ayv-door-art { grid-template-columns: minmax(0, 1fr); }
@@ -4678,7 +4668,6 @@ html[data-bs-theme="dark"] .ayv .ayv-mine { --bar: var(--accent); }
 .ayv .ayv-dig-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: center; margin: 0 0 1.25rem; }
 .ayv .ayv-dig-cover { width: 5.5rem; padding: 0; }
 .ayv .ayv-dig-who .ayv-results-title { margin: 0; }
-.ayv .ayv-dig-eyebrow { margin: 0 0 .2rem; font-size: .8rem; font-weight: 700; color: var(--accent); }
 .ayv .ayv-dig-authors { margin: .15rem 0 .5rem; font-weight: 700; color: var(--accent); }
 .ayv .ayv-dig-intro { margin: 0; }
 .ayv .ayv-dig-grid {
@@ -6339,6 +6328,10 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
 .ayv .ayv-cf-enlace {
     color: var(--accent);
     font-weight: 700;
+}
+
+.ayv .ayv-cf-enlace + .ayv-cf-enlace {
+    margin-left: 1.25em;
 }
 
 /* The gesture, under the sentence, aligned with it. */
@@ -9620,6 +9613,11 @@ html[data-bs-theme="dark"] .ayv .ayv-eg {
 .ayv .ayv-ri-genero-mio[open] > summary > b,
 .ayv .ayv-ri-genero-mio[open] .ayv-ri-cambiar {
     display: none;
+}
+
+/* «Cambiar» after what a genre says, apart from it by space, not by a dot. */
+.ayv .ayv-ri-cambiar {
+    margin-left: .75em;
 }
 
 /* Chrome 93 and Firefox 98 do not know color-mix(): with a var() inside, the declaration is lost when computed and

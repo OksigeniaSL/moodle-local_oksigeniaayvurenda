@@ -366,7 +366,7 @@ foreach (
         'librariesedit', 'librariesentity', 'librariescardlooks', 'librariescardlookshint', 'librarieslook',
         'librarieslookhint', 'librariescolour', 'librariesmotto', 'librariesmottohint', 'librariesimage',
         'librariesimagehint', 'librariesnoimage', 'librariesfeatured', 'librariesscenes', 'librariesnoscene',
-        'librariesenter', 'librariesseat', 'librariesclose', 'librariesdata', 'librariescentre', 'librarieschallenges',
+        'librariesenter', 'librariesseat', 'librariesclose', 'librariesdata', 'librarieschallenges',
         'librarieschallengeshint', 'librariesreviewsign', 'librarieshistory', 'librarieshistoryhint', 'librariesskin',
         'librariesskinhint', 'librariesplay',
         'librariesplayhint', 'librariesphotos', 'librariesphotoshint', 'librarieszone', 'librarieszonehint',

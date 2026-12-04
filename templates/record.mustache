@@ -57,7 +57,7 @@
                     "callnumber": "821 MON far", "barcode": "100000L"}],
         "back": {"url": "#", "label": "Volver a la biblioteca"},
         "digital": {"heading": "En digital", "items": [{"label": "EPUB", "action": "Leer", "url": "#", "book": true, "listens": false},
-        {"label": "Capítulo 1 · Iker", "action": "Escuchar", "url": "#", "book": false, "listens": {"small": "Ya es un corro entero.",
+        {"label": "Capítulo 1, Iker", "action": "Escuchar", "url": "#", "book": false, "listens": {"small": "Ya es un corro entero.",
             "glyph": "<svg class=\"ayv-esc-glifo ayv-esc-glifo-on\" viewBox=\"0 0 26 16\" aria-hidden=\"true\"></svg>"} }],
                     "manage": null, "readbook": "Leer el libro", "spring": null,
                     "voice": {"url": "#", "question": "¿Quieres darle voz a este libro?", "label": "Darle voz"}
@@ -277,7 +277,7 @@
             {{#copies}}
             <li class="ayv-copy">
                 <span class="ayv-state ayv-state-{{state}}">{{statelabel}}</span>
-                <span class="ayv-copy-where">{{where}}{{#location}} · <strong>{{location}}</strong>{{/location}}</span>
+                <span class="ayv-copy-where">{{where}}{{#location}}, <strong>{{location}}</strong>{{/location}}</span>
                 {{#fix}}<button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-fix-copy-{{id}}" data-oks-anchor="record.copy">{{correctcopy}}</button>
                 <dialog class="ayv-modal" id="ayv-fix-copy-{{id}}" aria-labelledby="ayv-fix-copy-title-{{id}}">
                     <div class="ayv-modal-head"><h3 id="ayv-fix-copy-title-{{id}}" class="ayv-section-title">{{correctcopytitle}}</h3>
@@ -301,7 +301,7 @@
                     </form>
                 </dialog>{{/fix}}
                 {{#callnumber}}<span class="ayv-copy-call" title="{{callnumberlabel}}"><span class="ayv-sr">{{callnumberlabel}}: </span>{{callnumber}}</span>{{/callnumber}}
-                {{#addedline}}<span class="ayv-copy-added">{{addedline}}{{#spineurl}} · <a href="{{spineurl}}">{{spinelabel}}</a>{{/spineurl}}</span>{{/addedline}}
+                {{#addedline}}<span class="ayv-copy-added">{{addedline}}{{#spineurl}} <a href="{{spineurl}}">{{spinelabel}}</a>{{/spineurl}}</span>{{/addedline}}
             </li>
             {{/copies}}
         </ul>

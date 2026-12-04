@@ -160,8 +160,8 @@ switch ($report) {
         $columns = [$str('reporttitle'), $str('cardcode'), $str('addspine'), $str('reportacquired'), $str('reportlastloan')];
         foreach ($found['rows'] as $row) {
             $rows[] = ['label' => $row['label'], 'value' => $row['barcode'], 'url' => $record($row['id']),
-                'note' => trim($row['callnumber'] . ' · ' . ($row['lastloan'] ? $str('reportlastloanon', $date($row['lastloan']))
-                    : $str('reportneverlent')), ' ·'),
+                'note' => trim($row['callnumber'] . ', ' . ($row['lastloan'] ? $str('reportlastloanon', $date($row['lastloan']))
+                    : $str('reportneverlent')), ' ,'),
                 'csv' => [$row['label'], $row['barcode'], $row['callnumber'],
                     $row['acquired'] ? zones::date((int) $row['acquired'], '%Y-%m-%d', $library) : '',
                     $row['lastloan'] ? zones::date((int) $row['lastloan'], '%Y-%m-%d', $library) : '']];

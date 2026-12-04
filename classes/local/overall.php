@@ -139,7 +139,7 @@ final class overall {
                 $other ? ['key' => 'other', 'label' => $str('overallkeyother'), 'value' => $n($other),
                     'url' => $urls['other']] : null,
                 ['key' => 'never', 'label' => $str('overallkeynever'), 'url' => $urls['never'], 'value' =>
-                    $n($collection['never']) . ($collection['never'] ? ' · ' . self::share($collection['nevershare']) : '')],
+                    $n($collection['never']) . ($collection['never'] ? ', ' . self::share($collection['nevershare']) : '')],
             ]))];
     }
 

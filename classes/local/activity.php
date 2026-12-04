@@ -182,7 +182,7 @@ final class activity {
             }
             if ($event->relateduserid && isset($users[(int) $event->relateduserid]) && $table !== 'reader') {
                 $related = fullname($users[(int) $event->relateduserid]);
-                $about = $about !== '' ? $about . ' · ' . $related : $related;
+                $about = $about !== '' ? $about . ', ' . $related : $related;
             }
             $day = userdate($event->timecreated, get_string('strftimedaydate', 'langconfig'));
             $days[$day] = $days[$day] ?? ['day' => $day, 'lines' => []];

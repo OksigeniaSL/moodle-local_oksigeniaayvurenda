@@ -235,7 +235,7 @@ final class freeworks {
             $recordid = cataloguer::create_record((int) $library->entityid, [
                 'record' => ['doctype' => 'electronic', 'title' => $book['title'], 'lang' => $book['lang'],
                     'summary' => $book['summary'] !== '' ? $book['summary'] : null,
-                    'notes' => 'Project Gutenberg · ' . $book['rights']],
+                    'notes' => 'Project Gutenberg, ' . $book['rights']],
                 'authorities' => ['author' => array_map([gutenberg::class, 'author'], $book['authors'])],
                 'extra' => ['languages' => $book['langs'], 'gutenberg' => $id],
             ], time());

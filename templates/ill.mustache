@@ -50,8 +50,8 @@
 <ul class="ayv-self-rows ayv-ill-rows">
 {{#open}}
     <li class="ayv-self-row">
-        <span class="ayv-self-row-what"><strong>{{title}}</strong> · {{partner}}{{#who}} · {{who}}{{/who}}<br>
-            {{state}}{{#until}} · {{until}}{{/until}}{{#late}} · <span class="ayv-pur-over">{{illlate}}</span>{{/late}}</span>
+        <span class="ayv-self-row-what"><strong>{{title}}</strong>, {{partner}}{{#who}}, {{who}}{{/who}}<br>
+            {{state}}{{#until}}, {{until}}{{/until}}{{#late}}, <span class="ayv-pur-over">{{illlate}}</span>{{/late}}</span>
         {{#needsdate}}<button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-ill-got-{{id}}">{{steplabel}}</button>
         <dialog class="ayv-modal" id="ayv-ill-got-{{id}}" aria-labelledby="ayv-ill-got-title-{{id}}">
             <div class="ayv-modal-head"><h3 id="ayv-ill-got-title-{{id}}" class="ayv-section-title">{{title}}</h3>
@@ -71,7 +71,7 @@
 {{/hasopen}}
 {{#hasclosed}}
 <section class="ayv-section"><h2 class="ayv-section-title">{{illclosed}}</h2>
-    <ul class="ayv-self-rows">{{#closed}}<li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong> · {{partner}}{{#who}} · {{who}}{{/who}} · {{state}}</span></li>{{/closed}}</ul>
+    <ul class="ayv-self-rows">{{#closed}}<li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong>, {{partner}}{{#who}}, {{who}}{{/who}}, {{state}}</span></li>{{/closed}}</ul>
 </section>
 {{/hasclosed}}
 {{#isin}}

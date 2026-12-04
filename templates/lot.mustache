@@ -33,7 +33,7 @@
     }
 }}
 <h1 class="ayv-results-title">{{heading}}</h1>
-<p>{{where}} · {{count}}</p>
+<p>{{where}}, {{count}}</p>
 {{#notice}}<p class="ayv-notice{{#bad}} ayv-notice-error{{/bad}}" role="status">{{notice}}</p>{{/notice}}
 {{#open}}{{#mine}}
 <form method="post" action="{{action}}" class="ayv-scan" autocomplete="off">
@@ -46,7 +46,7 @@
 <ul class="ayv-holds ayv-suggest" id="ayv-suggest" aria-live="polite">
 {{#suggestions}}
     <li class="ayv-holds-row"><span class="ayv-holds-title">{{title}}</span>
-        <span class="ayv-holds-who">{{authors}}{{#callnumber}} · {{callnumber}}{{/callnumber}}</span>
+        <span class="ayv-holds-who">{{authors}}{{#callnumber}}, {{callnumber}}{{/callnumber}}</span>
         <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="add">
             <input type="hidden" name="code" value="{{barcode}}"><button type="submit" class="ayv-button ayv-button-quiet">{{lotadd}}</button></form></li>
 {{/suggestions}}
@@ -55,7 +55,7 @@
 <ul class="ayv-holds">
 {{#copies}}
     <li class="ayv-holds-row"><span class="ayv-holds-title">{{title}}</span>
-        <span class="ayv-holds-when">{{barcode}}{{#state}} · {{state}}{{/state}}</span>
+        <span class="ayv-holds-when">{{barcode}}{{#state}}, {{state}}{{/state}}</span>
         {{#open}}{{#mine}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
             <input type="hidden" name="item" value="{{itemid}}">
             <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="remove">{{lotremove}}</button></form>{{/mine}}{{/open}}

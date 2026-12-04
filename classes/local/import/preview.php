@@ -157,7 +157,7 @@ final class preview {
     private static function book(array $record, int $index): array {
         $description = $record['description'] ?? [];
         $authors = $description['authorities']['author'] ?? [];
-        $byline = $authors ? implode(' · ', array_slice($authors, 0, 2))
+        $byline = $authors ? implode('; ', array_slice($authors, 0, 2))
             : (string) ($description['record']['responsibility'] ?? '');
         $items = $record['items'] ?? [];
         $first = $items[0] ?? [];

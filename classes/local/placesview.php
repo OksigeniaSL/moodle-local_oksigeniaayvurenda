@@ -127,7 +127,7 @@ final class placesview {
             ['library' => $library->slug] + $more
         ))->out(false);
         $place = function (array $p) use ($library, $action, $most, $moves) {
-            $old = $p['noname'] ? $p['label'] : implode(' · ', $p['old']);
+            $old = $p['noname'] ? $p['label'] : implode(', ', $p['old']);
             return ['id' => $p['id'], 'name' => $p['noname'] ? '' : $p['label'], 'oldname' => $old,
                 'searchline' => $p['noname'] ? self::str($library, 'placestodayreaders')
                     : ($p['old'] ? self::str($library, 'placesforsearch') : ''),
@@ -169,10 +169,10 @@ final class placesview {
                 $oldof = fn(array $x) => $x['noname'] ? $x['raw'] : ($x['old'][0] ?? $x['raw']);
                 $pairs[] = ['action' => $action, 'sesskey' => sesskey(), 'joinlabel' => self::str($library, 'placesjoinyes'),
                     'apartlabel' => self::str($library, 'placesjoinno'),
-                    'a' => ['id' => $a['id'], 'oldhtml' => s($oldof($a)), 'countlabel' => ($a['noname'] ? '' : $a['label'] . ' · ')
+                    'a' => ['id' => $a['id'], 'oldhtml' => s($oldof($a)), 'countlabel' => ($a['noname'] ? '' : $a['label'] . ', ')
                         . self::books($library, $a['copies'])],
                     'b' => ['id' => $b['id'], 'oldhtml' => places::marked($oldof($a), $oldof($b)),
-                        'countlabel' => ($b['noname'] ? '' : $b['label'] . ' · ') . self::books($library, $b['copies'])]];
+                        'countlabel' => ($b['noname'] ? '' : $b['label'] . ', ') . self::books($library, $b['copies'])]];
             }
         }
         $unplaced = $byid[0]['copies'] ?? 0;
@@ -439,7 +439,7 @@ final class placesview {
         $state['from'] = $from;
         $here = fn(array $more = []) => self::url($library, $more + $state)->out(false);
         $box = fn(?array $p) => $p === null ? null : ['name' => self::name($p, $library),
-            'oldline' => $p['id'] && !$p['noname'] ? implode(' · ', $p['old']) : '',
+            'oldline' => $p['id'] && !$p['noname'] ? implode(', ', $p['old']) : '',
             'countlabel' => self::books($library, $p['copies']), 'spines' => self::spines($p['copies'], $most)];
         $placesurl = (new \moodle_url('/local/oksigeniaayvurenda/places.php', ['library' => $library->slug]))->out(false);
         $data = ['heading' => self::str($library, 'placesmoves'), 'intro' => self::str($library, 'movesintro'),

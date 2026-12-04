@@ -27,7 +27,7 @@
         "sesskey": "abc", "pager": null, "joinhint": "Se juntan las marcadas con «Es el mismo».", "duplicateskeep": "Se queda esta", "duplicatesinclude": "Es el mismo", "duplicatesjoin": "Juntarlas",
         "duplicatesapart": "No son el mismo libro", "duplicatesjoinhint": "Los ejemplares pasan a la que se queda.",
         "groups": [{"n": 0, "records": [{"id": 1, "title": "El faro dormido", "subtitle": "", "authors": "Ana Montes",
-            "facts": "Vicens Vives · 2025 · 9788420481449", "copies": "3 ejemplares", "out": "1 prestado",
+            "facts": "Vicens Vives, 2025, 9788420481449", "copies": "3 ejemplares", "out": "1 prestado",
             "origin": "Del programa anterior", "summary": "Con resumen", "url": "#", "hascover": true,
             "coverurl": "https://example.com/portada.jpg", "colour": 1, "first": true, "joins": true}]}]
     }
@@ -54,7 +54,7 @@
                         <span class="ayv-cover ayv-cover-{{colour}}{{#hascover}} ayv-cover-photo{{/hascover}}" aria-hidden="true">{{#hascover}}<img class="ayv-cover-img" src="{{coverurl}}" alt="" loading="lazy">{{/hascover}}</span>
                         <span class="ayv-dup-text"><a href="{{url}}"><b>{{title}}</b></a>{{#subtitle}}<span>{{subtitle}}</span>{{/subtitle}}
                             {{#authors}}<span>{{authors}}</span>{{/authors}}{{#facts}}<span class="ayv-dup-facts">{{facts}}</span>{{/facts}}
-                            <span class="ayv-dup-facts">{{copies}}{{#out}} · {{out}}{{/out}}{{#summary}} · {{summary}}{{/summary}} · {{origin}}</span></span>
+                            <span class="ayv-dup-facts">{{copies}}{{#out}}, {{out}}{{/out}}{{#summary}}, {{summary}}{{/summary}}, {{origin}}</span></span>
                     </span>
                 </div>
                 {{/records}}

@@ -42,11 +42,11 @@
         "sesskey": "abc", "savedword": "Guardado", "crier": null, "shelf": "Los rincones", "shelfsub": "Así salen.",
         "hide": "Ocultar", "show": "Mostrar", "rename": "Cambiar el nombre", "save": "Guardar",
         "plates": [
-            {"code": "0", "label": "Generalidades", "own": "", "default": "Generalidades", "says": "0 · 12 libros",
+            {"code": "0", "label": "Generalidades", "own": "", "default": "Generalidades", "says": "0, 12 libros",
                 "art": "https://example.com/rincon-0.webp", "mark": "0", "colour": 0, "hidden": false, "first": true,
                 "last": false, "leftlabel": "Mover Generalidades a la izquierda", "rightlabel": "Mover Generalidades a la derecha",
                 "nameof": "Nombre de Generalidades", "blank": "En blanco, vuelve el de la clasificación.", "justsaved": true},
-            {"code": "N", "label": "Novela", "own": "Novela", "default": "N", "says": "N · 3 libros", "art": null,
+            {"code": "N", "label": "Novela", "own": "Novela", "default": "N", "says": "N, 3 libros", "art": null,
                 "mark": "N", "colour": 2, "hidden": true, "first": false, "last": true,
                 "leftlabel": "Mover Novela a la izquierda", "rightlabel": "Mover Novela a la derecha",
                 "nameof": "Nombre de Novela", "blank": "En blanco, vuelve el de la clasificación.", "justsaved": false}
@@ -57,7 +57,7 @@
             "mine": [{"code": "g1", "label": "Misterio", "says": "4 libros", "prefixes": "", "open": true,
                 "chips": [{"value": "g1|Misterio", "label": "Misterio", "pressed": true}], "dropsure": "Misterio: toca otra vez."}],
             "proposals": [{"key": "poetry", "label": "Poesía", "says": "9 libros"}],
-            "canadd": true, "many": false, "lights": [{"value": "8:0", "pressed": true, "label": "8 · Literatura"}],
+            "canadd": true, "many": false, "lights": [{"value": "8:0", "pressed": true, "label": "8, Literatura"}],
             "haslights": true, "justsaved": false, "change": "Cambiar", "drop": "Quitar", "other": "Otro género",
             "othersub": "con sus temas", "name": "Nombre", "topicslead": "Sus temas.", "addtopic": "+ Otro tema",
             "addtopiclabel": "Otro tema", "prefixlead": "El principio del tejuelo", "prefixhint": "si tus lomos ya lo dicen",
@@ -108,7 +108,7 @@
     <p class="ayv-cf-estante-s">{{intro}}</p>
     <ul class="ayv-ri-generos">
         {{#mine}}
-        <li id="ayv-ri-g{{code}}"><details class="ayv-ri-genero ayv-ri-genero-mio"{{#open}} open{{/open}}><summary><b>{{label}}</b><span>{{says}}<span class="ayv-ri-cambiar"> · {{change}}</span></span></summary>
+        <li id="ayv-ri-g{{code}}"><details class="ayv-ri-genero ayv-ri-genero-mio"{{#open}} open{{/open}}><summary><b>{{label}}</b><span>{{says}}<span class="ayv-ri-cambiar">{{change}}</span></span></summary>
             <div class="ayv-ri-genero-dorso">
                 <form class="ayv-ri-genero-nombre" method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="genre" value="{{code}}">
                     <label class="ayv-sr" for="ayv-ri-gn{{code}}">{{name}}</label><input class="ayv-ri-nombre-in" id="ayv-ri-gn{{code}}" name="label" value="{{label}}" maxlength="60" required autocomplete="off">

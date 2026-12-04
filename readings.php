@@ -117,8 +117,8 @@ if (!$courseid) {
             'title' => $row['title'],
             'url' => (new moodle_url('/local/oksigeniaayvurenda/record.php', ['library' => $library->slug,
                 'id' => $row['recordid']]))->out(false),
-            'courses' => $str('readingsin', implode(' · ', array_map(fn($id) => $names[$id], $row['courses']))),
-            'facts' => implode(' · ', array_filter([
+            'courses' => $str('readingsin', implode(', ', array_map(fn($id) => $names[$id], $row['courses']))),
+            'facts' => implode(', ', array_filter([
                 $count($row['students'], 'readingsstudentsone', 'readingsstudents'),
                 $count($row['copies'], 'readingscopiesone', 'readingscopies'),
                 $row['waiting'] ? $str('readingswaiting', $row['waiting']) : '',

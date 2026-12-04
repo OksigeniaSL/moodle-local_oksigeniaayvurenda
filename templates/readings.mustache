@@ -109,7 +109,7 @@
     {{#searched}}{{^hasfound}}<p class="ayv-empty">{{readingsnothing}}</p>{{/hasfound}}{{/searched}}
     <ul class="ayv-readings-found">
         {{#found}}
-        <li><span><b>{{title}}</b>{{#authors}} · {{authors}}{{/authors}}</span>
+        <li><span><b>{{title}}</b>{{#authors}}, {{authors}}{{/authors}}</span>
             <form method="post" action="{{action}}">
                 <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="add">
                 <input type="hidden" name="record" value="{{recordid}}"><input type="hidden" name="topic" value="{{topic}}">

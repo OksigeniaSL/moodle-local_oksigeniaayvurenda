@@ -67,7 +67,7 @@ final class opds {
         $xml->writeAttributeNs('xmlns', 'dc', null, 'http://purl.org/dc/terms/');
         $xml->writeAttributeNs('xmlns', 'opds', null, 'http://opds-spec.org/2010/catalog');
         $xml->writeElement('id', $self);
-        $xml->writeElement('title', $query !== '' ? $name . ' · ' . $query : $name);
+        $xml->writeElement('title', $query !== '' ? $name . ', ' . $query : $name);
         $xml->writeElement('updated', date(DATE_ATOM, $updated ?: time()));
         $xml->startElement('author');
         $xml->writeElement('name', $name);

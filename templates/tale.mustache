@@ -26,7 +26,7 @@
     Example context (json):
     {
         "title": "Buenas noches, faro", "cover": "https://example.org/faro.jpg", "colour": 2,
-        "back": "https://example.org/public.php?tales=1", "audiourl": "", "credit": "Buenas noches, faro · Ana Ruiz · CC BY",
+        "back": "https://example.org/public.php?tales=1", "audiourl": "", "credit": "Buenas noches, faro, Ana Ruiz, CC BY",
         "chosen": "Lo eligió para leer en casa la Biblioteca del barrio, después de leerlo entero.",
         "talereaderclose": "Cuentos", "talereadersize": "Tamaño de la letra", "talereadersmaller": "Letra más pequeña",
         "talereaderbigger": "Letra más grande", "talereadernight": "Noche", "talereaderprev": "Página anterior",
@@ -61,7 +61,7 @@
             <div class="rd-intro">
                 <h1>{{title}}</h1>
                 <p class="rd-aloud"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-voice"/></svg>{{talereaderaloud}}</p>
-                {{#audiourl}}<p class="rd-audio"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-headphones"/></svg>{{talereaderaudio}} · <a href="{{audiourl}}">{{talereaderlisten}}</a></p>{{/audiourl}}
+                {{#audiourl}}<p class="rd-audio"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-headphones"/></svg>{{talereaderaudio}} <a href="{{audiourl}}">{{talereaderlisten}}</a></p>{{/audiourl}}
             </div>
         </section>
         <section class="rd-page rd-epub" data-page="book" aria-label="{{title}}" hidden>

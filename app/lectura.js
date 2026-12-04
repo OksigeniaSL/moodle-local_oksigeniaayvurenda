@@ -447,7 +447,7 @@
         var key = wanted ? soundOf(id) : '';
         document.getElementById('ayv-oye-sigue-texto').textContent = say(str.readingnext,
             b.getAttribute('data-title').toLowerCase() + (name ? ', «' + name + '»' : ''))
-            + (key ? ' · ' + say(str.readingwith, sounds[key].the) : '');
+            + (key ? ', ' + say(str.readingwith, sounds[key].the) : '');
         var count = document.getElementById('ayv-oye-cuenta');
         var remaining = 3;
         count.textContent = String(remaining);

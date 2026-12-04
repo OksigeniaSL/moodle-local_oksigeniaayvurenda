@@ -706,7 +706,7 @@ class booklet {
             $last = end($life['medals']);
             $groups = array_values(array_unique($life['groups']));
             $line = count($groups) > 1 ? get_string('bookletcoverlife', 'local_oksigeniaayvurenda', (object) ['from' => $groups[0],
-                'to' => end($groups), 'years' => $life['span']]) : ($groups ? $groups[0] . ' · ' : '') . $life['span'];
+                'to' => end($groups), 'years' => $life['span']]) : ($groups ? $groups[0] . ', ' : '') . $life['span'];
             return bookletview::cover('vida', $last[0] === 'sky', $last, $life['medals'], $name, $line, $librarian);
         }
         $page = self::year($reader, $year);
@@ -716,7 +716,7 @@ class booklet {
             [$page['look'], (int) $page['stage'], $page['levels']],
             [],
             $name,
-            ($page['group'] !== '' ? $page['group'] . ' · ' : '') . $year->name,
+            ($page['group'] !== '' ? $page['group'] . ', ' : '') . $year->name,
             $librarian
         );
     }

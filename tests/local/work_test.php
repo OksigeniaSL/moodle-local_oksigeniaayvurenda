@@ -54,7 +54,7 @@ final class work_test extends \advanced_testcase {
         $card = $cards[0];
         $this->assertSame('Library', $card['title']);
         $this->assertStringContainsString('/local/oksigeniaayvurenda/desk.php', $card['url']);
-        $this->assertSame('4 out on loan · 2 late', $card['status']);
+        $this->assertSame('4 out on loan, 2 late', $card['status']);
         $this->assertSame(['urgent', 'today', 'today'], array_column($card['alerts'], 'level'));
         $this->assertSame(
             ['One book more than a month late', 'One book late', 'One book due today'],
@@ -83,6 +83,6 @@ final class work_test extends \advanced_testcase {
         ))[0];
         $this->assertSame([], $empty['alerts']);
         $this->assertSame('Nothing out on loan now', $empty['status']);
-        $this->assertStringStartsWith('Library · ', $empty['title']);
+        $this->assertStringStartsWith('Library: ', $empty['title']);
     }
 }

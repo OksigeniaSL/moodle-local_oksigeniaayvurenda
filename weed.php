@@ -186,7 +186,7 @@ foreach ($slice as $row) {
         'cover' => $covers[$row['recordid']] ?? null,
         'colour' => $row['recordid'] % 6,
         'initial' => core_text::strtoupper(core_text::substr(trim($row['title']), 0, 1)),
-        'detail' => trim(implode(' · ', array_filter([
+        'detail' => trim(implode(', ', array_filter([
             $row['year'] ? (string) $row['year'] : '',
             $row['callnumber'],
             $row['barcode'],

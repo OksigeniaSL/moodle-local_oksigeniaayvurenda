@@ -81,7 +81,7 @@ $query = trim(core_text::substr(optional_param('q', '', PARAM_TEXT), 0, 200));
 $found = $query !== '' ? catalogue::search($library, $query)['cards'] : [];
 $groups = libraries::groups((int) $library->entityid);
 // How a title stands: lent, free and short, each with its number.
-$counts = fn(array $t) => implode(' · ', array_map(
+$counts = fn(array $t) => implode(', ', array_map(
     fn($k) => $t[$k] === 1 ? $str('bankcount' . $k . 'one') : $str('bankcount' . $k, $t[$k]),
     ['out', 'free', 'short']
 ));
@@ -91,7 +91,7 @@ $mend = function (array $t) use ($str): string {
         $t['broken'] ? [$t['broken'] === 1 ? $str('bankbrokenone') : $str('bankbroken', $t['broken'])] : [],
         $t['lost'] ? [$t['lost'] === 1 ? $str('banklostone') : $str('banklost', $t['lost'])] : []
     );
-    return $parts ? $str('bankmend', implode(' · ', $parts)) : '';
+    return $parts ? $str('bankmend', implode(', ', $parts)) : '';
 };
 $sets = [];
 foreach (bank::needs($library, time()) as $need) {

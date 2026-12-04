@@ -105,7 +105,7 @@
 <ul class="ayv-camp-lost">
     {{#losses}}
     <li class="ayv-camp-lostrow">
-        <span class="ayv-camp-lostwhat"><b>{{title}}</b> <span class="ayv-camp-small">{{barcode}} · {{name}} · {{group}} · {{date}}</span></span>
+        <span class="ayv-camp-lostwhat"><b>{{title}}</b> <span class="ayv-camp-small">{{barcode}}, {{name}}, {{group}}, {{date}}</span></span>
         <form method="post" action="{{action}}">
             <input type="hidden" name="sesskey" value="{{sesskey}}">
             <input type="hidden" name="do" value="found">
@@ -151,7 +151,7 @@
         <p class="ayv-camp-card-title">{{name}} <span class="ayv-camp-small">{{pupils}}</span></p>
         <ul class="ayv-camp-titles">
             {{#titles}}
-            <li class="ayv-camp-titlerow"><span>{{title}}</span><span class="ayv-camp-small">{{free}}{{#mend}} · {{mend}}{{/mend}}</span>{{#short}}<span class="ayv-camp-short">{{short}}</span>{{/short}}</li>
+            <li class="ayv-camp-titlerow"><span>{{title}}</span><span class="ayv-camp-small">{{free}}{{#mend}}, {{mend}}{{/mend}}</span>{{#short}}<span class="ayv-camp-short">{{short}}</span>{{/short}}</li>
             {{/titles}}
         </ul>
     </div>

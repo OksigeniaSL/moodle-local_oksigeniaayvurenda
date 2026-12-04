@@ -48,7 +48,7 @@
         suggestions.forEach(function(s) {
             var li = el('li', 'ayv-holds-row');
             li.appendChild(el('span', 'ayv-holds-title', s.title));
-            li.appendChild(el('span', 'ayv-holds-who', s.authors + (s.callnumber ? ' · ' + s.callnumber : '')));
+            li.appendChild(el('span', 'ayv-holds-who', s.authors + (s.callnumber ? ', ' + s.callnumber : '')));
             var add = el('button', 'ayv-button ayv-button-quiet', (config.strings || {}).lotadd);
             add.type = 'button';
             add.addEventListener('click', function() {

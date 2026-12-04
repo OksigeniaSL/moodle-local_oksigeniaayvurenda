@@ -98,7 +98,7 @@ $shared = [
         true,
         ['escape' => false]
     ),
-        'colour' => $look['colour'], 'image' => $look['image'] ?? screens::art('portada'), 'kicker' => $str('windowkicker')],
+        'colour' => $look['colour'], 'image' => $look['image'] ?? screens::art('portada')],
     'notice' => $notice,
     'closednote' => !$settings['open'] ? $str('windowclosednote') : '',
     'query' => $query,
@@ -169,7 +169,7 @@ if ($recordid) {
         'bookend' => screens::art('estanteria/sujetalibros', 'svg'),
     ] : null;
     $share = ['title' => $found['record']->title, 'url' => $here(['record' => $recordid]),
-        'description' => trim(implode(' · ', array_filter([$data['card']['authors'] ?? '', format_string(
+        'description' => trim(implode(', ', array_filter([$data['card']['authors'] ?? '', format_string(
             $library->name,
             true,
             ['escape' => false]
@@ -311,7 +311,7 @@ if (optional_param('tales', 0, PARAM_BOOL)) {
         'index' => $settings['open'] && $settings['index'],
         'styles' => ['cuentos'],
         'scripts' => ['tales'],
-        'share' => $settings['open'] ? ['title' => $str('talesheading') . ' · ' . $shared['door']['name'], 'url' => $talesurl,
+        'share' => $settings['open'] ? ['title' => $str('talesheading') . ', ' . $shared['door']['name'], 'url' => $talesurl,
             'image' => $shared['door']['image'], 'description' => $say('talesintro')] : null,
     ]);
     die;
@@ -377,7 +377,7 @@ foreach ($found['records'] as $record) {
     foreach ($record['items'] as $item) {
         $label = $item->kind === 'voice' ? $str('windowvoice') : $str('format' . $item->format);
         $items[] = [
-            'label' => $label . ($item->title !== '' && $item->title !== null ? ' · ' . $item->title : ''),
+            'label' => $label . ($item->title !== '' && $item->title !== null ? ', ' . $item->title : ''),
             'licence' => $str('licence' . str_replace('-', '', $item->licence)),
             'action' => $str('digitalaction' . $item->format),
             'url' => (new moodle_url('/local/oksigeniaayvurenda/read.php', ['library' => $library->slug, 'id' => $item->id]))

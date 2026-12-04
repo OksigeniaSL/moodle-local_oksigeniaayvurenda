@@ -296,7 +296,7 @@
                     {{#art}}<img class="ayv-sort-door-img" src="{{art}}" alt="">{{/art}}
                     {{! Its number, as the real shelf's sign shows it: the game is matching the label's first digit with it. }}
                     <span class="ayv-sort-door-num" aria-hidden="true">{{code}}</span>
-                    <span class="ayv-sort-door-label"><span class="ayv-sr">{{code}} · </span>{{label}}</span>
+                    <span class="ayv-sort-door-label"><span class="ayv-sr">{{code}}, </span>{{label}}</span>
                 </button></li>
                 {{/doors}}
             </ul>
@@ -308,7 +308,7 @@
             <div>
                 <p class="ayv-hunt-found-title" tabindex="-1">{{sortdone}}</p>
                 <p>{{sortdonehint}}</p>
-                <ul class="ayv-sort-list">{{#books}}<li><a href="{{url}}">{{title}}</a> · {{cornerlabel}}</li>{{/books}}</ul>
+                <ul class="ayv-sort-list">{{#books}}<li><a href="{{url}}">{{title}}</a>, {{cornerlabel}}</li>{{/books}}</ul>
                 <p class="ayv-book-actions"><a class="ayv-button ayv-button-quiet" href="{{againurl}}">{{sortagain}}</a></p>
             </div>
         </div>

@@ -31,7 +31,7 @@
         "hassuspended": true, "sanctionssuspended": "Sin préstamos ahora", "sanctionlift": "Levantar",
         "suspended": [{"id": 1, "name": "Hugo Lago", "group": "5.º A", "url": "#", "line": "Hasta el 14 de noviembre"}],
         "hasowing": true, "sanctionsowing": "Deben", "sanctionpay": "Cobrar", "sanctionwaive": "Perdonar",
-        "owing": [{"id": 2, "name": "Ana Paz", "group": "", "url": "#", "line": "2,40 € · 3 apuntes"}],
+        "owing": [{"id": 2, "name": "Ana Paz", "group": "", "url": "#", "line": "2,40 €, 3 apuntes"}],
         "nothing": false, "sanctionsnothing": "Nadie espera ni debe nada.", "hasclosed": false,
         "sanctionsnothingclosed": "Todavía no se ha cerrado nada.", "closed": [], "sanctionreopen": "Deshacer"
     }
@@ -55,7 +55,7 @@
 <ul class="ayv-self-rows">
 {{#suspended}}
     <li class="ayv-self-row">
-        <span class="ayv-self-row-what"><a href="{{url}}"><strong>{{name}}</strong></a>{{#group}} · {{group}}{{/group}}<br>{{line}}</span>
+        <span class="ayv-self-row-what"><a href="{{url}}"><strong>{{name}}</strong></a>{{#group}}, {{group}}{{/group}}<br>{{line}}</span>
         <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="reader" value="{{id}}">
             <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="lift">{{sanctionlift}}</button></form>
     </li>
@@ -68,7 +68,7 @@
 <ul class="ayv-self-rows">
 {{#owing}}
     <li class="ayv-self-row">
-        <span class="ayv-self-row-what"><a href="{{url}}"><strong>{{name}}</strong></a>{{#group}} · {{group}}{{/group}}<br>{{line}}</span>
+        <span class="ayv-self-row-what"><a href="{{url}}"><strong>{{name}}</strong></a>{{#group}}, {{group}}{{/group}}<br>{{line}}</span>
         <form method="post" action="{{action}}" class="ayv-sanction-acts"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="reader" value="{{id}}">
             <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="pay">{{sanctionpay}}</button>
             <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="waive">{{sanctionwaive}}</button></form>
@@ -85,7 +85,7 @@
 {{#closed}}
     <li class="ayv-self-row">
         <span class="ayv-self-row-when">{{when}}</span>
-        <span class="ayv-self-row-what"><a href="{{url}}"><strong>{{name}}</strong></a>{{#group}} · {{group}}{{/group}}<br>{{what}}{{#state}} · {{state}}{{/state}}{{#why}}<br>{{why}}{{/why}}</span>
+        <span class="ayv-self-row-what"><a href="{{url}}"><strong>{{name}}</strong></a>{{#group}}, {{group}}{{/group}}<br>{{what}}{{#state}}, {{state}}{{/state}}{{#why}}<br>{{why}}{{/why}}</span>
         <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="row" value="{{id}}">
             <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="reopen">{{sanctionreopen}}</button></form>
     </li>

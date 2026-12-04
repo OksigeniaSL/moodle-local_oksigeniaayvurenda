@@ -78,7 +78,7 @@
 <ul class="ayv-dig-grid ayv-pur-cards">
 {{#cards}}
     <li class="ayv-dig-card"><h2 class="ayv-dig-title">{{title}}</h2>
-        <p class="ayv-field-hint">{{#author}}{{author}}{{/author}}{{#isbn}}{{#author}} · {{/author}}{{isbn}}{{/isbn}}</p>
+        <p class="ayv-field-hint">{{#author}}{{author}}{{/author}}{{#isbn}}{{#author}}, {{/author}}{{isbn}}{{/isbn}}</p>
         {{#asked}}<p class="ayv-pur-who">{{asked}}</p>{{/asked}}
         {{#note}}<p class="ayv-field-hint">{{note}}</p>{{/note}}
         <div class="ayv-dig-actions">
@@ -111,7 +111,7 @@
     <p>{{purchaseideasintro}}</p>
     <ul class="ayv-self-rows">
     {{#ideas}}
-        <li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong> · {{why}}</span>
+        <li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong>, {{why}}</span>
             <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="add">
                 <input type="hidden" name="title" value="{{title}}"><input type="hidden" name="isbn" value="{{isbn}}"><input type="hidden" name="recordid" value="{{recordid}}"><input type="hidden" name="source" value="{{source}}">
                 <button type="submit" class="ayv-button ayv-button-quiet">{{purchaseideaadd}}</button></form></li>
@@ -143,7 +143,7 @@
             <button type="submit" class="ayv-button">{{orderlabel}}</button></form></div>
     <ul class="ayv-self-rows">
     {{#rows}}
-        <li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong> · {{copiestext}}{{#pricetext}} · {{pricetext}}{{/pricetext}}</span>
+        <li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong>, {{copiestext}}{{#pricetext}}, {{pricetext}}{{/pricetext}}</span>
             <button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-pur-yes-{{id}}">{{purchasechange}}</button>
             <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="decline"><input type="hidden" name="id" value="{{id}}">
                 <button type="submit" class="ayv-button ayv-button-quiet">{{purchaseno}}</button></form>
@@ -166,7 +166,7 @@
     <div class="ayv-pur-grouphead"><h2 class="ayv-section-title">{{heading}}</h2><a class="ayv-button ayv-button-quiet" href="{{sheet}}">{{purchasesheet}}</a></div>
     <ul class="ayv-self-rows">
     {{#rows}}
-        <li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong> · {{copiestext}}{{#pricetext}} · {{pricetext}}{{/pricetext}}</span>
+        <li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong>, {{copiestext}}{{#pricetext}}, {{pricetext}}{{/pricetext}}</span>
             <button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-pur-got-{{id}}">{{purchasearrived}}</button>
             <dialog class="ayv-modal" id="ayv-pur-got-{{id}}" aria-labelledby="ayv-pur-got-title-{{id}}">
                 <div class="ayv-modal-head"><h3 id="ayv-pur-got-title-{{id}}" class="ayv-section-title">{{title}}</h3>
@@ -184,8 +184,8 @@
 {{#isdone}}
 {{^hasreceived}}{{^hasdeclined}}<div class="ayv-nothing"><p>{{purchasenothingdone}}</p></div>{{/hasdeclined}}{{/hasreceived}}
 {{#hasreceived}}<section class="ayv-section"><h2 class="ayv-section-title">{{purchasedoneheading}}</h2>
-    <ul class="ayv-self-rows">{{#received}}<li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong> · {{copiestext}}{{#pricetext}} · {{pricetext}}{{/pricetext}}{{#vendor}} · {{vendor}}{{/vendor}}</span></li>{{/received}}</ul></section>{{/hasreceived}}
+    <ul class="ayv-self-rows">{{#received}}<li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong>, {{copiestext}}{{#pricetext}}, {{pricetext}}{{/pricetext}}{{#vendor}}, {{vendor}}{{/vendor}}</span></li>{{/received}}</ul></section>{{/hasreceived}}
 {{#hasdeclined}}<section class="ayv-section"><h2 class="ayv-section-title">{{purchasedeclinedheading}}</h2>
-    <ul class="ayv-self-rows">{{#declined}}<li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong>{{#asked}} · {{asked}}{{/asked}}</span></li>{{/declined}}</ul></section>{{/hasdeclined}}
+    <ul class="ayv-self-rows">{{#declined}}<li class="ayv-self-row"><span class="ayv-self-row-what"><strong>{{title}}</strong>{{#asked}}, {{asked}}{{/asked}}</span></li>{{/declined}}</ul></section>{{/hasdeclined}}
 {{/isdone}}
 </div>

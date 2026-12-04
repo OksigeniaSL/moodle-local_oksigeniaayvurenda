@@ -211,7 +211,7 @@ final class cornershelf {
                 'label' => $corner['label'],
                 'own' => $isgenre || $corner['label'] !== $corner['default'] ? $corner['label'] : '',
                 'default' => $corner['default'],
-                'says' => ($isgenre ? $str('genrekind') : $code) . ' · ' . $books((int) $corner['count']),
+                'says' => ($isgenre ? $str('genrekind') : $code) . ', ' . $books((int) $corner['count']),
                 'art' => $art ?: null,
                 'mark' => $isgenre ? \core_text::strtoupper(\core_text::substr($corner['label'], 0, 1)) : $code,
                 'colour' => $corner['colour'],
@@ -301,7 +301,7 @@ final class cornershelf {
             if (empty($corner['genre'])) {
                 $on = isset($from[(string) $corner['code']]);
                 $lights[] = ['value' => $corner['code'] . ':' . ($on ? '0' : '1'), 'pressed' => $on,
-                    'label' => $corner['code'] . ' · ' . $corner['label']];
+                    'label' => $corner['code'] . ', ' . $corner['label']];
             }
         }
         return [

@@ -244,7 +244,7 @@ final class voices_test extends \advanced_testcase {
         $named = digital::get($part(3, $now + 40, 'El faro que no se apaga', null, 125), $library);
         $this->assertSame(125, (int) $named->seconds);
         $this->assertSame('El faro que no se apaga', voices::part_name($named));
-        $this->assertSame(voices::part_title(3) . ' · El faro que no se apaga', voices::part_label($named));
+        $this->assertSame(voices::part_title(3) . ', El faro que no se apaga', voices::part_label($named));
         $this->assertSame('', voices::part_name(digital::get($again, $library)), 'a title that only says the part is no name');
         $this->assertStringContainsString(
             '4',

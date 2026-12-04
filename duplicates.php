@@ -79,8 +79,8 @@ foreach ($shown as $n => $ids) {
         'id' => $r['id'],
         'title' => format_string($r['title'], true, ['escape' => false]),
         'subtitle' => format_string($r['subtitle'], true, ['escape' => false]),
-        'authors' => implode(' · ', $r['authors']),
-        'facts' => implode(' · ', array_filter([$r['publisher'], $r['year'], $r['isbn']])),
+        'authors' => implode('; ', $r['authors']),
+        'facts' => implode(', ', array_filter([$r['publisher'], $r['year'], $r['isbn']])),
         'copies' => $r['copies'] === 1 ? $str('duplicatescopyone') : $str('duplicatescopies', screens::number($r['copies'])),
         'out' => $r['out'] ? $str('duplicatesout', screens::number($r['out'])) : '',
         'origin' => $r['imported'] ? $str('duplicatesimported') : $str(

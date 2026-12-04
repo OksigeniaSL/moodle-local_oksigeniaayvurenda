@@ -143,7 +143,7 @@ final class cartilla_test extends \advanced_testcase {
         $titles = array_column(array_slice($view['squares'], 0, 4), 'title');
         $this->assertSame(['Recién llegado', 'Con su voz', 'Olvidado', ''], $titles);
         $this->assertSame('', $view['squares'][0]['url']);
-        $this->assertSame($str('cartillacount', 3) . ' · ' . $str('cartillaoneline'), $view['count']);
+        $this->assertSame($str('cartillacount', 3) . ', ' . $str('cartillaoneline'), $view['count']);
         $this->assertStringContainsString('6', $view['cheer']['text']);
         $this->assertFalse($view['full']);
         $this->assertEmpty($DB->get_field('local_oksigeniaayvurenda_questreader', 'timedone', ['questid' => $id]));

@@ -177,9 +177,9 @@
             spine(cover, answer.title || answer.isbn);
         }
         $('ayv-book-title').textContent = answer.title ? answer.title + (answer.subtitle ? ': ' + answer.subtitle : '') : '';
-        $('ayv-book-by').textContent = (answer.authors || []).join(' · ');
+        $('ayv-book-by').textContent = (answer.authors || []).join('; ');
         $('ayv-book-facts').textContent = [answer.publisher, answer.year, answer.extent, answer.isbn]
-            .filter(Boolean).join(' · ');
+            .filter(Boolean).join(', ');
         $('ayv-book-memory').textContent = answer.remark || '';
         $('ayv-book-memory').hidden = !answer.remark;
         $('ayv-book-source').textContent = answer.found ? fill(str.addfound, answer.source)
@@ -458,7 +458,7 @@
         if (item.authors) {
             button.appendChild(el('span', 'ayv-found-by', item.authors));
         }
-        button.appendChild(el('span', 'ayv-found-facts', [item.facts, item.source].filter(Boolean).join(' · ')));
+        button.appendChild(el('span', 'ayv-found-facts', [item.facts, item.source].filter(Boolean).join(', ')));
         button.addEventListener('click', function() {
             // Chosen: the rest of the catalogues are no longer waited for.
             if (token === searching) {

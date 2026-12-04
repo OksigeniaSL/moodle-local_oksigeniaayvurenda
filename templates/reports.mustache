@@ -73,7 +73,7 @@
     <span class="ayv-sr" id="ayv-in-p">{{label}}</span>
     <div class="ayv-in-periodos" data-oks-anchor="reports.periods">{{#sheets}}<a class="ayv-in-p{{#other}} ayv-in-p-otro{{/other}}" href="{{url}}"{{#current}} aria-current="true"{{/current}}><b>{{name}}</b><span>{{dates}}</span></a>{{/sheets}}</div>
     {{#strip}}<div class="ayv-in-meses" id="ayv-in-meses"><p class="ayv-cf-nota">{{{prompt}}}</p>
-        <div class="ayv-in-cursos">{{#earlier}}<a class="ayv-in-curso" href="{{url}}" rel="prev"><span aria-hidden="true">‹</span> {{name}}</a>{{/earlier}}<b class="ayv-in-curso-este">{{year}}</b>{{#later}}<a class="ayv-in-curso" href="{{url}}" rel="next">{{name}} <span aria-hidden="true">›</span></a>{{/later}}</div>
+        <div class="ayv-in-cursos">{{#earlier}}<a class="ayv-in-curso" href="{{url}}" rel="prev">{{> local_oksigeniaayvurenda/icon_prev }}{{name}}</a>{{/earlier}}<b class="ayv-in-curso-este">{{year}}</b>{{#later}}<a class="ayv-in-curso" href="{{url}}" rel="next">{{name}}{{> local_oksigeniaayvurenda/icon_next }}</a>{{/later}}</div>
         <div class="ayv-in-tira">{{#months}}{{#url}}<a class="ayv-in-m{{#first}} ayv-in-m-desde{{/first}}" href="{{url}}">{{label}}</a>{{/url}}{{^url}}<span class="ayv-in-m ayv-in-m-no">{{label}}</span>{{/url}}{{/months}}</div>
         <a class="ayv-cf-enlace" href="{{days}}">{{dayslabel}}</a></div>{{/strip}}
 </div>

@@ -69,7 +69,7 @@
 <ul class="ayv-holds">
 {{#found}}
     <li class="ayv-holds-row">
-        <span class="ayv-holds-title">{{name}}{{#typelabel}} <span class="ayv-field-hint">· {{typelabel}}</span>{{/typelabel}}</span>
+        <span class="ayv-holds-title">{{name}}{{#typelabel}}<span class="ayv-field-hint">, {{typelabel}}</span>{{/typelabel}}</span>
         <form method="post" action="{{action}}">
             <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="user" value="{{userid}}">
             <button type="submit" class="ayv-button" name="do" value="add">{{keepersadd}}</button>

@@ -413,7 +413,7 @@ final class desk {
         return [
             'loanid' => (int) $row->id,
             'title' => format_string($row->title, true, ['escape' => false]),
-            'who' => $who['name'] . ($who['group'] !== '' ? ' · ' . $who['group'] : ''),
+            'who' => $who['name'] . ($who['group'] !== '' ? ', ' . $who['group'] : ''),
             'due' => $this->due((int) $row->timedue, (int) ($row->loanhours ?? 0)),
             'intitle' => $row->intitle ?? true,
         ];

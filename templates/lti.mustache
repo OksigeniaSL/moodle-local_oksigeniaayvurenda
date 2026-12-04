@@ -74,7 +74,7 @@
     <ul class="ayv-dig-grid">
     {{#platforms}}
         <li class="ayv-dig-card"><h3 class="ayv-dig-title">{{platformname}}</h3>
-            <p class="ayv-field-hint">{{issuer}} · {{clientid}}</p>
+            <p class="ayv-field-hint">{{issuer}}, {{clientid}}</p>
             <div class="ayv-dig-actions"><a class="ayv-button ayv-button-quiet" href="{{editurl}}">{{editlabel}}</a>
             <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
                 <input type="hidden" name="do" value="delete"><input type="hidden" name="id" value="{{platformid}}">

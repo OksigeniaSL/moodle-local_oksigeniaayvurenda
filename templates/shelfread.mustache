@@ -28,10 +28,10 @@
             "list": "El faro dormido"}]
     }
 }}
-<h1 class="ayv-results-title">{{heading}} · {{group}}</h1>
+<h1 class="ayv-results-title">{{heading}}: {{group}}</h1>
 <ul class="ayv-holds">
 {{#children}}
-    <li class="ayv-holds-row"><span class="ayv-holds-title">{{name}}{{#showgroup}} · {{group}}{{/showgroup}}</span>
+    <li class="ayv-holds-row"><span class="ayv-holds-title">{{name}}{{#showgroup}}, {{group}}{{/showgroup}}</span>
         <span class="ayv-holds-who">{{#hasbooks}}{{list}}{{/hasbooks}}{{^hasbooks}}{{none}}{{/hasbooks}}</span></li>
 {{/children}}
 </ul>

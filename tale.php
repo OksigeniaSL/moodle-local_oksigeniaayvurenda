@@ -72,7 +72,7 @@ $audio = $audio ? reset($audio) : null;
 $audiourl = $audio && window::shows($audio)
     ? (new moodle_url('/local/oksigeniaayvurenda/read.php', ['library' => $library->slug, 'id' => $audio->id]))->out(false) : '';
 $authors = (string) ($found['card']['authors'] ?? '');
-$credit = implode(' · ', array_filter([format_string($record->title, true, ['escape' => false]), $authors,
+$credit = implode(', ', array_filter([format_string($record->title, true, ['escape' => false]), $authors,
     $str('licence' . str_replace('-', '', $item->licence))]));
 $data = [
     'title' => format_string($record->title, true, ['escape' => false]),

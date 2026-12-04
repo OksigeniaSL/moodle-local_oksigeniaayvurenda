@@ -43,9 +43,9 @@
             "delta": {"text": "El curso 2025-2026: 61 %", "up": false, "down": false} },
         "tiles": [{"value": "2.140", "label": "Préstamos", "delta": {"text": "8 % más que en 2025-2026", "up": true,
             "down": false} }],
-        "stages": [{"label": "Primaria", "width": 75, "value": "150 de 200 · 75 %", "loans": "900 préstamos"}],
+        "stages": [{"label": "Primaria", "width": 75, "value": "150 de 200, 75 %", "loans": "900 préstamos"}],
         "hasstages": true, "barsnote": "La barra: la parte de sus lectores que vino.",
-        "groups": [{"label": "3º A", "width": 80, "value": "20 de 25 · 80 %", "loans": "130 préstamos"}],
+        "groups": [{"label": "3º A", "width": 80, "value": "20 de 25, 80 %", "loans": "130 préstamos"}],
         "groupstages": [{"stage": "Primaria", "groups": [{"label": "3º A", "width": 80, "value": "20 de 25", "loans": "130 préstamos"}]}],
         "hasgroups": true,
         "top": [{"label": "El faro dormido", "value": "14 préstamos", "hascover": true, "coverurl": "https://example.com/portada.jpg", "colour": 2}],
@@ -109,7 +109,7 @@
     {{#stages}}
     <li><span class="ayv-memoir-bar-label">{{label}}</span>
         <span class="ayv-memoir-meter" aria-hidden="true"><span style="width: {{width}}%"></span></span>
-        <span class="ayv-memoir-bar-value">{{value}} · {{width}} %</span><span class="ayv-memoir-bar-loans">{{loans}}</span></li>
+        <span class="ayv-memoir-bar-value">{{value}} ({{width}} %)</span><span class="ayv-memoir-bar-loans">{{loans}}</span></li>
     {{/stages}}
 </ul>
 {{/hasstages}}

@@ -32,7 +32,7 @@
             "cardlooks": [{"stage": "Primaria", "options": [{"value": "", "label": "Automático (la flor)", "selected": true}]}],
             "challengestages": [{"stage": "Primaria", "on": true}], "haschallenges": true, "hascardlooks": true,
             "play": [{"what": "visit", "label": "La biblioteca que se visita", "on": true}], "photos": true,
-            "plansummary": "Plan Gratis: 812 de 1.000 ejemplares · 140 de 150 lectores",
+            "plansummary": "Plan Gratis: 812 de 1.000 ejemplares, 140 de 150 lectores",
             "planform": {"readersopen": true, "plannamenow": "Gratis", "plancopiesnow": 1000, "planreadersnow": 150,
                 "planpresets": [{"value": "free", "label": "Gratis"}],
                 "planfeatures": [{"feature": "lti", "featurelabel": "LTI", "featureon": false}]},
@@ -59,7 +59,7 @@
         "librariesdemo": "Inventada", "librariesedit": "Cambiar", "librariesentity": "El centro",
         "librariescardlooks": "El carné por etapas", "librariescardlookshint": "Automático, según la etapa",
         "librariesenter": "Entrar", "librariesseat": "Sede principal", "librariesclose": "Cerrar",
-        "librariesdata": "Nombre, tipo y grupos", "librariescentre": "Centro",
+        "librariesdata": "Nombre, tipo y grupos",
         "librarieschallenges": "Retos de la clase", "librarieschallengeshint": "Las etapas que juegan",
         "librariesreviewsign": "Cómo se firman las reseñas", "librariesplan": "Plan",
         "librariesplay": "Lo que se enciende", "librariesplayhint": "De serie, lo de su piel.",
@@ -77,7 +77,6 @@
 {{#entities}}
 <section class="ayv-entity" aria-labelledby="ayv-entity-{{id}}-name">
     <div class="ayv-entity-head">
-        <p class="ayv-entity-kicker">{{librariescentre}}</p>
         <h2 id="ayv-entity-{{id}}-name" class="ayv-section-title">{{name}}{{#demo}} <span class="ayv-entity-demo">{{librariesdemo}}</span>{{/demo}}</h2>
         <button type="button" class="ayv-button ayv-button-quiet" data-ayv-open="ayv-entity-{{id}}">{{> local_oksigeniaayvurenda/icon_settings}} {{librariesentity}}</button>
         {{#plansummary}}<p class="ayv-entity-plan">{{plansummary}}</p>{{/plansummary}}

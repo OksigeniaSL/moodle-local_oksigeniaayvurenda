@@ -127,7 +127,7 @@ foreach ($shown as $i => $group) {
             ['yearid' => $year->id, 'groupname' => $group]
         ))];
     $garden = array_map(
-        fn($p) => ['label' => $str('challengeplanted', $p['term']) . ' · ' . $str('challengekind' . $p['kind'])],
+        fn($p) => ['label' => $str('challengeplanted', $p['term']) . ', ' . $str('challengekind' . $p['kind'])],
         $planted
     );
     $reads = screens::cards(catalogue::class_reads($library, $group, (int) $year->id, $now), $library);
@@ -141,7 +141,7 @@ foreach ($shown as $i => $group) {
         $stamped = $wish ? (int) ($wish->status === 'asked' ? $wish->timemodified : $wish->timedecided) : 0;
         $rewards[] = [
             'challengeid' => (int) $reward['challenge']->id,
-            'who' => $group . ' · ' . $str('challengeplanted', $reward['challenge']->term) . ' · ' .
+            'who' => $group . ', ' . $str('challengeplanted', $reward['challenge']->term) . ', ' .
                 $str('challengekind' . $reward['challenge']->kind),
             'ask' => $pupil === null && (!$wish || $wish->status === 'declined'),
             'written' => (bool) $wish,
@@ -258,7 +258,7 @@ $asboard = optional_param('pizarra', '', PARAM_TEXT);
 foreach ($asboard !== '' ? $data : [] as $one) {
     if ($one['group'] === $asboard && $one['board']) {
         shell::output(
-            $str('boardshow') . ' · ' . $one['group'],
+            $str('boardshow') . ', ' . $one['group'],
             $OUTPUT->render_from_template('local_oksigeniaayvurenda/class_board', array_merge($one['board'], ['page' => true])),
             $library,
             '',

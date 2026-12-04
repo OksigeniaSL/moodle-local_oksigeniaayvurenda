@@ -149,7 +149,7 @@ foreach (copies::list((int) $library->entityid) as $file) {
             true
         )->out(false),
         'label' => userdate($file->get_timecreated(), get_string('strftimedatetime', 'langconfig'))
-            . (copies::by_hand($file) ? ' · ' . $str('copiesbyhand') : ''),
+            . (copies::by_hand($file) ? ', ' . $str('copiesbyhand') : ''),
         'size' => \local_oksigeniaayvurenda\local\screens::size((int) $file->get_filesize()),
     ];
 }

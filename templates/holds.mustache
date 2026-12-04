@@ -54,8 +54,8 @@
     <li class="ayv-holdcard ayv-holdcard-ready" data-oks-anchor="holds.ready">
         <a class="ayv-weed-cover ayv-cover ayv-cover-{{colour}}" href="{{url}}" tabindex="-1" aria-hidden="true">{{#cover}}<img src="{{cover}}" alt="" loading="lazy">{{/cover}}</a>
         <span class="ayv-holdcard-words"><a class="ayv-holdcard-title" href="{{url}}">{{title}}</a>
-            <span>{{name}}{{#group}} · {{group}}{{/group}}</span>
-            <span class="ayv-weed-detail">{{when}}{{#barcode}} · {{barcode}}{{/barcode}}</span></span>
+            <span>{{name}}{{#group}}, {{group}}{{/group}}</span>
+            <span class="ayv-weed-detail">{{when}}{{#barcode}}, {{barcode}}{{/barcode}}</span></span>
         <form method="post" action="{{action}}">
             <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="library" value="{{library}}">
             <input type="hidden" name="hold" value="{{id}}"><input type="hidden" name="back" value="holds">
@@ -72,8 +72,8 @@
     <li class="ayv-holdcard">
         <a class="ayv-weed-cover ayv-cover ayv-cover-{{colour}}" href="{{url}}" tabindex="-1" aria-hidden="true">{{#cover}}<img src="{{cover}}" alt="" loading="lazy">{{/cover}}</a>
         <span class="ayv-holdcard-words"><a class="ayv-holdcard-title" href="{{url}}">{{title}}</a>
-            <span>{{name}}{{#group}} · {{group}}{{/group}}</span>
-            <span class="ayv-weed-detail">{{when}}{{#aheadlabel}} · {{aheadlabel}}{{/aheadlabel}}</span></span>
+            <span>{{name}}{{#group}}, {{group}}{{/group}}</span>
+            <span class="ayv-weed-detail">{{when}}{{#aheadlabel}}, {{aheadlabel}}{{/aheadlabel}}</span></span>
         <form method="post" action="{{action}}">
             <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="library" value="{{library}}">
             <input type="hidden" name="hold" value="{{id}}"><input type="hidden" name="back" value="holds">

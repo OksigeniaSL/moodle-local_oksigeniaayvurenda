@@ -79,7 +79,7 @@ if ($bookid) {
         $book = [
             'id' => $bookid,
             'title' => $found['title'],
-            'authors' => implode(' · ', $found['authors']),
+            'authors' => implode('; ', $found['authors']),
             'langs' => implode(', ', array_map(fn($l) => get_string_manager()->string_exists($l, 'iso6392')
                 ? get_string($l, 'iso6392') : $l, $found['langs'])),
             'rights' => $str('freeworksrights', $found['rights'] !== '' ? $found['rights'] : '—'),
@@ -97,7 +97,7 @@ if ($bookid) {
         $book = [
             'work' => $found['title'],
             'title' => $found['title'],
-            'authors' => implode(' · ', $found['authors']),
+            'authors' => implode('; ', $found['authors']),
             'langs' => '',
             'rights' => $str('freeworksrightsws'),
             'readurl' => $found['url'],

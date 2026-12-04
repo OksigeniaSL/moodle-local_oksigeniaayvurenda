@@ -41,7 +41,7 @@
         {{#drawing}}<img class="ayv-review-drawing" src="{{drawing}}" alt="{{drawingalt}}">{{/drawing}}
         {{#voice}}<audio class="ayv-review-voice" controls preload="none" src="{{voice}}" aria-label="{{voicelabel}}"></audio>{{/voice}}
         {{#text}}<p class="ayv-review-text">«{{text}}»</p>{{/text}}
-        <p class="ayv-review-who">{{who}} · {{when}}</p>
+        <p class="ayv-review-who">{{who}}, {{when}}</p>
         {{#forlittle}}<p class="ayv-field-hint">{{forlittle}}</p>{{/forlittle}}
         <form method="post" action="{{action}}" class="ayv-book-actions">
             <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="review" value="{{id}}">

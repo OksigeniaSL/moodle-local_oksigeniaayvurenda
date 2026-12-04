@@ -30,7 +30,7 @@
         "spans": [{"key": "old", "count": "4", "label": "Más de 30 días", "url": "#", "current": false}],
         "hasgroups": true, "hascards": false, "cards": [], "orders": [], "orderlabel": "Ordenar por",
         "stages": [{"stage": "Primaria", "id": "ayv-rt-e0", "colour": "green", "groups": [{"gid": "ayv-rt-g0",
-            "heading": "3º Primaria A", "group": "3º Primaria A", "summary": "2 lectores · el más antiguo, 31 días",
+            "heading": "3º Primaria A", "group": "3º Primaria A", "summary": "2 lectores, el más antiguo, 31 días",
             "face": {"colour": "coral", "initials": "IL", "photo": "https://example.com/cara.png"}, "tutorline": "Tutoría: Irene López", "told": "",
             "tone": "late", "tell": "Avisar a Irene", "remind": "", "settutor": "", "readerid": 0, "readerurl": "", "printurl": "#",
             "lines": [{"bybook": false, "bookurl": "#", "wasdue": "", "name": "Ana Montes", "url": "#", "title": "El faro dormido",
@@ -78,9 +78,9 @@
         <header class="ayv-rt-cab">
             {{#face}}<span class="ayv-tu-cara ayv-tu-cara-{{colour}} ayv-rt-cara" aria-hidden="true">{{#photo}}<img src="{{photo}}" alt="">{{/photo}}{{^photo}}{{initials}}{{/photo}}</span>{{/face}}
             {{^face}}<span class="ayv-tu-cara ayv-tu-cara-falta ayv-rt-cara" aria-hidden="true">?</span>{{/face}}
-            <span class="ayv-rt-quien"><b class="ayv-late-name" id="{{gid}}">{{heading}}</b>
+            <div class="ayv-rt-quien"><h3 class="ayv-late-name" id="{{gid}}">{{heading}}</h3>
                 <span class="ayv-rt-tutor">{{tutorline}}</span>
-                <span class="ayv-late-summary ayv-late-summary-{{tone}}">{{summary}}</span></span>
+                <span class="ayv-late-summary ayv-late-summary-{{tone}}">{{summary}}</span></div>
             <div class="ayv-rt-botones" data-oks-anchor="late.tell">
                 {{#tell}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="group" value="{{group}}">
                     <button type="submit" class="ayv-button" name="do" value="tell">{{tell}}</button></form>{{/tell}}

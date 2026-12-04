@@ -234,8 +234,8 @@ final class add_action extends external_api {
                     'source' => $f['source'],
                     'title' => $f['description']['record']['title'] . (!empty($f['description']['record']['subtitle'])
                         ? ': ' . $f['description']['record']['subtitle'] : ''),
-                    'authors' => implode(' · ', $f['description']['authorities']['author'] ?? []),
-                    'facts' => implode(' · ', array_filter([
+                    'authors' => implode('; ', $f['description']['authorities']['author'] ?? []),
+                    'facts' => implode(', ', array_filter([
                         $f['description']['authorities']['publisher'][0] ?? '',
                         $f['description']['record']['pubyear'] ?? '',
                         $f['description']['record']['isbn'] ?? '',

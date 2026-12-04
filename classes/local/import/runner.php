@@ -229,7 +229,7 @@ final class runner {
         $str = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
         $place = format_string($library->name, true, ['escape' => false]);
         if ($done !== null) {
-            $figures = implode(' · ', array_map(fn($figure) => $figure['count'] . ' ' . $figure['label'], $done['figures']));
+            $figures = implode(', ', array_map(fn($figure) => $figure['count'] . ' ' . $figure['label'], $done['figures']));
             $subject = $str('importbgdonesubject', $name);
             $body = trim($str('importbgdonebody', (object) ['library' => $place, 'figures' => $figures]) . ' ' . $done['again']
                 . ' ' . $done['newcodes']);

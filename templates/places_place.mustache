@@ -59,7 +59,7 @@
     {{#empty}}<span class="ayv-st-balda ayv-si-balda ayv-si-balda-vacia" aria-hidden="true"></span>{{/empty}}
     <p class="ayv-si-pie">
         <span class="ayv-st-cuenta"><b>{{count}}</b> {{countword}}</span>
-        {{^empty}}<a class="ayv-si-abrir" href="{{url}}">{{openlabel}} <span aria-hidden="true">›</span></a>{{/empty}}
+        {{^empty}}<a class="ayv-si-abrir" href="{{url}}">{{openlabel}}</a>{{/empty}}
         {{#empty}}{{#removelabel}}<button type="submit" form="ayv-si-quita{{id}}" class="ayv-si-abrir ayv-si-quitar">{{removelabel}}</button>{{/removelabel}}{{/empty}}
     </p>
     {{#empty}}{{#removelabel}}<form id="ayv-si-quita{{id}}" method="post" action="{{action}}" hidden><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="remove" value="{{id}}"></form>{{/removelabel}}{{/empty}}

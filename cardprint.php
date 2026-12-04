@@ -200,7 +200,7 @@ foreach (cardprint::DESIGNS as $design) {
         'sampleurl' => screens::art('carne/imprenta/muestra/' . $samplelang . '/' . $design)
             ?? screens::art('carne/imprenta/' . $design . '-anverso', 'png'),
         'used' => (bool) $map[$design],
-        'whofor' => $map[$design] ? implode(' · ', array_map($whoname, $map[$design])) : $str('cardprintdesignnone')];
+        'whofor' => $map[$design] ? implode(', ', array_map($whoname, $map[$design])) : $str('cardprintdesignnone')];
 }
 $chosen = $own['designs'];
 $samples = array_column($designs, 'sampleurl', 'title');

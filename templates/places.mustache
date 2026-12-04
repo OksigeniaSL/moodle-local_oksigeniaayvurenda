@@ -65,7 +65,7 @@
 <section class="ayv-si-orden" aria-labelledby="ayv-si-orden-t">
     <h2 class="ayv-si-h2" id="ayv-si-orden-t">{{todoheading}}</h2>
     <ul class="ayv-si-tareas">
-        {{#todo}}<li><a class="ayv-si-tarea ayv-si-tarea-{{kind}}" href="{{url}}"><b>{{count}}</b><span>{{text}}</span><span class="ayv-si-tarea-ir">{{go}} <span aria-hidden="true">›</span></span></a></li>{{/todo}}
+        {{#todo}}<li><a class="ayv-si-tarea ayv-si-tarea-{{kind}}" href="{{url}}"><b>{{count}}</b><span>{{text}}</span><span class="ayv-si-tarea-ir">{{go}}</span></a></li>{{/todo}}
     </ul>
 </section>
 {{/hastodo}}
@@ -96,7 +96,7 @@
 </section>
 {{/groups}}
 <ul class="ayv-st-plano ayv-si-plano ayv-si-final">
-    {{#unplaced}}<li><a class="ayv-st-mueble ayv-si-sinsitio" href="{{url}}"><span class="ayv-st-cuenta"><b>{{count}}</b> {{text}}</span><span class="ayv-si-tarea-ir">{{go}} <span aria-hidden="true">›</span></span></a></li>{{/unplaced}}
+    {{#unplaced}}<li><a class="ayv-st-mueble ayv-si-sinsitio" href="{{url}}"><span class="ayv-st-cuenta"><b>{{count}}</b> {{text}}</span><span class="ayv-si-tarea-ir">{{go}}</span></a></li>{{/unplaced}}
     {{#fresh}}<li><form method="post" action="{{action}}" class="ayv-st-mueble ayv-si-nuevo">
         <input type="hidden" name="sesskey" value="{{sesskey}}">
         <span class="ayv-si-nuevo-t">{{> local_oksigeniaayvurenda/icon_plus}} {{heading}}</span>

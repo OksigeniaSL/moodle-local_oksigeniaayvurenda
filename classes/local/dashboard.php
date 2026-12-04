@@ -96,7 +96,7 @@ final class dashboard {
             $desk = ['heading' => $centres[0]['deskheading'], 'one' => null, 'many' => array_map(fn($d) => [
                 'name' => $d['name'], 'home' => $d['home'], 'desk' => $d['desk'], 'desklabel' => $d['desklabel'],
                 'late' => (bool) array_filter(array_column($d['rows'], 'late')),
-                'summary' => $d['rows'] ? implode(' · ', array_map(fn($r) => $r['number'] . ' ' . $r['label'], $d['rows']))
+                'summary' => $d['rows'] ? implode(', ', array_map(fn($r) => $r['number'] . ' ' . $r['label'], $d['rows']))
                     : $d['uptodate'],
             ], $desks), 'hasmany' => true, 'skin' => $centres[0]['skin']];
         }
@@ -812,7 +812,7 @@ final class dashboard {
             }
             $did = array_filter([$lenttoday ? $say('dashdesklenttoday' . ($lenttoday === 1 ? 'one' : ''), $lenttoday) : '',
                 $backtoday ? $say('dashdeskbacktoday' . ($backtoday === 1 ? 'one' : ''), $backtoday) : '']);
-            $todayline = $did ? $say('dashdesktoday', implode(' · ', $did)) : $say('dashdesktodaynone');
+            $todayline = $did ? $say('dashdesktoday', implode(', ', $did)) : $say('dashdesktodaynone');
             $out[] = ['name' => format_string($library->name, true, ['escape' => false]), 'rows' => $rows,
                 'home' => $url('index.php', $library),
                 'uptodate' => $rows ? $todayline : $say('dashdeskclear'), 'desk' => $url('desk.php', $library),

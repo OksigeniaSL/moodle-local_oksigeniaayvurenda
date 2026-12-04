@@ -66,7 +66,7 @@ foreach ($found['records'] as $record) {
             'listens' => listens::reading($group['parts'], 'public') ?? false,
         ] : [
             'label' => trim(((string) $group['item']->title !== '' ? $group['item']->title : $str('ayvurandevoice')) .
-                ((string) $group['item']->signature !== '' ? ' · ' . $group['item']->signature : '')),
+                ((string) $group['item']->signature !== '' ? ', ' . $group['item']->signature : '')),
             'audio' => digital::file_url($group['item']),
             'heardid' => (int) $group['item']->id,
             'listen' => '',

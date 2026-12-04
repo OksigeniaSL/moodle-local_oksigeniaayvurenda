@@ -308,7 +308,7 @@
             };
             parts.order.forEach(function(part) {
                 var list = document.createElement('select');
-                list.setAttribute('aria-label', (said ? said + ' · ' : '') + config['date' + part]);
+                list.setAttribute('aria-label', (said ? said + ', ' : '') + config['date' + part]);
                 list.required = input.required;
                 var add = function(v, text) {
                     var option = document.createElement('option');
@@ -648,7 +648,7 @@
             box.appendChild(list);
             var more = make('p', 'ayv-more-found-more');
             more.appendChild(link(data.catalogue.url, '', data.catalogue.label));
-            more.appendChild(document.createTextNode(' · '));
+            more.appendChild(document.createTextNode(' '));
             more.appendChild(link(data.howto.url, '', data.howto.label));
             box.appendChild(more);
             box.hidden = false;

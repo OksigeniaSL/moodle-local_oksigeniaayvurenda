@@ -218,7 +218,7 @@ final class ltitool_test extends \advanced_testcase {
         $platform = ltitool::register($entityid, self::ISS . '/mod/lti/openid-configuration.php', 'reg-token');
         $this->assertSame('abc123', $platform->clientid);
         $this->assertSame('7', $platform->deployments);
-        $this->assertSame('Moodle · ' . self::ISS, $platform->name);
+        $this->assertSame('Moodle, ' . self::ISS, $platform->name);
         $this->assertSame(self::ISS . '/auth', $platform->authloginurl);
         $sent = $history[1]['request'];
         $this->assertSame('Bearer reg-token', $sent->getHeaderLine('Authorization'));

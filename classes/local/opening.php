@@ -114,7 +114,7 @@ final class opening {
             // Who did it and when, from Moodle's log: the centre keeps no one's id.
             $by = $done ? activity::last($entityid, $events) : null;
             if ($done && $by && !empty($by['userid'])) {
-                $meta = trim($meta . ($meta !== '' ? ' · ' : '') . self::str('openmetaby', (object) [
+                $meta = trim($meta . ($meta !== '' ? ', ' : '') . self::str('openmetaby', (object) [
                     'who' => fullname(\core_user::get_user($by['userid']) ?: (object) ['firstname' => '', 'lastname' => '']),
                     'when' => userdate($by['time'], get_string('strftimedate', 'langconfig')),
                 ]));

@@ -99,7 +99,7 @@ if (has_capability('local/oksigeniaayvurenda:catalogue', $context)) {
 
 if ($view === 'read') {
     $data = ['heading' => $str('shelfread'), 'group' => $group, 'children' => array_map(fn($c) => $c + ['showgroup' => $several,
-        'hasbooks' => (bool) $c['books'], 'list' => implode(' · ', $c['books'])], shelf::read($library, $now)),
+        'hasbooks' => (bool) $c['books'], 'list' => implode(', ', $c['books'])], shelf::read($library, $now)),
         'none' => $str('shelfreadnone'), 'back' => $url()->out(false), 'backlabel' => $str('shelfbacktoit')];
     shell::output(
         $str('shelfread'),

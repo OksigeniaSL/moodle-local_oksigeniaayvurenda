@@ -207,7 +207,7 @@ if ($view === 'results' || $stocktake->status !== 'open') {
             $placelabel = $f['id'] === $place ? $f['label'] : $placelabel;
         }
     }
-    $line = fn($copy) => ['title' => $copy['title'], 'note' => implode(' · ', array_filter([$copy['callnumber'],
+    $line = fn($copy) => ['title' => $copy['title'], 'note' => implode(', ', array_filter([$copy['callnumber'],
         $copy['barcode'], $copy['readat'] !== '' ? $str('stocktakecolwhere') . ': ' . $copy['readat'] : '']))];
     $data = [
         'heading' => $stocktake->name,

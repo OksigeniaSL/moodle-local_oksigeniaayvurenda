@@ -915,7 +915,7 @@ final class voices {
             return (string) $item->title;
         }
         $name = self::part_name($item);
-        return self::part_title((int) $item->part) . ($name !== '' ? ' · ' . $name : '');
+        return self::part_title((int) $item->part) . ($name !== '' ? ', ' . $name : '');
     }
 
     /**
@@ -929,7 +929,7 @@ final class voices {
         $who = $signed ? format_string((string) $signed[0]->signature, true, ['escape' => false])
             : get_string('digitalreadingname', 'local_oksigeniaayvurenda');
         if (count($parts) === 1) {
-            return $who . ' · ' . self::part_label($parts[0]);
+            return $who . ', ' . self::part_label($parts[0]);
         }
         $seconds = array_sum(array_map(fn($p) => (int) $p->seconds, $parts));
         return get_string($seconds ? 'digitalreadingpartsmin' : 'digitalreadingparts', 'local_oksigeniaayvurenda', (object) [

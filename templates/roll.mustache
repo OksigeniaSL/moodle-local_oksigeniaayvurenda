@@ -79,7 +79,7 @@
             {{#complete}}<p class="ayv-roll-complete">{{bankrollcomplete}}</p>{{/complete}}
             {{#hasheld}}
             <p class="ayv-roll-label">{{bankrollhas}}</p>
-            <ul class="ayv-roll-books">{{#held}}<li class="ayv-roll-book">{{title}} <span class="ayv-roll-code">{{barcode}}</span>{{#condition}} · {{condition}}{{/condition}} {{#canlose}}<form class="ayv-roll-lost" method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="lost"><input type="hidden" name="loan" value="{{loanid}}"><button type="submit" data-ayv-twice="{{name}}: {{bankrolllostsure}}">{{bankrolllost}}</button></form>{{/canlose}}</li>{{/held}}</ul>
+            <ul class="ayv-roll-books">{{#held}}<li class="ayv-roll-book">{{title}} <span class="ayv-roll-code">{{barcode}}</span>{{#condition}}, {{condition}}{{/condition}} {{#canlose}}<form class="ayv-roll-lost" method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="lost"><input type="hidden" name="loan" value="{{loanid}}"><button type="submit" data-ayv-twice="{{name}}: {{bankrolllostsure}}">{{bankrolllost}}</button></form>{{/canlose}}</li>{{/held}}</ul>
             {{/hasheld}}
             {{#hasmissing}}
             <p class="ayv-roll-label">{{bankrollmissing}}</p>

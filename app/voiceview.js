@@ -296,7 +296,7 @@
         plate.querySelectorAll('.ayv-rec-trozos').forEach(function(count) {
             count.querySelector('.ayv-rec-trozos-n').textContent = n === 1 ? count.getAttribute('data-one')
                 : fill(count.getAttribute('data-many'), n);
-            count.querySelector('.ayv-rec-trozos-t').textContent = '· ' + clock(total);
+            count.querySelector('.ayv-rec-trozos-t').textContent = '(' + clock(total) + ')';
             var most = count.querySelector('.ayv-rec-trozos-max');
             most.textContent = fill(most.textContent, max / 60000);
         });

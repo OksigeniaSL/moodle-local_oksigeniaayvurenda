@@ -150,7 +150,7 @@ class bookletview {
         return [
             'layers' => array_map(fn($url) => ['layer' => $url], $layers),
             'islandlabel' => self::str('bookletislandof', $page['group']),
-            'planted' => array_map(fn($p) => ['plantedlabel' => self::str('challengeplanted', $p['term']) . ' · '
+            'planted' => array_map(fn($p) => ['plantedlabel' => self::str('challengeplanted', $p['term']) . ', '
                 . self::str('challengekind' . $p['kind'])], $page['planted']),
         ];
     }
@@ -376,11 +376,11 @@ class bookletview {
             $island = $y['island']['met'] > 0 || $y['island']['boat'] ? self::island($y) : null;
             if ($island) {
                 $islands[] = ['islandlabel' => $island['islandlabel'], 'layers' => $island['layers'],
-                    'islandcaption' => ($y['group'] !== '' ? $y['group'] . ' · ' : '') . $y['year']];
+                    'islandcaption' => ($y['group'] !== '' ? $y['group'] . ', ' : '') . $y['year']];
             }
             $yearcards = array_values(array_filter($won['list'], fn($c) => isset($y['cards'][$c['code']])));
-            $what = ($y['group'] !== '' ? '<b>' . s($y['group']) . '</b> · ' : '') . s($stagename($y))
-                . ($books ? ' · ' . s(self::str(count($books) === 1 ? 'bookletonebook' : 'bookletnbooks', count($books))) : '');
+            $what = ($y['group'] !== '' ? '<b>' . s($y['group']) . '</b>, ' : '') . s($stagename($y))
+                . ($books ? ', ' . s(self::str(count($books) === 1 ? 'bookletonebook' : 'bookletnbooks', count($books))) : '');
             $yearblocks[] = [
                 'yearanchor' => $anchor($y),
                 'yearmedal' => $medal($y, 120),
@@ -420,7 +420,7 @@ class bookletview {
             'lifetitle' => self::str('bookletlifetitle'),
             'readername' => self::name($reader),
             'fromto' => count(array_unique($groups)) > 1 ? self::str('bookletfromto', (object) ['from' => s($groups[0]),
-                'to' => s(end($groups)), 'years' => s($span)]) : ($groups ? '<b>' . s($groups[0]) . '</b> · ' : '') . s($span),
+                'to' => s(end($groups)), 'years' => s($span)]) : ($groups ? '<b>' . s($groups[0]) . '</b>, ' : '') . s($span),
             'library' => $librarian,
             'emblem' => (new \moodle_url('/local/oksigeniaayvurenda/app/emblema-pequeno.svg'))->out(false),
             // One year makes no road: the year comes right after the cover.
@@ -434,7 +434,7 @@ class bookletview {
                 'firstskept' => self::str(count($firsts) === 1 ? 'bookletfirstyearkept' : 'bookletfirstyearskept'),
                 'list' => array_map(
                     fn($y) => ['firstanchor' => $anchor($y), 'firstmedal' => $medal($y, 72),
-                    'firstyear' => $y['year'], 'firstwhat' => ($y['group'] !== '' ? $y['group'] . ' · ' : '') . $stagename($y)],
+                    'firstyear' => $y['year'], 'firstwhat' => ($y['group'] !== '' ? $y['group'] . ', ' : '') . $stagename($y)],
                     $firsts
                 )] : null,
             'years' => $yearblocks,
@@ -581,7 +581,7 @@ class bookletview {
                     $page['look'],
                     (int) $page['stage']
                 ), 64), 'btitle' => self::str('bookletrecordyear', $year->name),
-                    'bline' => ($page['group'] !== '' ? $page['group'] . ' · ' : '') . $what, 'see' => $see, 'printit' => $print,
+                    'bline' => ($page['group'] !== '' ? $page['group'] . ', ' : '') . $what, 'see' => $see, 'printit' => $print,
                     'seeurl' => $url([]), 'printurl' => $url([]) . '#imprimir'],
                 ['bmedal' => self::medal(
                     $lastyear['look'],

@@ -841,7 +841,7 @@ final class catalogue {
                 'id' => (int) $record->id,
                 'title' => $record->title,
                 'subtitle' => $record->subtitle,
-                'authors' => implode(' · ', $authors[$record->id] ?? []),
+                'authors' => implode('; ', $authors[$record->id] ?? []),
                 'colour' => ($class !== null ? (int) $class : (int) $record->id) % self::COVERS,
                 'state' => $state,
                 'location' => $location,
@@ -866,7 +866,7 @@ final class catalogue {
            ORDER BY ra.sortorder, ra.id",
             ['recordid' => $recordid]
         );
-        return implode(' · ', array_map(fn($label) => self::display_name($label), array_slice($labels, 0, 2)));
+        return implode('; ', array_map(fn($label) => self::display_name($label), array_slice($labels, 0, 2)));
     }
 
     /**

@@ -310,7 +310,7 @@ final class garden {
         return [
             'back' => $back,
             'explore' => $corners ? implode($sep, $corners) : $str('cardnocorner'),
-            'tell' => $told ? implode(' · ', $told) : $str('cardnotold'),
+            'tell' => $told ? implode(', ', $told) : $str('cardnotold'),
             'stay' => $stay,
         ];
     }

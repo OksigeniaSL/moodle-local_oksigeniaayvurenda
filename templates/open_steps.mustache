@@ -46,7 +46,7 @@
         "unfoldlabel": "Ver los cinco pasos", "donelabel": "Hecho", "nowmark": "Ahora",
         "steps": [{"n": 1, "name": "El catálogo", "spine": "Catálogo", "short": "CAT", "what": "Los libros que ya tienes.", "url": "#",
             "showurl": "#", "bg": "#17574c", "ink": "cream", "cm": 25, "done": true, "now": false, "todo": false,
-            "blocked": false, "notyours": false, "can": true, "meta": "1.240 libros · Luis Ortega, el 9 de noviembre",
+            "blocked": false, "notyours": false, "can": true, "meta": "1.240 libros, Luis Ortega, el 9 de noviembre",
             "reason": "", "who": "", "confirm": null},
             {"n": 3, "name": "Las normas de préstamo", "spine": "Normas", "short": "NOR", "what": "Cuántos días y cuántos libros.", "url": "#",
             "showurl": "", "bg": "#f2b632", "ink": "ink", "cm": 24, "done": false, "now": true, "todo": false,
@@ -61,9 +61,9 @@
     <div class="ayv-open-line">
         <span class="ayv-open-mini" aria-hidden="true">{{#steps}}<i class="{{#done}}ayv-open-mini-done{{/done}}{{#now}}ayv-open-mini-now{{/now}}" style="--bg: {{bg}}; --cm: {{cm}}"></i>{{/steps}}</span>
         <div class="ayv-open-heading">
-            {{#eyebrow}}<p class="ayv-open-eyebrow">{{eyebrow}}</p>{{/eyebrow}}
             <h2 class="ayv-open-title" id="{{id}}-title">{{title}}</h2>
             <p class="ayv-open-count"><span class="ayv-open-of">{{count}}</span> <span class="ayv-open-now">{{nowlabel}} <b>{{nowname}}</b></span></p>
+            {{#eyebrow}}<p class="ayv-open-eyebrow">{{eyebrow}}</p>{{/eyebrow}}
         </div>
         {{#folded}}<a class="ayv-button ayv-open-go" href="{{nowurl}}">{{dolabel}}</a>{{/folded}}
         <button type="button" class="ayv-open-fold" data-fold-label="{{foldlabel}}" data-unfold-label="{{unfoldlabel}}" aria-expanded="{{^folded}}true{{/folded}}{{#folded}}false{{/folded}}" aria-controls="{{id}}-body">
@@ -98,7 +98,7 @@
                     <h3 class="ayv-open-name">{{#done}}<a href="{{url}}">{{name}}</a>{{/done}}{{^done}}{{name}}{{/done}}{{#now}} <span class="ayv-open-nowmark">{{nowmark}}</span>{{/now}}</h3>
                     {{^done}}<p class="ayv-open-what">{{what}}</p>{{/done}}
                     {{#confirm}}<form method="post" action="{{action}}" class="ayv-open-alt"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="library" value="{{library}}"><input type="hidden" name="say" value="{{say}}"><button type="submit" class="ayv-open-skip" name="do" value="say">{{label}}</button></form>{{/confirm}}
-                    {{#done}}<p class="ayv-open-meta ayv-open-meta-done">{{> local_oksigeniaayvurenda/icon_check }}<span><b>{{donelabel}}</b> · {{meta}}</span></p>{{/done}}
+                    {{#done}}<p class="ayv-open-meta ayv-open-meta-done">{{> local_oksigeniaayvurenda/icon_check }}<span><b>{{donelabel}}</b>: {{meta}}</span></p>{{/done}}
                     {{#blocked}}<p class="ayv-open-meta ayv-open-meta-why">{{reason}}</p>{{/blocked}}
                     {{#notyours}}<p class="ayv-open-meta ayv-open-meta-who">{{> local_oksigeniaayvurenda/icon_users }}<span>{{who}}</span></p>{{/notyours}}
                 </div>

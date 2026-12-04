@@ -405,7 +405,7 @@ final class blind {
             $card['free'] = $free ? [
                 'chosen' => $chosen,
                 'copies' => array_map(fn($item) => ['id' => (int) $item->id, 'pressed' => (int) $item->id === $chosen
-                    ? 'true' : 'false', 'label' => $item->barcode . ($item->place ? ' · ' . $item->place : '')], $free),
+                    ? 'true' : 'false', 'label' => $item->barcode . ($item->place ? ', ' . $item->place : '')], $free),
                 'clues' => array_map(
                     fn($n) => ['n' => $n, 'label' => $str('blindclue' . $n), 'value' => (string) ($typed[$n - 1]
                     ?? ''), 'hint' => $n === 1 ? $str('blindcluehint') : '', 'idea' => $n === 3 ? $str('blindclueidea') : '',

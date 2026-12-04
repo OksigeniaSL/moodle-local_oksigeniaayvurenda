@@ -255,8 +255,8 @@ final class labelpage {
             $sub = $str('labelssheetsub', (object) ['size' => $mm($model['w']) . ' × ' . $mm($model['h']), 'per' => $per]);
             return ['url' => $url(['sheet' => $key, 'start' => null]), 'current' => $key === $sheet,
                 'name' => $model['brand'] . ' ' . $model['ref'],
-                'sub' => $sub . ($model['also'] !== '' ? ' · ' . $str('labelsalso', $model['also']) : '')
-                    . ($model['paper'] === 'letter' ? ' · ' . $str('labelsletter') : ''),
+                'sub' => $sub . ($model['also'] !== '' ? ', ' . $str('labelsalso', $model['also']) : '')
+                    . ($model['paper'] === 'letter' ? ', ' . $str('labelsletter') : ''),
                 'cols' => $model['cols'], 'rows' => $model['rows'], 'cells' => array_fill(0, $per, ['x' => 1])];
         };
         $top = array_values(array_unique(array_merge($own['favs'][$kind], [$sheet])));

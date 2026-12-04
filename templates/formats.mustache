@@ -46,7 +46,7 @@
     <li class="ayv-holdcard ayv-formatcard">
         <a class="ayv-weed-cover ayv-cover ayv-cover-{{colour}}" href="{{url}}" tabindex="-1" aria-hidden="true">{{#cover}}<img src="{{cover}}" alt="" loading="lazy">{{/cover}}</a>
         <span class="ayv-holdcard-words"><a class="ayv-holdcard-title" href="{{url}}">{{title}}</a>
-            <span><span class="ayv-format-chip">{{format}}</span> · <a href="{{readerurl}}">{{name}}</a></span>
+            <span><span class="ayv-format-chip">{{format}}</span>, <a href="{{readerurl}}">{{name}}</a></span>
             <span class="ayv-weed-detail">{{when}}</span></span>
         {{#waiting}}
         <div class="ayv-format-actions">
@@ -59,7 +59,7 @@
         <dialog class="ayv-modal" id="ayv-format-{{id}}" aria-labelledby="ayv-format-{{id}}-title">
             <div class="ayv-modal-head"><h2 id="ayv-format-{{id}}-title" class="ayv-section-title">{{formatsservedtitle}}</h2>
                 <form method="dialog"><button class="ayv-modal-close" aria-label="{{formatsclose}}">{{> local_oksigeniaayvurenda/icon_x}}</button></form></div>
-            <p><b>{{title}}</b> · {{format}} · {{name}}</p>
+            <p><b>{{title}}</b>, {{format}}, {{name}}</p>
             <form method="post" action="{{action}}" class="ayv-dig-form">
                 <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="ask" value="{{id}}">
                 <fieldset class="ayv-dig-set"><legend class="ayv-sr">{{formatsservedtitle}}</legend><div class="ayv-segmented">

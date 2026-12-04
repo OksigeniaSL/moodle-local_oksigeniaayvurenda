@@ -368,7 +368,7 @@ final class shell {
         $nav .= '<a class="ayv-nav-out" href="' . s($out ? $out['url'] : $CFG->wwwroot . ($mine ? '/my/' : '/')) . '">'
             . ($out ? s($out['label']) : ($mine ? s(get_string('myhome'))
                 : $str('backto', format_string($SITE->shortname, true, ['escape' => false]))))
-            . ' <span aria-hidden="true">→</span></a>';
+            . '</a>';
         // On a phone, a reader sees four tabs: the first three doors and «More», a sheet from below with the rest and
         // the way out (the mock-up of 7 November 2026). The staff keep their own «More».
         $readermore = !in_array('more', array_column($doors, 'key'), true);
@@ -760,14 +760,14 @@ document.addEventListener(\'error\', function(e) {
         return '<dialog class="ayv-credits" id="ayv-credits" aria-labelledby="ayv-credits-title">
 <h2 id="ayv-credits-title" class="ayv-section-title">Oksigenia Ayvurenda</h2>
 <p class="ayv-field-hint">' . $str('creditsversion', $info->release ?? '') . '</p>
-<p>' . $str('creditsmade') . ' · <a href="https://oksigenia.com" target="_blank" rel="noopener">oksigenia.com</a></p>
+<p>' . $str('creditsmade') . ', <a href="https://oksigenia.com" target="_blank" rel="noopener">oksigenia.com</a></p>
 <p><a href="https://github.com/OksigeniaSL/moodle-local_oksigeniaayvurenda" target="_blank" rel="noopener">'
             . $str('creditscode') . '</a></p>
 ' . $art . '<p class="ayv-field-hint">' . $str('creditswith', implode(', ', $with)) . '</p>
 ' . (($carmita = screens::art('memoria')) ? '<img class="ayv-credits-portrait" src="' . s($carmita) . '" alt="" width="96"
     height="96">' : '') . '
 <p class="ayv-credits-dedication">' . $str('creditsdedication') . '</p>
-<p class="ayv-credits-name">' . $str('creditsmeaning') . ' · <span lang="gn" translate="no">Ayvu renda</span> (' .
+<p class="ayv-credits-name">' . $str('creditsmeaning') . ', <span lang="gn" translate="no">Ayvu renda</span> (' .
             $str('creditsguarani') . ')</p>
 <form method="dialog"><button class="ayv-button">' . $str('creditsclose') . '</button></form>
 </dialog>';

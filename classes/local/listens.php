@@ -166,7 +166,7 @@ final class listens {
         if ($who === 'public') {
             $small = $done ? $str('listensis', $str('listensshort_' . $done)) : false;
         } else {
-            $small = $done ? $countline . ' · ' . $str('listensshort_' . $done) : $countline;
+            $small = $done ? $countline . ', ' . $str('listensshort_' . $done) : $countline;
         }
 
         return [

@@ -516,7 +516,7 @@
             var people = (answer.readers || []).length > 0;
             var hasbooks = (answer.books || []).length || (answer.out || []).length || (answer.shelf || []).length;
             (answer.readers || []).forEach(function(reader) {
-                var choice = button(reader.name + (reader.group ? ' · ' + reader.group : ''), 'ayv-line-choice', function() {
+                var choice = button(reader.name + (reader.group ? ', ' + reader.group : ''), 'ayv-line-choice', function() {
                     post({action: 'reader', readerid: reader.id}).then(function(found) {
                         li.classList.add('ayv-line-undone');
                         actions.textContent = '';
@@ -598,7 +598,7 @@
         choice.appendChild(el('span', 'ayv-line-book-title', title));
         var rest = more.filter(function(part) {
             return part;
-        }).join(' · ');
+        }).join(', ');
         if (rest) {
             choice.appendChild(el('span', 'ayv-line-book-more', rest));
         }
@@ -691,7 +691,7 @@
             row.appendChild(el('span', 'ayv-hand-title', book.title));
             var more = book.more.filter(function(part) {
                 return part;
-            }).join(' · ');
+            }).join(', ');
             if (more) {
                 row.appendChild(el('span', 'ayv-hand-more', more));
             }

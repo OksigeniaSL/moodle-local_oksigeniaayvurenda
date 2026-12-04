@@ -496,11 +496,10 @@ html[data-bs-theme="dark"] .ayv .ayv-corner.ayv-cover-5 { background: #3a3326; c
 }
 .ayv .ayv-open-line { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .ayv .ayv-open-heading { flex: 1 1 18rem; min-width: 0; }
-.ayv .ayv-open-eyebrow { margin: 0 0 .15rem; font-size: .95rem; font-weight: 700; color: var(--ayv-muted); }
+.ayv .ayv-open-eyebrow { margin: .15rem 0 0; font-size: .95rem; font-weight: 700; color: var(--ayv-muted); }
 .ayv .ayv-open-title { display: inline; margin: 0 .5rem 0 0; font: 600 1.2rem/1.3 var(--title); color: var(--ink); }
 .ayv .ayv-open-count { display: inline; margin: 0; color: var(--ayv-muted); }
-.ayv .ayv-open-of { font-weight: 700; color: var(--accent); }
-.ayv .ayv-open-of::after { content: " ·"; color: var(--ayv-muted); font-weight: 400; }
+.ayv .ayv-open-of { margin-right: .5em; font-weight: 700; color: var(--accent); }
 .ayv .ayv-open-now b { color: var(--ink); }
 .ayv .ayv-open-go { min-height: 44px; padding: .35rem 1.2rem; }
 .ayv .ayv-open-fold {
@@ -901,6 +900,7 @@ html[data-bs-theme="dark"] .ayv [data-group="shelves"] { --g: #b8915f; }
 /* The answers of «What do you want to do?»: what has to wait reads as a note, and the last line looks it up elsewhere. */
 .ayv .ayv-more-answer-wait { font-weight: 700; color: var(--ink); }
 .ayv .ayv-more-found-more { margin: .4rem .7rem .2rem; font-size: .95rem; }
+.ayv .ayv-more-found-more a + a { margin-left: 1.25em; }
 .ayv .ayv-more-found-more a { color: var(--accent); font-weight: 700; }
 
 /* Chrome 93 and Firefox 98 do not know color-mix(): with a var() inside, the declaration is lost when computed and

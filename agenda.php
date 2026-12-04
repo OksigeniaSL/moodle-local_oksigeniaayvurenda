@@ -175,7 +175,7 @@ foreach ($activities as $activity) {
     $date = $local((int) $activity->timestart);
     $cards[] = [
         'title' => format_string($activity->title, true, ['escape' => false]),
-        'when' => agenda::when($activity, $library) . ($several ? ' · ' . format_string($activity->libraryname) : ''),
+        'when' => agenda::when($activity, $library) . ($several ? ', ' . format_string($activity->libraryname) : ''),
         'day' => (int) $date->format('j'),
         'month' => core_text::strtoupper(userdate($date->getTimestamp(), '%b')),
         'place' => (string) $activity->place,
