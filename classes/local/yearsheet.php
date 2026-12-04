@@ -28,7 +28,8 @@ namespace local_oksigeniaayvurenda\local;
  * The year page had six «Save» buttons, nine lists and a date field that started in 2016. Now the whole year is one sheet:
  * each day says what it is (its term, closed, a day of rest, the first day, the date to have everything back, today), and
  * a day touched (a link, no JavaScript needed) says what it is now and what can be done with it: close it, close from it,
- * end a term on it, make it the date to have everything back. What rules the year is said below in sentences.
+ * make it the date to have everything back. The terms come out alone (challenges::ends()). What rules the year is said
+ * below in sentences.
  */
 final class yearsheet {
     /** @var string[] The term bands, by term. */
@@ -57,29 +58,11 @@ final class yearsheet {
             closures::remove($entityid, $m[1], $m[2]);
             return ['ayv-cs-closures', ['saved' => 1]];
         }
-        $termend = optional_param('termend', '', PARAM_RAW_TRIMMED);
-        if (preg_match('/^([123]):(\d{4}-\d{2}-\d{2})$/', $termend, $m) && self::day($m[2]) !== null) {
-            $year = years::around($entityid, $now);
-            $ends = array_map(fn($t) => zones::date($t, '%Y-%m-%d', $library), challenges::ends($year));
-            $ends[(int) $m[1] - 1] = $m[2];
-            $sorted = $ends;
-            sort($sorted);
-            // A term cannot end after the next one: the ends stay in order, or nothing changes.
-            if ($sorted === $ends && count(array_unique($ends)) === 3) {
-                challenges::set_ends($entityid, $ends);
-                return ['ayv-cs-sheet', ['dia' => $m[2], 'saved' => 1]];
-            }
-            return ['ayv-cs-sheet', ['dia' => $m[2], 'order' => 1]];
-        }
         // A group that leaves the centre this year: touched, it is marked or unmarked (its booklet, the whole life's).
         $leaving = trim(optional_param('leaving', '', PARAM_TEXT));
         if ($leaving !== '') {
             booklet::toggle_leaving($entityid, (int) years::around($entityid, $now)->id, $leaving);
             return ['ayv-cs-groups', ['saved' => 1]];
-        }
-        if (optional_param('termsreset', 0, PARAM_BOOL)) {
-            challenges::set_ends($entityid, []);
-            return ['ayv-cs-terms', ['saved' => 1]];
         }
         $deadline = optional_param('deadline', null, PARAM_RAW_TRIMMED);
         if ($deadline !== null) {
@@ -344,15 +327,6 @@ final class yearsheet {
                 'ayv-cs-sheet'
             ))->out(false), 'label' => $str('yearsheetclosefrom')];
         }
-        foreach ($ends as $i => $end) {
-            if (
-                $end !== $touched && ($term === $i + 1 || ($term === 0 && $i === 2 && $touched > $end)
-                || ($term === $i + 2 && $touched > ($ends[$i] ?? '')))
-            ) {
-                $actions[] = ['name' => 'termend', 'value' => ($i + 1) . ':' . $touched,
-                    'label' => $str('yearsheettermend', $i + 1)];
-            }
-        }
         $actions[] = ['name' => 'deadline', 'value' => $touched, 'label' => $str('yearsheetdeadline')];
         return ['long' => $long, 'now' => implode(' ', $now), 'monthshort' => userdate($at->getTimestamp(), '%b'),
             'n' => (int) $at->format('j'), 'actions' => $actions, 'range' => null];
@@ -444,13 +418,11 @@ final class yearsheet {
                     'note' => $str('yearsheetclosednote'), 'remove' => $str('closuresremove'),
                 ]]);
         if (!skins::no_classes($entityid)) {
-            $ends = challenges::ends($year);
-            $settings = self::settings($entityid);
+            // Worked out alone, every year: nobody moves them.
             $phrases[] = $phrase('terms', $str('yearsheetspineterms'), 'sun', $str('yearsheetterms', $join(array_map(
                 fn($t) => $b(self::short(zones::date($t, '%Y-%m-%d', $library), $zone)),
-                $ends
-            ))), ['terms' => ['note' => $str('yearsheettermsnote'), 'reset' => !empty($settings['termends'])
-                ? $str('yearsheettermsreset') : '']]);
+                challenges::ends($year)
+            ))), ['terms' => ['note' => $str('yearsheettermsnote')]]);
         }
         $deadline = closures::return_by($entityid);
         $phrases[] = $phrase('deadline', $str('yearsheetspinedeadline'), 'coral', $deadline ? $str(

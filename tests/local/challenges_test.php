@@ -49,24 +49,68 @@ final class challenges_test extends \advanced_testcase {
     }
 
     /**
-     * A centre sets when its terms end, as day and month; going back forgets them.
+     * The terms come out alone (nobody sets them, 4 December 2026): the last weekday before 23 December, the Friday before
+     * Palm Sunday, and the end of the classes where the desk saw them end the year before; thirds for a year that starts
+     * in March; ends a centre once set by hand are not read.
      */
-    public function test_set_ends(): void {
+    public function test_ends_alone(): void {
+        global $DB;
         $this->resetAfterTest();
-        $library = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda')->create_library();
+        $gen = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda');
+        $library = $gen->create_library();
         $entityid = (int) $library->entityid;
-        $start = (new \DateTimeImmutable('2026-09-01 00:00:00', zones::of($entityid)))->getTimestamp();
-        $year = (object) ['entityid' => $entityid, 'timestart' => $start,
-            'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', zones::of($entityid)))->getTimestamp()];
-        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-26', '2027-06-18']));
+        $tz = zones::of($entityid);
+        $at = fn(string $when) => (new \DateTimeImmutable($when, $tz))->getTimestamp();
+        $day = fn(int $time) => (new \DateTimeImmutable('@' . $time))->setTimezone($tz)->format('Y-m-d');
+        $this->assertSame('2027-03-28', challenges::easter(2027, $tz)->format('Y-m-d'));
+        $this->assertSame('2025-04-20', challenges::easter(2025, $tz)->format('Y-m-d'));
+        $this->assertSame('2038-04-25', challenges::easter(2038, $tz)->format('Y-m-d'));
+        $this->assertSame('2285-03-22', challenges::easter(2285, $tz)->format('Y-m-d'));
+
+        // 2024-2025, with no year before: 22 December was a Sunday; Easter fell on 20 April; ten months of classes.
+        $old = (object) ['entityid' => $entityid, 'timestart' => $at('2024-09-01 00:00'), 'timeend' => $at('2025-09-01 00:00')];
+        $ends = challenges::ends($old);
+        $this->assertSame(['2024-12-20', '2025-04-11'], [$day($ends[0]), $day($ends[1])]);
+        $hour = fn(int $time) => (new \DateTimeImmutable('@' . $time))->setTimezone($tz)->format('H:i:s');
+        $this->assertSame(['23:59:59', '23:59:59'], [$hour($ends[0]), $hour($ends[1])]);
+        $this->assertGreaterThan($at('2025-06-25 00:00'), $ends[2]);
+        $this->assertLessThan($at('2025-07-05 00:00'), $ends[2]);
+
+        // 2025-2026 at the desk: books out and back on school days until Thursday 18 June, one more out on Monday 22,
+        // back alone in August.
+        $reader = $gen->create_reader(['entityid' => $entityid]);
+        $item = $gen->create_item(['libraryid' => $library->id]);
+        for ($d = new \DateTimeImmutable('2026-03-02 10:00', $tz); $d->format('Y-m-d') <= '2026-06-18'; $d = $d->modify('+1 day')) {
+            if ((int) $d->format('N') <= 5) {
+                $gen->create_loan(['libraryid' => $library->id, 'itemid' => $item->id, 'readerid' => $reader->id,
+                    'timeloaned' => $d->getTimestamp(), 'timereturned' => $d->getTimestamp() + HOURSECS]);
+            }
+        }
+        $gen->create_loan(['libraryid' => $library->id, 'itemid' => $item->id, 'readerid' => $reader->id,
+            'timeloaned' => $at('2026-06-22 09:00'), 'timereturned' => $at('2026-08-10 11:00')]);
+        $year = (object) ['entityid' => $entityid, 'timestart' => $at('2026-09-01 00:00'), 'timeend' => $at('2027-09-01 00:00')];
         $ends = challenges::ends($year);
-        $day = fn(int $time) => (new \DateTimeImmutable('@' . $time))->setTimezone(zones::of($entityid))->format('Y-m-d');
-        $this->assertSame('2026-12-22', $day($ends[0]));
-        $this->assertSame('2027-06-18', $day($ends[2]));
+        // 23 June was the first day off and is again: the classes end on Tuesday 22 June 2027.
+        $this->assertSame(['2026-12-22', '2027-03-19', '2027-06-22'], array_map($day, $ends));
         $this->assertSame(2, challenges::term($year, $ends[0] + DAYSECS));
-        $this->assertFalse(challenges::set_ends($entityid, ['2026-02-31', '', '']));
-        $this->assertTrue(challenges::set_ends($entityid, []));
-        $this->assertNotSame($ends, challenges::ends($year));
+        $this->assertSame($ends[2], challenges::classes_end($year, 3));
+        $this->assertSame((int) $year->timeend, challenges::bounds($year, 3)[1]);
+
+        // The days a centre set by hand before are not read.
+        $DB->set_field(
+            'local_oksigeniaayvurenda_entity',
+            'settings',
+            json_encode(['termends' => ['09-18', '03-10', '06-11']]),
+            ['id' => $entityid]
+        );
+        $this->assertSame($ends, challenges::ends($year));
+
+        // A year that starts in March: thirds of ten months.
+        $march = (object) ['entityid' => $entityid, 'timestart' => $at('2027-03-01 00:00'),
+            'timeend' => $at('2028-03-01 00:00')];
+        $ends = challenges::ends($march);
+        $this->assertEqualsWithDelta($ends[0] - (int) $march->timestart, $ends[1] - $ends[0], 1);
+        $this->assertEqualsWithDelta($ends[1] - $ends[0], $ends[2] - $ends[1], 1);
     }
 
     /**
@@ -82,8 +126,8 @@ final class challenges_test extends \advanced_testcase {
         $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
             'timestart' => (new \DateTimeImmutable('2026-09-01 00:00:00', $tz))->getTimestamp(),
             'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', $tz))->getTimestamp()]);
-        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-26', '2027-06-18']));
         $year = years::around($entityid, (new \DateTimeImmutable('2026-11-10 10:00:00', $tz))->getTimestamp());
+        $gen->set_classes_end($year, '2027-06-18');
         $end = challenges::bounds($year, 1)[1];
         $this->assertSame('', challenges::ship($entityid, $end - 20 * DAYSECS));
         $this->assertSame('wait', challenges::ship($entityid, $end - 5 * DAYSECS));
@@ -127,8 +171,8 @@ final class challenges_test extends \advanced_testcase {
         $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
             'timestart' => (new \DateTimeImmutable('2026-09-01 00:00:00', $tz))->getTimestamp(),
             'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', $tz))->getTimestamp()]);
-        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-26', '2027-06-18']));
         $year = years::around($entityid, (new \DateTimeImmutable('2026-11-10 10:00:00', $tz))->getTimestamp());
+        $gen->set_classes_end($year, '2027-06-18');
         $end = challenges::bounds($year, 1)[1];
         $challenge = (object) ['term' => 1, 'kind' => 'corners', 'done' => 5, 'target' => 6, 'complete' => false];
         $str = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
@@ -288,7 +332,6 @@ final class challenges_test extends \advanced_testcase {
         $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
             'timestart' => (new \DateTimeImmutable('2026-09-01 00:00:00', $tz))->getTimestamp(),
             'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', $tz))->getTimestamp()]);
-        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-19', '2027-06-22']));
         $november = (new \DateTimeImmutable('2026-11-10 10:00:00', $tz))->getTimestamp();
         $january = (new \DateTimeImmutable('2027-01-20 10:00:00', $tz))->getTimestamp();
         $year = years::around($entityid, $january);

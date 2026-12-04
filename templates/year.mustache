@@ -110,8 +110,7 @@
             {{#chips.0}}<div class="ayv-cf-chapas">{{/chips.0}}{{#chips}}<button class="ayv-cf-chapa" type="submit" form="ayv-cs-form" name="{{name}}" value="{{value}}" aria-pressed="{{#pressed}}true{{/pressed}}{{^pressed}}false{{/pressed}}">{{label}}</button>{{/chips}}{{#chips.0}}</div>{{/chips.0}}
             {{#closures}}<ul class="ayv-cs-cerrados">{{#list}}<li><span class="ayv-cs-trama" aria-hidden="true"></span><b>{{name}}</b><span>{{when}}</span><button class="ayv-cs-quitar" type="submit" form="ayv-cs-form" name="removeclosed" value="{{value}}" aria-label="{{remove}} {{name}}"><span aria-hidden="true">×</span></button></li>{{/list}}</ul>
                 <p class="ayv-cf-nota">{{note}}</p>{{/closures}}
-            {{#terms}}{{#reset}}<div class="ayv-cf-fila"><button class="ayv-cf-chapa" type="submit" form="ayv-cs-form" name="termsreset" value="1">{{reset}}</button></div>{{/reset}}
-                <p class="ayv-cf-nota">{{note}}</p>{{/terms}}
+            {{#terms}}<p class="ayv-cf-nota">{{note}}</p>{{/terms}}
             {{#deadline}}{{#has}}<div class="ayv-cf-fila"><button class="ayv-cf-chapa" type="submit" form="ayv-cs-form" name="deadline" value="">{{none}}</button></div>{{/has}}
                 <p class="ayv-cf-nota">{{note}}</p>{{/deadline}}
             {{#next}}<div class="ayv-cf-fila"><span class="ayv-cf-hoja" aria-hidden="true"><small>{{monthshort}}</small><b>{{day}}</b></span>

@@ -145,4 +145,19 @@ class local_oksigeniaayvurenda_generator extends component_generator_base {
         return $this->insert('loan', ['timeloaned' => $now, 'timedue' => $now + WEEKSECS, 'renewals' => 0,
             'timecreated' => $now, 'timemodified' => $now], $record);
     }
+
+    /**
+     * The classes of a school year end on a day, as if the desk had seen them end there the year before: the third term
+     * ends then (challenges::classend() keeps what it read for a day).
+     *
+     * @param stdClass $year Needs entityid and timestart.
+     * @param string $day 'Y-m-d'
+     */
+    public function set_classes_end(stdClass $year, string $day): void {
+        $zone = \local_oksigeniaayvurenda\local\zones::of((int) $year->entityid);
+        \cache::make('local_oksigeniaayvurenda', 'classend')->set(
+            (int) $year->entityid . '_' . (int) $year->timestart,
+            (new \DateTimeImmutable($day . ' 23:59:59', $zone))->getTimestamp()
+        );
+    }
 }

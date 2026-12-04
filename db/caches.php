@@ -104,6 +104,13 @@ $definitions = [
         'simpledata' => true,
         'ttl' => 30 * DAYSECS,
     ],
+    // When the classes of each centre's year end, read once a day from its desk the year before (challenges::classend()).
+    'classend' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'simpledata' => true,
+        'ttl' => DAYSECS,
+    ],
     // The moments to celebrate of each centre this week, for an hour: the home, the block and Aty ask for them.
     'moments' => [
         'mode' => cache_store::MODE_APPLICATION,

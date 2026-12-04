@@ -89,10 +89,10 @@ final class timely_test extends \advanced_testcase {
         $library = $gen->create_library();
         $entityid = (int) $library->entityid;
         $tz = zones::of($entityid);
-        $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
+        $year = $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
             'timestart' => (new \DateTimeImmutable('2026-09-01 00:00:00', $tz))->getTimestamp(),
             'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', $tz))->getTimestamp()]);
-        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-26', '2027-06-18']));
+        $gen->set_classes_end($year, '2027-06-18');
         $day = fn(string $date) => (new \DateTimeImmutable($date . ' 10:00:00', $tz))->getTimestamp();
         $this->assertNull(timely::situation($library, 'yearend', $day('2027-05-01')));
         $this->assertSame(10, timely::situation($library, 'yearend', $day('2027-06-09'))['count']);

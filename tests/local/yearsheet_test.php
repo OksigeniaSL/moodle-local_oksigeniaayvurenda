@@ -43,7 +43,7 @@ final class yearsheet_test extends \advanced_testcase {
 
     /**
      * Closing a day, several days and taking a closure away; the date to have everything back and taking it away; the
-     * days closed every week and the start of the week; a term end out of order changes nothing.
+     * days closed every week and the start of the week; nothing moves the end of a term.
      */
     public function test_gestures(): void {
         $this->resetAfterTest();
@@ -70,13 +70,9 @@ final class yearsheet_test extends \advanced_testcase {
         $this->assertNotContains(3, zones::rest_days($library));
         $this->gesture($library, ['weekstart' => '7']);
         $this->assertSame(7, zones::first_weekday($library));
+        // The terms come out alone: a gesture that tried to end one on a day, as the sheet once offered, moves nothing.
         $ends = challenges::ends($year);
-        // The first term ending after the second: nothing changes.
-        $back = $this->gesture($library, ['termend' => '1:' . zones::date($ends[1] + 5 * DAYSECS, '%Y-%m-%d', $library)]);
-        $this->assertSame(1, $back[1]['order']);
-        $this->assertSame($ends, challenges::ends($year));
         $this->gesture($library, ['termend' => '1:' . zones::date($ends[0] - 5 * DAYSECS, '%Y-%m-%d', $library)]);
-        $this->assertLessThan($ends[0], challenges::ends($year)[0]);
         $this->gesture($library, ['termsreset' => '1']);
         $this->assertSame($ends, challenges::ends($year));
     }
@@ -108,6 +104,7 @@ final class yearsheet_test extends \advanced_testcase {
         $card = yearsheet::card($library, $year, $other, '', $str);
         $this->assertContains('closeday', array_column($card['actions'], 'name'));
         $this->assertContains('deadline', array_column($card['actions'], 'name'));
+        $this->assertNotContains('termend', array_column($card['actions'], 'name'));
         $range = yearsheet::card($library, $year, $other, $start, $str)['range'];
         $this->assertSame($start, $range['from']);
         $this->assertSame($other, $range['to']);

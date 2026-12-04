@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.13.1 (2026-12-04)
+
+- **The terms come out alone**: nobody sets them, this year or any other. In a school year that starts between July and
+  October, the first ends on the last weekday before 23 December and the second on the Friday before Palm Sunday, worked
+  out for each year; any other year, in thirds. The third ends where the classes ended the year before, as the desk saw
+  it: its last day with books going out or coming back before a summer of thirty days or more, the same day of the
+  calendar this year (without such a year, ten months after the start, as before). The ship sails on the last day of
+  classes before each holiday.
+- The year sheet no longer offers to end a term on a day, nor to go back to three equal parts: it says when they end and
+  that nobody has to touch them. The ends a centre had set by hand are forgotten when it upgrades.
+
 ## 1.13.0 (2026-12-04)
 
 - **The youngest classes start each term with «Everyone»**: in the classes that play with the flower, the challenge

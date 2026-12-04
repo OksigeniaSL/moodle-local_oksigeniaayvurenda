@@ -54,51 +54,148 @@ final class challenges {
     private const CLASSMONTHS = 10;
 
     /**
-     * When each term of a school year ends: the days the centre set in «Academic year», or else thirds of its ten months
-     * of classes from the start (the third one is not the summer, D4).
+     * When each term of a school year ends, worked out alone: nobody sets it by hand, this year or any other. A year that
+     * starts between July and October ends its first term on the last weekday before 23 December and its second on the
+     * Friday before Palm Sunday; any other year, in thirds. The last one ends where the classes ended the year before, as
+     * the desk saw it (classend()); with no such year, ten months after the start.
      *
      * @param \stdClass $year
-     * @return int[] Three moments, in order.
+     * @return int[] Three moments, in order, each at the end of its day.
      */
     public static function ends(\stdClass $year): array {
-        global $DB;
         $start = (int) $year->timestart;
-        $settings = !empty($year->entityid) ? (json_decode((string) $DB->get_field(
-            self::T . 'entity',
-            'settings',
-            ['id' => $year->entityid]
-        ), true) ?: []) : [];
-        $set = array_values(array_filter(
-            (array) ($settings['termends'] ?? []),
-            fn($d) => preg_match('/^\d{2}-\d{2}$/', (string) $d)
-        ));
-        if (count($set) === 3) {
-            $zone = zones::of((int) $year->entityid);
-            $ends = [];
-            $after = $start;
-            foreach ($set as $monthday) {
-                // The first such day after the start (or after the term before), at the end of that day.
-                $first = (new \DateTimeImmutable('@' . $after))->setTimezone($zone)->format('Y');
-                foreach ([$first, (string) ((int) $first + 1)] as $y) {
-                    $m = (int) substr($monthday, 0, 2);
-                    $d = (int) substr($monthday, 3, 2);
-                    if (!checkdate($m, $d, (int) $y)) {
-                        continue;
-                    }
-                    $at = (new \DateTimeImmutable(sprintf('%s-%02d-%02d 23:59:59', $y, $m, $d), $zone))->getTimestamp();
-                    if ($at > $after) {
-                        $ends[] = $at;
-                        $after = $at;
-                        break;
-                    }
-                }
-            }
-            if (count($ends) === 3 && $ends[2] <= (int) $year->timeend + YEARSECS) {
-                return $ends;
+        $zone = !empty($year->entityid) ? zones::of((int) $year->entityid) : \core_date::get_server_timezone_object();
+        $last = self::classend($year, $zone)
+            ?? $start + (int) round(min(max(1, (int) $year->timeend - $start), self::CLASSMONTHS * 30.44 * DAYSECS));
+        $begin = (new \DateTimeImmutable('@' . $start))->setTimezone($zone);
+        $month = (int) $begin->format('n');
+        if ($month >= 7 && $month <= 10) {
+            $first = self::weekday_before(new \DateTimeImmutable($begin->format('Y') . '-12-23 23:59:59', $zone));
+            $second = self::easter((int) $begin->format('Y') + 1, $zone)->modify('-9 days')->setTime(23, 59, 59)
+                ->getTimestamp();
+            if ($start < $first && $first < $second && $second < $last) {
+                return [$first, $second, $last];
             }
         }
-        $span = (int) round(min(max(1, (int) $year->timeend - $start), self::CLASSMONTHS * 30.44 * DAYSECS));
-        return [$start + intdiv($span, 3), $start + intdiv(2 * $span, 3), $start + $span];
+        $span = $last - $start;
+        return [$start + intdiv($span, 3), $start + intdiv(2 * $span, 3), $last];
+    }
+
+    /** @var int Days without a book going out or coming back that make the summer after the classes. */
+    private const SUMMER = 30;
+
+    /** @var int Days a year needs with books moving at the desk to say when its classes ended. */
+    private const KNOWN = 40;
+
+    /**
+     * When the classes of a year end, from the year before at the centre's desk: its last day with books going out or
+     * coming back, at least seven months in, before thirty days or more without any (and the odd book of the days just
+     * after it); the same day of the calendar this year, the weekday before the first day off (classes that ended on
+     * Monday 22 June 2026 end on Tuesday 22 June 2027, and the day after it is the first day off in both). Null without
+     * such a year. Worked out once a day.
+     *
+     * @param \stdClass $year
+     * @param \DateTimeZone $zone
+     * @return int|null At the end of that day.
+     */
+    public static function classend(\stdClass $year, \DateTimeZone $zone): ?int {
+        global $DB;
+        if (empty($year->entityid)) {
+            return null;
+        }
+        $cache = \cache::make('local_oksigeniaayvurenda', 'classend');
+        $key = (int) $year->entityid . '_' . (int) $year->timestart;
+        $kept = $cache->get($key);
+        if ($kept !== false) {
+            return $kept ?: null;
+        }
+        $begin = (new \DateTimeImmutable('@' . (int) $year->timestart))->setTimezone($zone);
+        $from = $begin->modify('-1 year')->getTimestamp();
+        $to = $begin->getTimestamp();
+        // Days of the year before with at least two books moving: a single book brought back in August is no class day.
+        $moves = [];
+        $rows = $DB->get_recordset_sql(
+            "SELECT l.id, l.timeloaned, l.timereturned
+               FROM {" . self::T . "loan} l
+               JOIN {" . self::T . "library} b ON b.id = l.libraryid
+              WHERE b.entityid = :entityid
+                    AND ((l.timeloaned >= :a AND l.timeloaned < :b) OR (l.timereturned >= :c AND l.timereturned < :d))",
+            ['entityid' => $year->entityid, 'a' => $from, 'b' => $to, 'c' => $from, 'd' => $to]
+        );
+        foreach ($rows as $row) {
+            foreach ([(int) $row->timeloaned, (int) $row->timereturned] as $time) {
+                if ($time >= $from && $time < $to) {
+                    $day = (new \DateTimeImmutable('@' . $time))->setTimezone($zone)->format('Y-m-d');
+                    $moves[$day] = ($moves[$day] ?? 0) + 1;
+                }
+            }
+        }
+        $rows->close();
+        ksort($moves);
+        $days = array_keys(array_filter($moves, fn($n) => $n >= 2));
+        $found = null;
+        if (count($days) >= self::KNOWN) {
+            $after = $begin->modify('-5 months')->format('Y-m-d');
+            $end = $begin->format('Y-m-d');
+            $gap = fn(string $a, string $b) => (new \DateTimeImmutable($a))->diff(new \DateTimeImmutable($b))->days;
+            foreach ($days as $i => $day) {
+                if ($day >= $after && $gap($day, $days[$i + 1] ?? $end) - 1 >= self::SUMMER) {
+                    // The last books of the last days count too, while they come less than a week apart.
+                    foreach (array_keys($moves) as $one) {
+                        if ($one > $day && $gap($day, $one) <= 7) {
+                            $day = $one;
+                        }
+                    }
+                    // The first day off, a year on, and the weekday before it.
+                    $off = new \DateTimeImmutable($day . ' 23:59:59', $zone);
+                    do {
+                        $off = $off->modify('+1 day');
+                    } while ((int) $off->format('N') >= 6);
+                    $found = self::weekday_before($off->modify('+1 year'));
+                    break;
+                }
+            }
+        }
+        // Somewhere between seven and twelve months after the start, or it is not a summer.
+        $soonest = $begin->modify('+7 months')->getTimestamp();
+        if ($found !== null && ($found < $soonest || $found > (int) $year->timestart + YEARSECS)) {
+            $found = null;
+        }
+        $cache->set($key, $found ?? 0);
+        return $found;
+    }
+
+    /**
+     * The end of the last weekday (Monday to Friday) before a day.
+     *
+     * @param \DateTimeImmutable $day
+     * @return int
+     */
+    private static function weekday_before(\DateTimeImmutable $day): int {
+        do {
+            $day = $day->modify('-1 day');
+        } while ((int) $day->format('N') >= 6);
+        return $day->setTime(23, 59, 59)->getTimestamp();
+    }
+
+    /**
+     * Easter Sunday of a year in the Gregorian calendar (the anonymous algorithm), at noon in a zone: PHP's easter_date()
+     * needs an extension a server may not have.
+     *
+     * @param int $y
+     * @param \DateTimeZone $zone
+     * @return \DateTimeImmutable
+     */
+    public static function easter(int $y, \DateTimeZone $zone): \DateTimeImmutable {
+        $a = $y % 19;
+        $b = intdiv($y, 100);
+        $c = $y % 100;
+        $h = (19 * $a + $b - intdiv($b, 4) - intdiv($b - intdiv($b + 8, 25) + 1, 3) + 15) % 30;
+        $l = (32 + 2 * ($b % 4) + 2 * intdiv($c, 4) - $h - $c % 4) % 7;
+        $m = intdiv($a + 11 * $h + 22 * $l, 451);
+        $month = intdiv($h + $l - 7 * $m + 114, 31);
+        $day = (($h + $l - 7 * $m + 114) % 31) + 1;
+        return new \DateTimeImmutable(sprintf('%04d-%02d-%02d 12:00:00', $y, $month, $day), $zone);
     }
 
     /**
@@ -342,35 +439,6 @@ final class challenges {
         $term = max(1, min(3, $term));
         $start = $term === 1 ? (int) $year->timestart : $ends[$term - 2];
         return [$start, $term === 3 ? max($ends[2], (int) $year->timeend) : $ends[$term - 1]];
-    }
-
-    /**
-     * Sets when each term ends, as month and day, or forgets them with an empty list.
-     *
-     * @param int $entityid
-     * @param string[] $days Three 'Y-m-d' or 'm-d', in order; empty to go back to thirds.
-     * @return bool Whether they were kept.
-     */
-    public static function set_ends(int $entityid, array $days): bool {
-        global $DB;
-        $monthdays = [];
-        foreach ($days as $day) {
-            if (!preg_match('/(\d{2})-(\d{2})$/', trim((string) $day), $m) || !checkdate((int) $m[1], (int) $m[2], 2028)) {
-                return false;
-            }
-            $monthdays[] = $m[1] . '-' . $m[2];
-        }
-        if ($monthdays && count($monthdays) !== 3) {
-            return false;
-        }
-        $settings = json_decode((string) $DB->get_field(self::T . 'entity', 'settings', ['id' => $entityid]), true) ?: [];
-        if ($monthdays) {
-            $settings['termends'] = $monthdays;
-        } else {
-            unset($settings['termends']);
-        }
-        $DB->set_field(self::T . 'entity', 'settings', json_encode($settings), ['id' => $entityid]);
-        return true;
     }
 
     /**

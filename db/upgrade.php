@@ -1048,6 +1048,26 @@ function xmldb_local_oksigeniaayvurenda_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112900, 'local', 'oksigeniaayvurenda');
     }
 
+    if ($oldversion < 2026120401) {
+        // The terms come out alone since 1.13.1: the ends a centre once set by hand are forgotten.
+        $rows = $DB->get_recordset_select(
+            'local_oksigeniaayvurenda_entity',
+            $DB->sql_like('settings', ':ends'),
+            ['ends' => '%termends%'],
+            '',
+            'id, settings'
+        );
+        foreach ($rows as $row) {
+            $settings = json_decode((string) $row->settings, true);
+            if (is_array($settings) && array_key_exists('termends', $settings)) {
+                unset($settings['termends']);
+                $DB->set_field('local_oksigeniaayvurenda_entity', 'settings', json_encode($settings), ['id' => $row->id]);
+            }
+        }
+        $rows->close();
+        upgrade_plugin_savepoint(true, 2026120401, 'local', 'oksigeniaayvurenda');
+    }
+
     return true;
 }
 

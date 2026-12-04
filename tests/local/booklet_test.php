@@ -78,7 +78,7 @@ final class booklet_test extends \advanced_testcase {
         $year = $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
             'timestart' => (new \DateTimeImmutable('2026-09-01 00:00:00', $tz))->getTimestamp(),
             'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', $tz))->getTimestamp()]);
-        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-26', '2027-06-18']));
+        $gen->set_classes_end($year, '2027-06-18');
         $kid = $dg->create_user(['firstname' => 'Leo']);
         $leo = $gen->create_reader(['entityid' => $entityid, 'userid' => $kid->id, 'band' => 'flower']);
         $gen->create_member(['readerid' => $leo->id, 'yearid' => $old->id, 'groupname' => '5º A']);
@@ -235,7 +235,7 @@ final class booklet_test extends \advanced_testcase {
         $year = $gen->create_year(['entityid' => $entityid, 'name' => '2026-2027',
             'timestart' => (new \DateTimeImmutable('2026-09-01 00:00:00', $tz))->getTimestamp(),
             'timeend' => (new \DateTimeImmutable('2027-09-01 00:00:00', $tz))->getTimestamp()]);
-        $this->assertTrue(challenges::set_ends($entityid, ['2026-12-22', '2027-03-26', '2027-06-18']));
+        $gen->set_classes_end($year, '2027-06-18');
         $kid = $dg->create_user(['firstname' => 'Iker Mar']);
         $iker = $gen->create_reader(['entityid' => $entityid, 'userid' => $kid->id, 'band' => 'sky']);
         $gen->create_member(['readerid' => $iker->id, 'yearid' => $old->id, 'groupname' => '1.º ESO B']);

@@ -95,8 +95,6 @@ if ($pick) {
 $saved = optional_param('saved', 0, PARAM_BOOL) ? optional_param('at', '', PARAM_ALPHANUMEXT) : '';
 if (optional_param('toolong', 0, PARAM_BOOL)) {
     $notice = $str('closuresbad', \local_oksigeniaayvurenda\local\closures::LONGEST);
-} else if (optional_param('order', 0, PARAM_BOOL)) {
-    $notice = $str('yearsheetorder');
 } else if (($synced = json_decode(optional_param('synced', '', PARAM_RAW), true)) && is_array($synced)) {
     $notice = $str('yearsynced', (object) $synced) . plans::left_out($synced);
 }
@@ -168,7 +166,7 @@ $data = [
     'heading' => $str('yearheading', $year->name),
     'dates' => $str('yeardates', (object) ['start' => $date((int) $year->timestart),
         'end' => $date((int) $year->timeend - DAYSECS)])
-        . ' ' . $str($classes ? 'yearsheethint' : 'yearsheethintlay'),
+        . ' ' . $str('yearsheethintlay'),
     'crier' => $crier ? ['figure' => $crier, 'puppet' => characters::puppet('herald', $pose, $step)] : null,
     'notice' => $notice,
     'life' => \local_oksigeniaayvurenda\local\life::year($library, time()),
