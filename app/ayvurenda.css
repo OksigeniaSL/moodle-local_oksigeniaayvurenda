@@ -6253,7 +6253,7 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
     box-shadow: inset 0 3px 0 rgba(255, 255, 255, .22), 0 6px 10px -6px rgba(0, 0, 0, .45);
 }
 
-/* A book: its spine with its label, the sentence, «Cambiar». */
+/* A book: its spine with its label, the sentence, «Cambiar» (none when nothing can change: the terms). */
 .ayv .ayv-cf-frase {
     margin: 0 0 8px;
     border-radius: 10px;
@@ -6262,12 +6262,17 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
     overflow: hidden;
 }
 
-.ayv .ayv-cf-frase > details > summary {
+.ayv .ayv-cf-frase > details > summary,
+.ayv .ayv-cf-frase > .ayv-cf-fija {
     display: flex;
     align-items: stretch;
     min-height: 60px;
     cursor: pointer;
     list-style: none;
+}
+
+.ayv .ayv-cf-frase > .ayv-cf-fija {
+    cursor: default;
 }
 
 .ayv .ayv-cf-frase > details > summary::-webkit-details-marker {

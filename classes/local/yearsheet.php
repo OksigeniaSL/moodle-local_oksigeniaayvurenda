@@ -378,7 +378,8 @@ final class yearsheet {
             return implode(', ', $list) . ' ' . $str('hiwand') . ' ' . $last;
         };
         $phrase = fn(string $id, string $spine, string $colour, string $says, array $gesture) => ['id' => 'ayv-cs-' . $id,
-            'spine' => $spine, 'spinecolour' => $colour, 'says' => $says, 'justsaved' => $saved === 'ayv-cs-' . $id] + $gesture;
+            'spine' => $spine, 'spinecolour' => $colour, 'says' => $says, 'justsaved' => $saved === 'ayv-cs-' . $id,
+            'fixed' => !empty($gesture['fixed'])] + $gesture;
         $calendar = \core_calendar\type_factory::get_calendar_instance();
         $weekdays = $calendar->get_weekdays();
         $name = fn(int $iso) => (string) $weekdays[$iso % 7]['fullname'];
@@ -418,11 +419,11 @@ final class yearsheet {
                     'note' => $str('yearsheetclosednote'), 'remove' => $str('closuresremove'),
                 ]]);
         if (!skins::no_classes($entityid)) {
-            // Worked out alone, every year: nobody moves them.
+            // Worked out alone, every year: nobody moves them, so the sentence has nothing to open.
             $phrases[] = $phrase('terms', $str('yearsheetspineterms'), 'sun', $str('yearsheetterms', $join(array_map(
                 fn($t) => $b(self::short(zones::date($t, '%Y-%m-%d', $library), $zone)),
                 challenges::ends($year)
-            ))), ['terms' => ['note' => $str('yearsheettermsnote')]]);
+            ))) . ' ' . $str('yearsheettermsnote'), ['fixed' => true]);
         }
         $deadline = closures::return_by($entityid);
         $phrases[] = $phrase('deadline', $str('yearsheetspinedeadline'), 'coral', $deadline ? $str(

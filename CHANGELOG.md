@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.2 (2026-12-04)
+
+- The year sheet says when the terms end and that the library works them out, with nothing to open: the sentence of the
+  terms no longer shows «Change».
+
 ## 1.13.1 (2026-12-04)
 
 - **The terms come out alone**: nobody sets them, this year or any other. In a school year that starts between July and

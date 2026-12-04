@@ -47,7 +47,9 @@
             {"blank": false, "aria": "martes 1 de septiembre", "n": 1, "date": "2026-09-01", "url": "https://example.com/y",
                 "band": "t1", "first": true}]}],
         "rulestitle": "Lo que rige el curso", "rulessub": "Lo que cierra y cuándo acaba cada trimestre.",
-        "phrases": [{"id": "ayv-cs-deadline", "spine": "DEV", "spinecolour": "coral", "says": "Sin fecha",
+        "phrases": [{"id": "ayv-cs-terms", "spine": "TRI", "spinecolour": "sun", "fixed": true,
+            "says": "Los trimestres acaban el 22 de diciembre, 19 de marzo y 22 de junio."},
+            {"id": "ayv-cs-deadline", "spine": "DEV", "spinecolour": "coral", "says": "Sin fecha", "fixed": false,
             "deadline": {"has": false, "none": "Sin fecha", "note": "Se pone desde la hoja."} }],
         "groupstitle": "Los grupos del curso", "groupsintro": "Cada noche se apuntan.", "sync": "Traer ahora los grupos",
         "hasleaving": true, "leavinglabel": "Dejan el centro este curso", "leavingnote": "Toca un grupo para marcarlo.",
@@ -104,19 +106,19 @@
     <ul class="ayv-cf-frases">
         {{#phrases}}
         <li class="ayv-cf-frase ayv-cf-lomo-{{spinecolour}}" id="{{id}}">
-            <details><summary><span class="ayv-cf-lomo" aria-hidden="true"><span>{{spine}}</span></span><span class="ayv-cf-dice">{{{says}}}{{#justsaved}} <span class="ayv-cf-guardado" role="status">{{savedword}}</span>{{/justsaved}}</span><span class="ayv-cf-cambiar">{{change}}</span><span class="ayv-cf-cerrar">{{close}}</span></summary>
+            {{#fixed}}<div class="ayv-cf-fija"><span class="ayv-cf-lomo" aria-hidden="true"><span>{{spine}}</span></span><span class="ayv-cf-dice">{{{says}}}</span></div>{{/fixed}}
+            {{^fixed}}<details><summary><span class="ayv-cf-lomo" aria-hidden="true"><span>{{spine}}</span></span><span class="ayv-cf-dice">{{{says}}}{{#justsaved}} <span class="ayv-cf-guardado" role="status">{{savedword}}</span>{{/justsaved}}</span><span class="ayv-cf-cambiar">{{change}}</span><span class="ayv-cf-cerrar">{{close}}</span></summary>
             <div class="ayv-cf-gesto">
             {{#discs.0}}<div class="ayv-cs-discos">{{/discs.0}}{{#discs}}<button class="ayv-cs-disco" type="submit" form="ayv-cs-form" name="{{name}}" value="{{value}}" aria-pressed="{{#pressed}}true{{/pressed}}{{^pressed}}false{{/pressed}}"><b>{{letter}}</b><span>{{label}}</span></button>{{/discs}}{{#discs.0}}</div>{{/discs.0}}
             {{#chips.0}}<div class="ayv-cf-chapas">{{/chips.0}}{{#chips}}<button class="ayv-cf-chapa" type="submit" form="ayv-cs-form" name="{{name}}" value="{{value}}" aria-pressed="{{#pressed}}true{{/pressed}}{{^pressed}}false{{/pressed}}">{{label}}</button>{{/chips}}{{#chips.0}}</div>{{/chips.0}}
             {{#closures}}<ul class="ayv-cs-cerrados">{{#list}}<li><span class="ayv-cs-trama" aria-hidden="true"></span><b>{{name}}</b><span>{{when}}</span><button class="ayv-cs-quitar" type="submit" form="ayv-cs-form" name="removeclosed" value="{{value}}" aria-label="{{remove}} {{name}}"><span aria-hidden="true">×</span></button></li>{{/list}}</ul>
                 <p class="ayv-cf-nota">{{note}}</p>{{/closures}}
-            {{#terms}}<p class="ayv-cf-nota">{{note}}</p>{{/terms}}
             {{#deadline}}{{#has}}<div class="ayv-cf-fila"><button class="ayv-cf-chapa" type="submit" form="ayv-cs-form" name="deadline" value="">{{none}}</button></div>{{/has}}
                 <p class="ayv-cf-nota">{{note}}</p>{{/deadline}}
             {{#next}}<div class="ayv-cf-fila"><span class="ayv-cf-hoja" aria-hidden="true"><small>{{monthshort}}</small><b>{{day}}</b></span>
                 <span class="ayv-cf-fecha"><span class="ayv-cf-rotulo">{{monthlabel}}</span><span class="ayv-cf-chapas">{{#months}}<button class="ayv-cf-chapa" type="submit" form="ayv-cs-form" name="{{name}}" value="{{value}}" aria-pressed="{{#pressed}}true{{/pressed}}{{^pressed}}false{{/pressed}}">{{label}}</button>{{/months}}</span>
                 <span class="ayv-cf-rotulo">{{daylabel}}</span><span class="ayv-cf-paso" role="group" aria-label="{{daylabel}}"><button class="ayv-cf-menos" type="submit" form="ayv-cs-form" name="startday" value="{{less}}" aria-label="{{lesslabel}}"{{#atfirst}} disabled{{/atfirst}}>−</button><span class="ayv-cf-cifra"><b>{{day}}</b></span><button class="ayv-cf-mas" type="submit" form="ayv-cs-form" name="startday" value="{{more}}" aria-label="{{morelabel}}"{{#atlast}} disabled{{/atlast}}>+</button></span></span></div>{{/next}}
-            </div></details>
+            </div></details>{{/fixed}}
         </li>
         {{/phrases}}
     </ul>
