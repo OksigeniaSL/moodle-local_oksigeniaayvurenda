@@ -72,7 +72,8 @@ $typelabel = fn(string $type) => get_string_manager()->string_exists('readerkind
 $card = function (array $reader, bool $first) use ($str, $typelabel) {
     return $reader + [
         'typelabel' => $typelabel($reader['type']),
-        'loanslabel' => $str('twinsloans', (object) ['all' => $reader['loans'], 'out' => $reader['out']]),
+        'loanslabel' => $str((int) $reader['loans'] === 1 ? 'twinsloansone' : 'twinsloans', (object) ['all' => $reader['loans'],
+            'out' => $reader['out']]),
         'accountlabel' => $reader['account'] ? $str('twinsaccount') : '',
         'checked' => $first,
     ];

@@ -6745,6 +6745,7 @@ $string['twinskeep'] = 'Laquelle conserver';
 $string['twinslikely'] = 'Il semble s\'agir de la même personne : {$a}';
 $string['twinslikelyintro'] = 'Même nom et même profil. Des frères et des cousins peuvent porter le même nom : vérifiez la classe et les prêts avant de les regrouper.';
 $string['twinsloans'] = '{$a->all} prêts au total ; actuellement {$a->out}';
+$string['twinsloansone'] = '1 prêt au total ; actuellement {$a->out}';
 $string['twinslookup'] = 'Les voir';
 $string['twinsnav'] = 'Lecteurs en double';
 $string['twinsnocard'] = 'Aucun lecteur n\'a la carte {$a}.';

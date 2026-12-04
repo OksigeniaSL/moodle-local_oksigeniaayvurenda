@@ -6671,6 +6671,7 @@ $string['twinskeep'] = 'Cuál se queda';
 $string['twinslikely'] = 'Parecen la misma persona: {$a}';
 $string['twinslikelyintro'] = 'Mismo nombre y mismo tipo. Hermanos y primos pueden llamarse igual: mira el grupo y los préstamos antes de juntarlas.';
 $string['twinsloans'] = '{$a->all} préstamos en total; ahora tiene {$a->out}';
+$string['twinsloansone'] = '1 préstamo en total; ahora tiene {$a->out}';
 $string['twinslookup'] = 'Verlas';
 $string['twinsnav'] = 'Lectores repetidos';
 $string['twinsnocard'] = 'Ningún lector tiene el carné {$a}.';

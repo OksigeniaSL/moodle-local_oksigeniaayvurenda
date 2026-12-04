@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.1 (2026-12-04)
+
+- «Repeated readers»: a record with one loan says «1 loan in all», not «1 loans».
+
 ## 1.14.0 (2026-12-04)
 
 - **No middle dots between data**: what the pages, the e-mails, the booklet and the app showed as «A · B · C» reads
