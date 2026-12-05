@@ -341,6 +341,10 @@ final class cardpdf {
             $tone = basename($boxes['sin_foto']['folder']);
             $file = sprintf('%s/bichos/%s/bicho-%02d.png', $this->folder, $tone, $person['creature']);
             $type = 'PNG';
+            // An older art package, with fewer bichitos: one it has.
+            if (!is_readable($file)) {
+                $file = sprintf('%s/bichos/%s/bicho-%02d.png', $this->folder, $tone, ($person['creature'] - 1) % 16 + 1);
+            }
         }
         if ($place['form'] === 'circle') {
             $r = $place['d'] / 2;

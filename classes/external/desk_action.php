@@ -22,6 +22,8 @@ use core_external\external_single_structure;
 use core_external\external_value;
 use local_oksigeniaayvurenda\local\access;
 use local_oksigeniaayvurenda\local\catalogue;
+use local_oksigeniaayvurenda\local\classvisit;
+use local_oksigeniaayvurenda\local\covers;
 use local_oksigeniaayvurenda\local\desk;
 
 /**
@@ -46,6 +48,8 @@ final class desk_action extends external_api {
         'sanction' => ['readerid', 'what'],
         'room' => ['itemid'],
         'roomundo' => ['roomid'],
+        'class' => ['group'],
+        'find' => ['code'],
     ];
 
     /**
@@ -60,9 +64,14 @@ final class desk_action extends external_api {
         return new external_function_parameters([
             'library' => new external_value(PARAM_ALPHANUMEXT, 'The library, by its short name'),
             'action' => new external_value(PARAM_ALPHA, 'scan, lendrecord, lost, giveback, reader, renew, note, condition, '
-                . 'undo, sanction, room, roomundo or today'),
+                . 'undo, sanction, room, roomundo, today, class or find'),
             'at' => $int('When a scan kept while the network was down was made (a Unix time)'),
-            'code' => new external_value(PARAM_RAW, 'What was read or typed (scan)', VALUE_DEFAULT, ''),
+            'code' => new external_value(
+                PARAM_RAW,
+                'What was read or typed (scan), or the words of a title (find)',
+                VALUE_DEFAULT,
+                ''
+            ),
             'readerid' => $int('The reader'),
             'force' => $flag('Lend although the rules say no (scan, lendrecord)'),
             'forwhom' => $flag('The books are lent for someone else (scan)'),
@@ -80,11 +89,12 @@ final class desk_action extends external_api {
             'row' => $int('Which sanction (sanction)'),
             'itemid' => $int('The copy read in the room (room)'),
             'roomid' => $int('The reading in the room that is undone (roomundo)'),
+            'group' => new external_value(PARAM_TEXT, 'The class that comes to the library (class)', VALUE_DEFAULT, ''),
         ]);
     }
 
     /**
-     * Does it, for whoever may use the desk of that library or keeps it.
+     * Does it, for whoever may use the desk of that library or keeps it, and in part for a tutor who brings their class.
      *
      * @param string $library
      * @param string $action
@@ -107,6 +117,7 @@ final class desk_action extends external_api {
      * @param int $row
      * @param int $itemid
      * @param int $roomid
+     * @param string $group
      * @return array The answer, in JSON.
      */
     public static function execute(
@@ -130,7 +141,8 @@ final class desk_action extends external_api {
         int $reopenedby = 0,
         int $row = 0,
         int $itemid = 0,
-        int $roomid = 0
+        int $roomid = 0,
+        string $group = ''
     ): array {
         global $USER;
         $args = self::validate_parameters(self::execute_parameters(), [
@@ -155,6 +167,7 @@ final class desk_action extends external_api {
             'row' => $row,
             'itemid' => $itemid,
             'roomid' => $roomid,
+            'group' => $group,
         ]);
         $where = catalogue::library($args['library']);
         if (!$where) {
@@ -162,8 +175,15 @@ final class desk_action extends external_api {
         }
         self::validate_context(access::context($where));
         $own = access::keeps($where);
-        if (!$own) {
-            access::require('local/oksigeniaayvurenda:desk', $where);
+        // A tutor who brings their class: lend to their children, bring back, look and undo; nothing else of the desk.
+        $groups = null;
+        if (!$own && !access::can('local/oksigeniaayvurenda:desk', $where)) {
+            $groups = classvisit::tutor_groups($where, (int) $USER->id);
+            if (!$groups || !in_array($args['action'], classvisit::TUTOR_ACTIONS, true)) {
+                access::require('local/oksigeniaayvurenda:desk', $where);
+            }
+            // What the rules say no to, the library decides.
+            $args['force'] = false;
         }
         foreach (self::NEEDS[$args['action']] ?? [] as $need) {
             if (empty($args[$need])) {
@@ -173,7 +193,13 @@ final class desk_action extends external_api {
         // A scan kept while the network was down comes later with the moment it was made, so the dates are those of that
         // moment (from the last three days, never later than now).
         $at = $args['at'];
-        $desk = new desk($where, (int) $USER->id, $at && $at <= time() && $at > time() - 3 * DAYSECS ? $at : null, $own);
+        $desk = new desk(
+            $where,
+            (int) $USER->id,
+            $at && $at <= time() && $at > time() - 3 * DAYSECS ? $at : null,
+            $own,
+            $groups
+        );
         switch ($args['action']) {
             case 'scan':
                 $code = \core_text::substr(clean_param($args['code'], PARAM_TEXT), 0, 200);
@@ -233,10 +259,52 @@ final class desk_action extends external_api {
             case 'today':
                 $answer = ['kind' => 'today'] + $desk->today();
                 break;
+            case 'class':
+                // The class that comes, as faces: tap a child, pass the book.
+                $group = \core_text::substr(trim(clean_param($args['group'], PARAM_TEXT)), 0, 255);
+                if (!classvisit::may($where, (int) $USER->id, $group)) {
+                    throw new \moodle_exception('deskclassother', 'local_oksigeniaayvurenda');
+                }
+                $answer = ['kind' => 'class', 'group' => $group, 'children' => classvisit::children($where, $group)];
+                break;
+            case 'find':
+                // While the title is typed: only books, never a loan made by a label typed halfway.
+                $books = $desk->find_books(\core_text::substr(clean_param($args['code'], PARAM_TEXT), 0, 200), true);
+                $covers = covers::urls(array_column($books, 'recordid'));
+                $answer = ['kind' => 'choose', 'books' => array_map(fn($book) => $book
+                    + ['cover' => $covers[$book['recordid']] ?? null], $books)];
+                break;
             default:
                 throw new \invalid_parameter_exception('Unknown action: ' . $args['action']);
         }
-        return ['json' => json_encode($answer, JSON_UNESCAPED_UNICODE)];
+        return ['json' => json_encode(self::with_book($answer), JSON_UNESCAPED_UNICODE)];
+    }
+
+    /**
+     * The title and the cover of the book a loan, a return or a book in hand is about, for the screen that shows it
+     * flying («A class comes»).
+     *
+     * @param array $answer
+     * @return array
+     */
+    private static function with_book(array $answer): array {
+        global $DB;
+        if (
+            !in_array($answer['kind'] ?? '', ['lent', 'returned', 'needreader'], true)
+            || (array_key_exists('cover', $answer) && array_key_exists('title', $answer))
+        ) {
+            return $answer;
+        }
+        $recordid = 0;
+        if (!empty($answer['loanid'])) {
+            $recordid = (int) $DB->get_field_sql('SELECT i.recordid FROM {local_oksigeniaayvurenda_loan} l
+                JOIN {local_oksigeniaayvurenda_item} i ON i.id = l.itemid WHERE l.id = ?', [$answer['loanid']]);
+        } else if (!empty($answer['itemid'])) {
+            $recordid = (int) $DB->get_field('local_oksigeniaayvurenda_item', 'recordid', ['id' => $answer['itemid']]);
+        }
+        $title = $recordid ? (string) $DB->get_field('local_oksigeniaayvurenda_record', 'title', ['id' => $recordid]) : '';
+        return $answer + ['cover' => $recordid ? covers::url($recordid) : null,
+            'title' => format_string($title, true, ['escape' => false])];
     }
 
     /**

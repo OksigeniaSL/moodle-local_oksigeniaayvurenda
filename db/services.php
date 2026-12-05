@@ -140,7 +140,8 @@ $functions = [
     ],
     'local_oksigeniaayvurenda_desk_action' => [
         'classname' => \local_oksigeniaayvurenda\external\desk_action::class,
-        'description' => 'What the desk asks: lend, give back, renew, a reader\'s panel, the day\'s list.',
+        'description' => 'What the desk asks: lend, give back, renew, a reader\'s panel, the day\'s list, the class that '
+            . 'comes (a tutor with their class may lend to it and bring back).',
         'type' => 'write',
         'capabilities' => 'local/oksigeniaayvurenda:desk',
         'ajax' => true,

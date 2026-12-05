@@ -82,6 +82,14 @@ if (data_submitted() && confirm_sesskey()) {
         (new desk($library, (int) $USER->id, $now))->undo((int) $loan->id, required_param('what', PARAM_ALPHA));
         $params = ['done' => 'undone'];
     }
+    // The board asks without leaving the page (app/pizarra.js): what happened, as JSON.
+    if (optional_param('json', 0, PARAM_BOOL)) {
+        $answer = ['ok' => in_array($do, ['note', 'undo', 'lotback'], true) || !empty($params['loan']),
+            'loan' => (int) ($params['loan'] ?? 0)];
+        @header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($answer, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     // Back on the shelf, the page opens where it says so, with what the child thought of the book; else, at the books.
     $anchor = in_array($do, ['back', 'note'], true) && !empty($params['loan']) ? 'ayv-done' : 'ayv-what';
     redirect(new moodle_url($url(($readerid ? ['reader' => $readerid] : []) + $params), null, $anchor));
@@ -95,6 +103,81 @@ $nav = [['url' => (new moodle_url('/local/oksigeniaayvurenda/index.php', ['libra
 if (has_capability('local/oksigeniaayvurenda:catalogue', $context)) {
     $nav[] = ['url' => (new moodle_url('/local/oksigeniaayvurenda/add.php', ['library' => $library->slug]))->out(false),
         'label' => $str('addnav')];
+}
+
+// On the board: the covers first, the faces of the class to take one, three faces to say how it was; nothing per child.
+if ($view === 'board') {
+    $children = shelf::children($library, $now);
+    $faces = [];
+    foreach ($children as $child) {
+        $faces[$child['id']] = $child;
+    }
+    // Two children called the same: the first letter of the surname.
+    $count = array_count_values(array_column($children, 'firstname'));
+    $call = function (array $child) use ($count): string {
+        $rest = trim(\core_text::substr($child['name'], \core_text::strlen($child['firstname'])));
+        return $count[$child['firstname']] > 1 && $rest !== ''
+            ? $child['firstname'] . ' ' . \core_text::substr($rest, 0, 1) . '.' : $child['firstname'];
+    };
+    $free = [];
+    $lent = [];
+    foreach (shelf::books($library) as $book) {
+        if ($book['loanid']) {
+            $face = $faces[$book['readerid']] ?? null;
+            $lent[] = $book + ['reader' => $book['readerid'], 'label' => $str('shelfboardbackone'),
+                'face' => $face ? ['photo' => $face['photo'], 'initial' => $face['initial']] : false];
+        } else {
+            $free[] = $book + ['label' => $str('shelfboardtakeone')];
+        }
+    }
+    $data = [
+        'heading' => $str('shelfboardheading', $group !== '' ? $group : format_string($library->name, true, ['escape' => false])),
+        'tutorurl' => $url()->out(false), 'tutorlabel' => $str('shelfboardtutor'), 'fulllabel' => $str('shelfboardfull'),
+        'action' => $url()->out(false), 'sesskey' => sesskey(), 'takelabel' => $str('shelfboardtakelabel'),
+        'backlabel' => $str('shelfboardbacklabel'), 'free' => $free, 'hasfree' => (bool) $free,
+        'nonefree' => $str('shelfboardnonefree'), 'lent' => $lent, 'haslent' => (bool) $lent,
+    ];
+    $herald = (\local_oksigeniaayvurenda\local\characters::of((int) $library->entityid)['herald']['sex'] ?? 'm') === 'f'
+        ? 'herald-f' : 'herald-m';
+    $boardvoices = [];
+    foreach (['who', 'yours', 'how', 'first', 'loved', 'unfinished', 'more'] as $clip) {
+        $folder = in_array($clip, ['loved', 'unfinished', 'more'], true) ? 'reader' : $herald;
+        $spoken = \local_oksigeniaayvurenda\local\screens::spoken('pizarra/' . $folder . '/'
+            . substr(current_language(), 0, 2) . '/' . $clip);
+        if ($spoken !== null) {
+            $boardvoices[$clip] = $spoken;
+        }
+    }
+    $strings = [];
+    foreach (
+        ['shelfboardtakeone', 'shelfboardbackone', 'shelfboardnonefree', 'shelfboardbacklabel', 'shelfboardwho',
+            'shelfboardyours', 'shelfboardnotme', 'shelfboardcancel', 'shelfboardfirst', 'shelfboardok', 'shelfboardhow',
+            'shelfboardloved', 'shelfboardunfinished', 'shelfboardmore', 'shelfboardskip', 'shelfboardkeep',
+            'shelfboardlisten'] as $key
+    ) {
+        $strings[$key] = $str($key);
+    }
+    shell::output($data['heading'], $OUTPUT->render_from_template(
+        'local_oksigeniaayvurenda/shelf_board',
+        $data
+    ), $library, '', [
+        'search' => false,
+        'scripts' => ['pizarra'],
+        'styles' => ['clases'],
+        'config' => [
+            'strings' => $strings,
+            'board' => [
+                'action' => $url()->out(false),
+                'sesskey' => sesskey(),
+                'children' => array_map(fn($child) => ['id' => $child['id'], 'firstname' => $child['firstname'],
+                    'callname' => $call($child), 'photo' => $child['photo'], 'initial' => $child['initial']], $children),
+                // The voices of the board: the centre's herald asks, a child answers. Where there are none in the
+                // language, each screen shows its words.
+                'voices' => $boardvoices,
+            ],
+        ],
+    ]);
+    exit;
 }
 
 if ($view === 'read') {
@@ -197,6 +280,8 @@ $data = [
     'nochildren' => $group !== '' && !$children ? $str('shelfnochildren', $group) : '',
     'empty' => $str('shelfempty'),
     'readurl' => $url(['view' => 'read'])->out(false),
+    'boardurl' => $url(['view' => 'board'])->out(false),
+    'boardlabel' => $str('shelfboardopen'),
     'boxes' => $boxes,
 ];
 foreach (['shelfwho', 'shelfwhat', 'shelfundo', 'shelfread', 'shelftapback', 'shelfboxback'] as $key) {

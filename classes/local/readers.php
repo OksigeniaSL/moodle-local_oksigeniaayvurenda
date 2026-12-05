@@ -243,7 +243,7 @@ final class readers {
         $back = array_filter(['group' => $group, 'type' => $filter['type'] ?? '',
             'list' => ($filter['status'] ?? '') === 'left' ? 'left' : '']);
         $rows = $DB->get_records_sql(
-            "SELECT r.id, r.cardcode, r.readertype, r.firstname, r.lastname, r.userid,
+            "SELECT r.id, r.cardcode, r.readertype, r.firstname, r.lastname, r.userid, r.creature,
                     u.firstname AS ufirstname, u.lastname AS ulastname,
                     (SELECT COUNT(1) FROM {" . self::T . "loan} l WHERE l.readerid = r.id AND l.timereturned IS NULL) AS loans
                FROM {" . self::T . "reader} r
@@ -270,7 +270,7 @@ final class readers {
                 'name' => $name,
                 'photo' => (isset($users[$row->userid]) ? profile::picture((object) ['userid' => $row->userid,
                     'entityid' => $library->entityid], $users[$row->userid]) : '') ?: ($creatures
-                    ? profile::creature((int) $row->id) : ''),
+                    ? profile::creature((int) $row->id, $row->creature !== null ? (int) $row->creature : null) : ''),
                 'initial' => profile::initial($name),
                 'url' => (new \moodle_url('/local/oksigeniaayvurenda/reader.php', ['library' => $library->slug,
                     'id' => $row->id] + $back))->out(false),

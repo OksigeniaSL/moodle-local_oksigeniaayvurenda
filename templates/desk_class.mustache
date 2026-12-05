@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_oksigeniaayvurenda/desk_class
+    @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    «A class comes»: which class, as chapas, the flower ones first; then that class at the desk. The faces, the books
+    they bring, the child's panel and «Done» are drawn by app/deskclass.js from the desk's «class» answer.
+
+    Example context (json):
+    {
+        "choose": true, "heading": "Viene la clase", "lead": "¿Qué clase viene?",
+        "flower": [{"name": "1.º C", "url": "#", "count": "22 niños"}],
+        "others": [{"name": "3.º A", "url": "#", "count": "24 niños"}], "otherslabel": "Las demás clases",
+        "visit": false
+    }
+}}
+{{#choose}}
+<section class="ayv-vc-elige" aria-labelledby="ayv-vc-elige-t">
+    <h1 id="ayv-vc-elige-t">{{heading}}</h1>
+    <p class="ayv-vc-elige-lead">{{lead}}</p>
+    {{#hasflower}}
+    <ul class="ayv-vc-chapas">
+        {{#flower}}<li><a class="ayv-vc-chapa ayv-vc-flor" href="{{url}}"><b>{{name}}</b><span>{{count}}</span></a></li>{{/flower}}
+    </ul>
+    {{/hasflower}}
+    {{#hasothers}}
+    {{#hasflower}}<h2 class="ayv-vc-otras-t">{{otherslabel}}</h2>{{/hasflower}}
+    <ul class="ayv-vc-chapas ayv-vc-chapas-otras">
+        {{#others}}<li><a class="ayv-vc-chapa" href="{{url}}"><b>{{name}}</b><span>{{count}}</span></a></li>{{/others}}
+    </ul>
+    {{/hasothers}}
+    {{^hasflower}}{{^hasothers}}<p class="ayv-empty">{{none}}</p>{{/hasothers}}{{/hasflower}}
+</section>
+{{/choose}}
+{{#visit}}
+<section class="ayv-vc" id="ayv-vc" aria-labelledby="ayv-vc-t" data-group="{{group}}">
+    <div class="ayv-vc-cabeza">
+        <div class="ayv-vc-quien">
+            <h1 id="ayv-vc-t">{{group}}</h1>
+            <p class="ayv-vc-hoy" id="ayv-vc-hoy" aria-live="polite"></p>
+        </div>
+        <form class="ayv-vc-pasa" id="ayv-vc-pasa" autocomplete="off">
+            <label for="ayv-code" class="ayv-vc-pasa-t">{{scanlabel}}</label>
+            <input id="ayv-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="off"
+                spellcheck="false" autofocus maxlength="200">
+            <button type="button" class="ayv-button ayv-button-quiet ayv-vc-camara" id="ayv-camera-open" hidden>{{cameralabel}}</button>
+            <p class="ayv-vc-dice" id="ayv-vc-dice" role="status" data-hint="{{scanhint}}">{{scanhint}}</p>
+        </form>
+        <div class="ayv-vc-botones">
+            {{#otherurl}}<a class="ayv-button ayv-button-quiet" href="{{otherurl}}">{{otherlabel}}</a>{{/otherurl}}
+            <button type="button" class="ayv-button" id="ayv-vc-terminar">{{donelabel}}</button>
+        </div>
+    </div>
+    <div id="ayv-vc-mano" hidden></div>
+    <section class="ayv-vc-traen" id="ayv-vc-traen" aria-labelledby="ayv-vc-traen-t">
+        <h2 class="ayv-vc-traen-t" id="ayv-vc-traen-t">{{bringlabel}} <span>{{bringhint}}</span></h2>
+        <div class="ayv-vc-traen-marco"><ul class="ayv-vc-balda" id="ayv-vc-balda"></ul></div>
+        <div class="ayv-vc-caja" id="ayv-vc-caja" aria-live="polite"></div>
+    </section>
+    <section aria-labelledby="ayv-vc-clase-t">
+        <h2 class="ayv-vc-clase-t" id="ayv-vc-clase-t">{{classlabel}}</h2>
+        <ul class="ayv-vc-ninos" id="ayv-vc-ninos"></ul>
+    </section>
+</section>
+<div id="ayv-vc-capa"></div>
+{{/visit}}

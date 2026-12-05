@@ -353,8 +353,8 @@ final class cardprint {
             $where = " AND (m.id IS NOT NULL OR r.readertype <> 'student')";
         }
         $rows = $DB->get_records_sql(
-            "SELECT r.id, r.entityid, r.userid, r.cardcode, r.readertype, r.firstname, r.lastname, m.groupname, m.stage,
-                    u.firstname AS ufirstname, u.lastname AS ulastname, u.picture
+            "SELECT r.id, r.entityid, r.userid, r.cardcode, r.readertype, r.firstname, r.lastname, r.creature, m.groupname,
+                    m.stage, u.firstname AS ufirstname, u.lastname AS ulastname, u.picture
                FROM {" . self::T . "reader} r
           LEFT JOIN {" . self::T . "member} m ON m.readerid = r.id AND m.yearid = :yearid
           LEFT JOIN {user} u ON u.id = r.userid
@@ -411,7 +411,8 @@ final class cardprint {
             'library' => $centre,
             'code' => \core_text::strtoupper((string) $row->cardcode),
             'photo' => $photos && $row->userid && !empty($row->picture) ? self::photo((int) $row->userid, $dir) : '',
-            'creature' => (int) $row->id % 16 + 1,
+            // The bichito they have in their class, the same one the desk and the whiteboard show.
+            'creature' => $row->creature ? (int) $row->creature : (int) $row->id % max(1, profile::creature_count()) + 1,
         ];
     }
 

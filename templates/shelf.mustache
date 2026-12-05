@@ -32,13 +32,14 @@
         "hasbooks": true, "books": [{"itemid": 1, "recordid": 1, "title": "El faro dormido", "cover": null, "colour": 1,
             "lent": "", "lentlabel": "", "loanid": 0, "canlend": true}],
         "hint": "Ahora, el libro de Ana Montes", "nogroup": "", "nochildren": "", "empty": "Vacía",
-        "readurl": "#", "boxes": [{"id": 1, "line": "Caja «Dinosaurios», de la central"}], "shelfboxback": "Devolver la caja",
+        "readurl": "#", "boardurl": "#", "boardlabel": "En la pizarra", "boxes": [{"id": 1, "line": "Caja «Dinosaurios», de la central"}], "shelfboxback": "Devolver la caja",
         "shelfwho": "¿Quién?", "shelfwhat": "¿Qué libro?", "shelfundo": "Deshacer",
         "shelfread": "Qué ha leído cada uno", "shelftapback": "Toca un libro prestado para devolverlo"
     }
 }}
 <section class="ayv-shelf">
 <h1 class="ayv-results-title">{{heading}}</h1>
+{{#boardurl}}<p class="ayv-more"><a class="ayv-button" href="{{boardurl}}">{{boardlabel}}</a></p>{{/boardurl}}
 {{#notice}}<div id="ayv-done" class="ayv-notice ayv-shelf-notice" role="status"><span>{{notice}}</span>
     {{#undo}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
         <input type="hidden" name="loan" value="{{loan}}"><input type="hidden" name="what" value="{{what}}">

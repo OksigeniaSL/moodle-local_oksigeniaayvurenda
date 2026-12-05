@@ -41,7 +41,6 @@
     var queue = [];
     var busy = false;
     var lastline = null;
-    var audio = null;
     // Books at the desk before their reader: the field asks who takes them, and the reader who opens takes them.
     var hand = [];
     var handbox = null;
@@ -50,28 +49,11 @@
     var lastbad = '';
     var prompt = label ? label.textContent : '';
 
-    // Sounds: short, made here, the same on every machine. The scanner's own beep should be off.
+    // Sounds: the desk's tones, shared with «A class comes» (window.ayvTone). The scanner's own beep should be off.
     var tone = function(kind) {
-        try {
-            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-        } catch (e) {
-            return;
+        if (window.ayvTone) {
+            window.ayvTone(kind);
         }
-        var plan = {ok: [[1320, 0, 0.07]], look: [[660, 0, 0.09], [880, 0.11, 0.09]], no: [[220, 0, 0.22], [233, 0, 0.22]]};
-        (plan[kind] || []).forEach(function(note) {
-            var osc = audio.createOscillator();
-            var gain = audio.createGain();
-            var start = audio.currentTime + note[1];
-            osc.frequency.value = note[0];
-            osc.type = kind === 'no' ? 'square' : 'sine';
-            gain.gain.setValueAtTime(0.0001, start);
-            gain.gain.exponentialRampToValueAtTime(kind === 'no' ? 0.08 : 0.15, start + 0.01);
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + note[2]);
-            osc.connect(gain);
-            gain.connect(audio.destination);
-            osc.start(start);
-            osc.stop(start + note[2] + 0.02);
-        });
     };
 
     var control = function(code) {

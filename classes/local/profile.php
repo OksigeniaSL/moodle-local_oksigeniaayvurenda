@@ -67,13 +67,38 @@ final class profile {
     }
 
     /**
-     * A bichito for a reader without a photo, as an image: always the same one for each reader, and different for brothers
-     * and sisters, whose ids follow one another.
+     * A bichito for a reader without a photo, as an image: the one kept for them (creatures::give, unique in their class)
+     * or, until they have one, always the same by their id, different for brothers and sisters, whose ids follow one another.
      *
      * @param int $readerid
+     * @param int|null $kept The bichito kept for them, from 1.
      * @return string The address of the image, or '' if the drawings are not there.
      */
-    public static function creature(int $readerid): string {
+    public static function creature(int $readerid, ?int $kept = null): string {
+        $symbols = self::creature_symbols();
+        if (!$symbols) {
+            return '';
+        }
+        $index = $kept !== null && $kept > 0 ? ($kept - 1) % count($symbols) : $readerid % count($symbols);
+        return 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+            . $symbols[$index] . '</svg>');
+    }
+
+    /**
+     * How many bichitos there are to give.
+     *
+     * @return int
+     */
+    public static function creature_count(): int {
+        return count(self::creature_symbols());
+    }
+
+    /**
+     * The drawings of the bichitos, read once.
+     *
+     * @return string[]
+     */
+    private static function creature_symbols(): array {
         global $CFG;
         static $symbols = null;
         if ($symbols === null) {
@@ -82,11 +107,7 @@ final class profile {
             preg_match_all('/<symbol id="bicho-\d+"[^>]*>(.*?)<\/symbol>/s', $sprite, $found);
             $symbols = $found[1];
         }
-        if (!$symbols) {
-            return '';
-        }
-        return 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-            . $symbols[$readerid % count($symbols)] . '</svg>');
+        return $symbols;
     }
 
     /**
@@ -101,7 +122,7 @@ final class profile {
         if ($picture !== '' || empty($reader->id) || !self::creatures_on((int) $reader->entityid)) {
             return $picture;
         }
-        return self::creature((int) $reader->id);
+        return self::creature((int) $reader->id, isset($reader->creature) ? (int) $reader->creature : null);
     }
 
     /**

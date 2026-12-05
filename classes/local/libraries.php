@@ -495,6 +495,9 @@ final class libraries {
         if (array_key_exists('photos', $data)) {
             $settings['photos'] = !empty($data['photos']);
         }
+        if (array_key_exists('tutorslend', $data)) {
+            $settings['tutorslend'] = empty($data['tutorslend']) ? 0 : 1;
+        }
         if (isset($data['sources'])) {
             $list = array_values(array_filter((array) $data['sources'], fn($s) => isset(lookup::PRESETS[$s])));
             if ($list) {

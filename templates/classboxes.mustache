@@ -1,0 +1,101 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_oksigeniaayvurenda/classboxes
+
+    A box for each class, in one step (classboxes): which classes, as chapas, the flower ones marked, and how many books;
+    then the boxes, each a crate with its number, its class and its covers, a book changed for another of its corner or
+    taken out (app/cajas.js), and the list to take them from the shelves; and «Send the boxes». The list is its own view,
+    to print: in the order of the shelf, the box of each.
+
+    Example context (json):
+    {
+        "choose": true, "heading": "Una caja para cada clase", "lead": "Libros de su edad.", "action": "#", "sesskey": "abc",
+        "classeslabel": "¿Para qué clases?", "classes": [{"name": "1.º C", "line": "22 lectores", "state": "Sin estantería de aula",
+            "checked": true, "has": false}], "sizelabel": "¿Cuántos libros en cada caja?",
+        "sizes": [{"size": 25, "label": "libros", "checked": true}], "preparelabel": "Preparar las cajas",
+        "boxes": false, "walk": false
+    }
+}}
+{{#choose}}
+<form class="ayv-cj" method="post" action="{{action}}" id="ayv-cj-elige" aria-labelledby="ayv-cj-t">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <h1 id="ayv-cj-t">{{heading}}</h1>
+    <p class="ayv-cj-lead">{{lead}}</p>
+    {{#done}}<p class="ayv-cj-hecho" role="status">{{done}}</p>{{/done}}
+    <fieldset class="ayv-cj-paso">
+        <legend><h2>{{classeslabel}}</h2></legend>
+        <div class="ayv-cj-chapas">
+            {{#classes}}<label class="ayv-cj-chapa{{#checked}} ayv-cj-elegida{{/checked}}{{#has}} ayv-cj-tiene{{/has}}"><input type="checkbox" name="groups[]" value="{{name}}"{{#checked}} checked{{/checked}}><b>{{name}}</b><span>{{line}}</span><span>{{state}}</span></label>{{/classes}}
+        </div>
+    </fieldset>
+    <fieldset class="ayv-cj-paso">
+        <legend><h2>{{sizelabel}}</h2></legend>
+        <div class="ayv-cj-tamanos">
+            {{#sizes}}<label class="ayv-cj-tamano{{#checked}} ayv-cj-elegida{{/checked}}"><input type="radio" name="size" value="{{size}}"{{#checked}} checked{{/checked}}><b>{{size}}</b><span>{{label}}</span></label>{{/sizes}}
+        </div>
+    </fieldset>
+    <button type="submit" class="ayv-button ayv-cj-preparar" name="do" value="prepare" data-una="{{prepareone}}" data-varias="{{preparemany}}">{{preparelabel}}</button>
+</form>
+{{/choose}}
+{{#boxes}}
+<section class="ayv-cj" id="ayv-cj" aria-labelledby="ayv-cj-t" data-action="{{action}}" data-sesskey="{{sesskey}}">
+    <h1 id="ayv-cj-t">{{heading}}</h1>
+    <div class="ayv-cj-barra">
+        <p>{{summary}}</p>
+        <a class="ayv-button ayv-button-quiet" href="{{walkurl}}">{{walklabel}}</a>
+        <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+            <button type="submit" class="ayv-button" name="do" value="send">{{sendlabel}}</button></form>
+    </div>
+    <ul class="ayv-cj-cajas">
+        {{#list}}
+        <li class="ayv-cj-caja" data-lot="{{lotid}}" aria-labelledby="ayv-cj-c{{lotid}}">
+            <div class="ayv-cj-frente">
+                <span class="ayv-cj-numero" aria-hidden="true">{{number}}</span>
+                <h3 id="ayv-cj-c{{lotid}}">{{group}}</h3>
+                <span class="ayv-cj-cuantos" data-cuantos>{{countlabel}}</span>
+                <p class="ayv-cj-rincones">{{corners}}</p>
+            </div>
+            <ul class="ayv-cj-libros">
+                {{#items}}<li><button type="button" class="ayv-cj-libro" data-item="{{itemid}}" data-corner="{{cornername}}" aria-expanded="false" aria-haspopup="true">
+                    <span class="ayv-vc-tapa" aria-hidden="true">{{#cover}}<img src="{{cover}}" alt="" loading="lazy">{{/cover}}{{^cover}}<span class="ayv-cover ayv-cover-{{colour}}"><span class="ayv-cover-title">{{title}}</span></span>{{/cover}}</span>
+                    <span class="ayv-cj-libro-t">{{title}}</span>
+                    {{#cornername}}<span class="ayv-cj-rincon" style="--ayv-cj-color: {{cornercolour}}">{{cornername}}</span>{{/cornername}}
+                </button></li>{{/items}}
+            </ul>
+            <div class="ayv-cj-pie">
+                <form class="ayv-cj-busca" role="search" data-busca><label class="ayv-sr" for="ayv-cj-b{{lotid}}">{{addlabel}}</label>
+                    <input id="ayv-cj-b{{lotid}}" type="search" autocomplete="off" placeholder="{{addlabel}}"></form>
+                <ul class="ayv-cj-encontrados" data-encontrados></ul>
+            </div>
+        </li>
+        {{/list}}
+    </ul>
+</section>
+{{/boxes}}
+{{#walk}}
+<section class="ayv-cj ayv-cj-lista" aria-labelledby="ayv-cj-t">
+    <h1 id="ayv-cj-t">{{heading}}</h1>
+    <p class="ayv-cj-lead">{{lead}}</p>
+    <ul class="ayv-cj-leyenda">{{#legend}}<li><span class="ayv-cj-n">{{number}}</span>{{group}}</li>{{/legend}}</ul>
+    <p class="ayv-cj-noimprimir"><button type="button" class="ayv-button" data-imprimir>{{printlabel}}</button>
+        <a class="ayv-button ayv-button-quiet" href="{{backurl}}">{{backlabel}}</a></p>
+    <ol class="ayv-cj-filas">
+        {{#rows}}<li class="ayv-cj-fila"><span class="ayv-cj-marca" aria-hidden="true"></span><span class="ayv-cj-tejuelo">{{callnumber}}</span><span>{{title}}</span><span class="ayv-cj-n" title="{{box}}">{{number}}</span></li>{{/rows}}
+    </ol>
+</section>
+{{/walk}}

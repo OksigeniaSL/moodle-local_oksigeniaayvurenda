@@ -1,0 +1,2005 @@
+/**
+ * This file is part of Moodle - https://moodle.org/
+ *
+ * Moodle is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Moodle is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * @package    local_oksigeniaayvurenda
+ * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+/* The classes of the youngest at the library: «A class comes» at the desk. One layer after ayvurenda-d.css, all of it
+   under .ayv. From Chrome 93 and Firefox 98: no :has(), no color-mix(), no container queries. */
+
+/* 1. A face: the photo of the child or their bichito, in a round; without either, the first letter. */
+.ayv .ayv-cara {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ayv-cara, 72px);
+    height: var(--ayv-cara, 72px);
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--ayv-plate);
+    box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--ayv-ring), 0 6px 14px -8px rgba(15, 58, 51, .5);
+    color: var(--ayv-plate-ink);
+    font-family: var(--title);
+    font-weight: 600;
+    font-size: calc(var(--ayv-cara, 72px) * .42);
+    line-height: 1;
+}
+
+.ayv .ayv-cara img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* A cover where there is no picture: the drawn one of the house, small. */
+.ayv .ayv-vc-tapa {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 2 / 3;
+    border-radius: 3px 8px 8px 3px;
+    background: var(--ayv-plate);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .14), 0 10px 16px -12px rgba(15, 58, 51, .6), inset 4px 0 0 rgba(0, 0, 0, .12);
+}
+
+.ayv .ayv-vc-tapa img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ayv .ayv-vc-tapa .ayv-cover {
+    width: 100%;
+    height: 100%;
+    padding: .35rem .3rem;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.ayv .ayv-vc-tapa .ayv-cover-title {
+    font-size: .6875rem;
+    -webkit-line-clamp: 4;
+}
+
+/* 2. Which class comes: its chapa, the flower classes first and bigger. */
+.ayv .ayv-vc-elige h1 {
+    margin: 0 0 .25rem;
+    font-family: var(--title);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+.ayv .ayv-vc-elige-lead {
+    margin: 0 0 1.5rem;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+}
+
+.ayv .ayv-vc-chapas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-vc-chapas-otras {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 12px;
+}
+
+.ayv .ayv-vc-chapa {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    min-height: 112px;
+    padding: 16px 18px;
+    overflow: hidden;
+    border-radius: var(--ayv-radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring), var(--ayv-shadow);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.ayv .ayv-vc-chapa:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 2px var(--accent), var(--ayv-shadow-lift);
+}
+
+.ayv .ayv-vc-chapa b {
+    font-family: var(--title);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.ayv .ayv-vc-chapa span {
+    color: var(--ink-2);
+    font-size: 1rem;
+}
+
+/* The flower classes carry a petal of the skin in their corner, as the covers of the house do. */
+.ayv .ayv-vc-flor::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50% 50% 50% 8%;
+    background: var(--coral);
+    transform: rotate(-45deg);
+}
+
+.ayv .ayv-vc-chapas-otras .ayv-vc-chapa {
+    min-height: 76px;
+    padding: 12px 14px;
+}
+
+.ayv .ayv-vc-chapas-otras .ayv-vc-chapa b {
+    font-size: 1.375rem;
+}
+
+.ayv .ayv-vc-chapas-otras .ayv-vc-chapa span {
+    font-size: .875rem;
+}
+
+.ayv .ayv-vc-otras-t {
+    margin: 0 0 .75rem;
+    font-family: var(--title);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* 3. The class at the desk: its name and what went today, the field for the books, and «Done», in one row. */
+.ayv .ayv-vc {
+    display: grid;
+    gap: 16px;
+}
+
+.ayv .ayv-vc-cabeza {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px 28px;
+}
+
+.ayv .ayv-vc-quien {
+    display: grid;
+    min-width: 8rem;
+}
+
+.ayv .ayv-vc-quien h1 {
+    margin: 0;
+    font-family: var(--title);
+    font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -.01em;
+}
+
+.ayv .ayv-vc-hoy {
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: 1rem;
+}
+
+.ayv .ayv-vc-botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 22px;
+}
+
+.ayv .ayv-vc-pasa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.ayv .ayv-vc-pasa-t {
+    grid-column: 1 / -1;
+    font-family: var(--title);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.ayv .ayv-vc-pasa input {
+    width: 100%;
+    min-height: 54px;
+    padding: .4rem 1rem .4rem 3.25rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c7a6a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14'/%3E%3C/svg%3E") 1.1rem 50% / 1.5rem no-repeat;
+    box-shadow: inset 0 0 0 3px var(--accent), var(--ayv-shadow);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.375rem;
+    letter-spacing: .04em;
+}
+
+.ayv .ayv-vc-pasa input:focus {
+    outline: 4px solid var(--sun);
+    outline-offset: 2px;
+}
+
+.ayv .ayv-vc-camara {
+    min-height: 54px;
+}
+
+.ayv .ayv-vc-dice {
+    grid-column: 1 / -1;
+    min-height: 1.5em;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: .9375rem;
+}
+
+.ayv .ayv-vc-dice.ayv-vc-no {
+    color: var(--late);
+    font-weight: 700;
+}
+
+/* 4. What they bring: the books the class has out, standing on a ledge; a touch brings one home, into the crate. */
+.ayv .ayv-vc-traen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.ayv .ayv-vc-traen-t {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-family: var(--title);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.ayv .ayv-vc-traen-t span {
+    color: var(--ink-2);
+    font-family: var(--text);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.ayv .ayv-vc-balda {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    min-height: 118px;
+    margin: 0;
+    padding: 4px 6px 12px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ayv-wood2) transparent;
+}
+
+/* The ledge under the books, of the wood of the house. */
+.ayv .ayv-vc-balda::after {
+    content: "";
+    position: sticky;
+    right: 0;
+    flex: none;
+    width: 1px;
+}
+
+.ayv .ayv-vc-traen-marco {
+    position: relative;
+    min-width: 0;
+    border-bottom: 10px solid var(--ayv-wood);
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 6px 0 -2px var(--ayv-wood2);
+}
+
+.ayv .ayv-vc-balda::-webkit-scrollbar {
+    height: 8px;
+}
+
+.ayv .ayv-vc-balda::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    background: var(--ayv-wood2);
+}
+
+.ayv .ayv-vc-balda li {
+    flex: none;
+}
+
+.ayv .ayv-vc-trae {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: 64px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.ayv .ayv-vc-trae .ayv-vc-tapa {
+    width: 60px;
+    transition: transform .15s ease;
+}
+
+.ayv .ayv-vc-trae:hover .ayv-vc-tapa {
+    transform: translateY(-4px) rotate(-2deg);
+}
+
+.ayv .ayv-vc-trae .ayv-cara {
+    --ayv-cara: 28px;
+    position: absolute;
+    top: 66px;
+    right: -6px;
+    box-shadow: 0 0 0 2px var(--surface), 0 3px 8px -4px rgba(15, 58, 51, .6);
+}
+
+.ayv .ayv-vc-trae-n {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ayv .ayv-vc-nada {
+    align-self: center;
+    margin: 0;
+    padding: 0 6px 18px;
+    color: var(--ink-2);
+}
+
+/* The crate where what came back goes: the last covers peek out of it. */
+.ayv .ayv-vc-caja {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: 124px;
+    padding-top: 34px;
+}
+
+.ayv .ayv-vc-caja-dentro {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 110px;
+    height: 76px;
+    transform: translateX(-50%);
+}
+
+.ayv .ayv-vc-caja-dentro .ayv-vc-tapa {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 48px;
+    margin-left: -24px;
+    transform-origin: 50% 100%;
+}
+
+.ayv .ayv-vc-caja-dentro .ayv-vc-tapa:nth-child(1) { transform: translateX(-26px) rotate(-12deg); }
+.ayv .ayv-vc-caja-dentro .ayv-vc-tapa:nth-child(2) { transform: translateX(24px) rotate(10deg); }
+.ayv .ayv-vc-caja-dentro .ayv-vc-tapa:nth-child(3) { transform: rotate(-2deg); }
+
+.ayv .ayv-vc-caja-frente {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 124px;
+    height: 68px;
+    border-radius: 6px 6px 12px 12px;
+    background:
+        linear-gradient(transparent 46%, rgba(0, 0, 0, .12) 46%, rgba(0, 0, 0, .12) 50%, transparent 50%),
+        linear-gradient(var(--ayv-wood), var(--ayv-wood2));
+    box-shadow: var(--ayv-shadow);
+    color: #2a1d10;
+    text-align: center;
+}
+
+.ayv .ayv-vc-caja-frente b {
+    display: block;
+    font-family: var(--title);
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.ayv .ayv-vc-caja-frente span {
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+html[data-bs-theme="dark"] .ayv .ayv-vc-caja-frente {
+    color: #f3e9d6;
+}
+
+/* A cover flying to the crate. */
+.ayv .ayv-vc-vuela {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    transition: transform .55s cubic-bezier(.5, -.2, .4, 1), opacity .55s ease;
+}
+
+/* 5. The class: a card for each child, the face first. A book out peeks behind the card; one taken today stands up,
+   with a tick. A child with nothing has a plain card: nothing on it says so. */
+.ayv .ayv-vc-clase-t {
+    margin: 0;
+    font-family: var(--title);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.ayv .ayv-vc-ninos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 6px 0 0;
+    list-style: none;
+}
+
+.ayv .ayv-vc-nino {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    width: 100%;
+    min-height: 116px;
+    padding: 12px 6px 10px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring), var(--ayv-shadow);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease;
+}
+
+.ayv .ayv-vc-nino:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 2px var(--accent), var(--ayv-shadow-lift);
+}
+
+.ayv .ayv-vc-nino .ayv-cara {
+    --ayv-cara: 64px;
+}
+
+.ayv .ayv-vc-nombre {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The book they have at home, tucked behind the top corner of their card. */
+.ayv .ayv-vc-nino .ayv-vc-tapa {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    transform: rotate(8deg);
+}
+
+/* Taken today: the card turns green, the cover stands up and a tick goes on it. */
+.ayv .ayv-vc-nino.ayv-vc-hoy-si {
+    background: var(--notice-bg);
+    box-shadow: inset 0 0 0 2px var(--green2), var(--ayv-shadow);
+}
+
+.ayv .ayv-vc-nino.ayv-vc-hoy-si .ayv-vc-tapa {
+    top: 6px;
+    width: 36px;
+    transform: rotate(0);
+}
+
+.ayv .ayv-vc-visto {
+    position: absolute;
+    top: 46px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px var(--notice-bg);
+    color: #fff;
+}
+
+.ayv .ayv-vc-visto svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* A book in hand, waiting for its child: every card is a place to give it. */
+.ayv .ayv-vc-dando .ayv-vc-nino {
+    box-shadow: inset 0 0 0 2px var(--sun), var(--ayv-shadow);
+}
+
+.ayv .ayv-vc-marca {
+    animation: ayv-vc-marca .9s ease-out;
+}
+
+@keyframes ayv-vc-marca {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* 6. The book in hand: «Who takes it?» */
+.ayv .ayv-vc-mano {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    border-radius: var(--ayv-radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 2px var(--sun), var(--ayv-shadow-lift);
+}
+
+.ayv .ayv-vc-mano .ayv-vc-tapa {
+    width: 44px;
+}
+
+.ayv .ayv-vc-mano p {
+    flex: 1 1 14rem;
+    margin: 0;
+    font-size: 1.1875rem;
+}
+
+.ayv .ayv-vc-mano b {
+    font-family: var(--title);
+    font-weight: 600;
+}
+
+/* 7. A child's panel: what they have to bring back, and which book they take. Beside the class on a computer, from the
+   bottom on a phone. */
+.ayv .ayv-vc-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(15, 30, 28, .32);
+}
+
+.ayv .ayv-vc-panel {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 41;
+    display: flex;
+    flex-direction: column;
+    width: min(460px, calc(100vw - 24px));
+    overflow: hidden;
+    border-radius: var(--ayv-radius-lg);
+    background: var(--paper);
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .55), inset 0 0 0 1px var(--ayv-ring);
+}
+
+.ayv .ayv-vc-panel-cabeza {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 18px 14px 20px;
+    background: var(--surface);
+    box-shadow: 0 1px 0 var(--line);
+}
+
+.ayv .ayv-vc-panel-cabeza .ayv-cara {
+    --ayv-cara: 76px;
+}
+
+.ayv .ayv-vc-panel-cabeza h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--title);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.ayv .ayv-vc-panel-cabeza h2 span {
+    display: block;
+    color: var(--ink-2);
+    font-family: var(--text);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.ayv .ayv-vc-cerrar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper2);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.ayv .ayv-vc-cerrar svg {
+    width: 22px;
+    height: 22px;
+}
+
+.ayv .ayv-vc-panel-cuerpo {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 22px;
+    padding: 18px 20px 24px;
+    overflow-y: auto;
+}
+
+.ayv .ayv-vc-panel h3 {
+    margin: 0 0 10px;
+    font-family: var(--title);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.ayv .ayv-vc-debe {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-vc-debe li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 14px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--ayv-ring);
+}
+
+.ayv .ayv-vc-debe .ayv-vc-tapa {
+    grid-row: span 2;
+    width: 56px;
+}
+
+.ayv .ayv-vc-debe b {
+    font-family: var(--title);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ayv .ayv-vc-debe-cuando {
+    color: var(--ink-2);
+    font-size: .9375rem;
+}
+
+.ayv .ayv-vc-debe .ayv-button {
+    grid-column: 2;
+    justify-self: start;
+    min-height: 44px;
+    padding: .35rem 1rem;
+}
+
+.ayv .ayv-vc-vuelto {
+    grid-column: 2;
+    color: var(--green2);
+    font-weight: 700;
+}
+
+html[data-bs-theme="dark"] .ayv .ayv-vc-vuelto {
+    color: var(--accent);
+}
+
+.ayv .ayv-vc-pasalo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    color: var(--ink-2);
+}
+
+.ayv .ayv-vc-pasalo svg {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    color: var(--green2);
+}
+
+.ayv .ayv-vc-busca input {
+    width: 100%;
+    min-height: 52px;
+    padding: .5rem 1rem .5rem 2.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c7a6a' stroke-width='2.25' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 1rem 50% / 1.25rem no-repeat;
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring), var(--ayv-shadow);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.125rem;
+}
+
+.ayv .ayv-vc-busca input:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent), var(--ayv-shadow);
+}
+
+.ayv .ayv-vc-libros-t {
+    margin: 16px 0 8px;
+    color: var(--ink-2);
+    font-size: 1rem;
+}
+
+.ayv .ayv-vc-libros {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-vc-libro {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ayv .ayv-vc-libro .ayv-vc-tapa {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.ayv .ayv-vc-libro:hover .ayv-vc-tapa {
+    transform: translateY(-3px);
+}
+
+.ayv .ayv-vc-libro-t {
+    font-size: .9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ayv .ayv-vc-libro-n {
+    color: var(--ink-2);
+    font-size: .875rem;
+}
+
+.ayv .ayv-vc-libro[disabled] {
+    cursor: default;
+    opacity: .5;
+}
+
+.ayv .ayv-vc-espera {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--paper2);
+    font-size: 1.0625rem;
+}
+
+.ayv .ayv-vc-espera .ayv-button {
+    margin-top: 10px;
+}
+
+/* Lent: the cover lands on the face, and the panel goes by itself. */
+.ayv .ayv-vc-prestado {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    align-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+}
+
+.ayv .ayv-vc-prestado .ayv-vc-tapa {
+    width: 132px;
+    animation: ayv-vc-llega .5s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.ayv .ayv-vc-prestado p {
+    margin: 0;
+    font-family: var(--title);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+@keyframes ayv-vc-llega {
+    0% { transform: scale(.6) rotate(-8deg); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+}
+
+/* 8. What was just done, with «Undo», at the foot for a while. */
+.ayv .ayv-vc-hecho {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100vw - 24px);
+    padding: 8px 8px 8px 18px;
+    border-radius: 999px;
+    background: var(--night);
+    box-shadow: var(--ayv-shadow-lift);
+    color: #f3e9d6;
+    font-size: 1.0625rem;
+    transform: translateX(-50%);
+}
+
+.ayv .ayv-vc-hecho .ayv-vc-tapa {
+    width: 26px;
+    flex: none;
+}
+
+.ayv .ayv-vc-hecho span {
+    min-width: 0;
+}
+
+.ayv .ayv-vc-hecho button {
+    flex: none;
+    min-height: 44px;
+    padding: .35rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--sun);
+    color: #1e2b2a;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* 9. «Done»: what the class took today, each cover with its face. */
+.ayv .ayv-vc-fin {
+    display: grid;
+    gap: 18px;
+}
+
+.ayv .ayv-vc-fin h1 {
+    margin: 0;
+    font-family: var(--title);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+}
+
+.ayv .ayv-vc-fin-cifras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-vc-fin-cifras li {
+    display: grid;
+    min-width: 150px;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--ayv-ring), var(--ayv-shadow);
+}
+
+.ayv .ayv-vc-fin-cifras b {
+    font-family: var(--title);
+    font-size: 2.25rem;
+    line-height: 1.05;
+}
+
+.ayv .ayv-vc-fin-cifras span {
+    color: var(--ink-2);
+}
+
+.ayv .ayv-vc-fin-libros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 18px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-vc-fin-libros li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+
+.ayv .ayv-vc-fin-libros .ayv-vc-tapa {
+    width: 84px;
+}
+
+.ayv .ayv-vc-fin-libros .ayv-cara {
+    --ayv-cara: 34px;
+    position: absolute;
+    top: 104px;
+    right: 0;
+}
+
+.ayv .ayv-vc-fin-libros span {
+    font-weight: 700;
+}
+
+.ayv .ayv-vc-reto {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--notice-bg);
+    font-size: 1.0625rem;
+}
+
+/* 10. On a phone, in the tutor's hand: three faces a row, the field and the camera side by side, the panel from below. */
+@media (max-width: 599.98px) {
+    .ayv .ayv-vc-ninos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .ayv .ayv-vc-nino {
+        min-height: 116px;
+        padding: 12px 4px 10px;
+        border-radius: 16px;
+    }
+
+    .ayv .ayv-vc-nino .ayv-cara {
+        --ayv-cara: 60px;
+    }
+
+    .ayv .ayv-vc-nombre {
+        font-size: 1.0625rem;
+    }
+
+    .ayv .ayv-vc-visto {
+        top: 42px;
+    }
+
+    .ayv .ayv-vc-cabeza {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .ayv .ayv-vc-pasa {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .ayv .ayv-vc-botones {
+        padding-top: 4px;
+    }
+
+    .ayv .ayv-vc-botones .ayv-button-quiet {
+        display: none;
+    }
+
+    .ayv .ayv-vc-pasa input {
+        min-height: 52px;
+        font-size: 1.125rem;
+    }
+
+    .ayv .ayv-vc-traen {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ayv .ayv-vc-caja {
+        display: none;
+    }
+
+    .ayv .ayv-vc-cabeza .ayv-button {
+        padding-inline: 1rem;
+    }
+
+    .ayv .ayv-vc-panel {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: 92vh;
+        border-radius: var(--ayv-radius-lg) var(--ayv-radius-lg) 0 0;
+    }
+
+    .ayv .ayv-vc-panel-cabeza .ayv-cara {
+        --ayv-cara: 60px;
+    }
+
+    .ayv .ayv-vc-panel-cabeza h2 {
+        font-size: 1.5rem;
+    }
+
+    .ayv .ayv-vc-hecho {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        border-radius: 22px;
+        transform: none;
+    }
+
+    .ayv .ayv-vc-chapas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ayv .ayv-vc-chapas-otras {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 359.98px) {
+    .ayv .ayv-vc-ninos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ayv .ayv-vc-chapa,
+    .ayv .ayv-vc-nino,
+    .ayv .ayv-vc-trae .ayv-vc-tapa,
+    .ayv .ayv-vc-libro .ayv-vc-tapa,
+    .ayv .ayv-vc-vuela {
+        transition: none;
+    }
+
+    .ayv .ayv-vc-marca,
+    .ayv .ayv-vc-prestado .ayv-vc-tapa {
+        animation: none;
+    }
+}
+
+/* ===== The classroom shelf on the board (C): projected and touched by the children. Covers first, big: the free ones on
+   the shelf to take, the lent ones on the shelf to bring back, each with the small face of who has it. Nothing per
+   child: no counts by a name, no «what each one read». Targets of 64 px or more; seen at 1920 × 1080 and 1366 × 768. */
+.ayv.ayv-pizarra-pagina {
+    min-height: 100vh;
+    background: var(--paper);
+}
+
+.ayv .ayv-pz {
+    display: grid;
+    gap: clamp(8px, 1.4vh, 18px);
+    padding: clamp(12px, 2vh, 26px) clamp(16px, 2.4vw, 40px) clamp(14px, 2.2vh, 28px);
+}
+
+.ayv .ayv-pz-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+}
+
+.ayv .ayv-pz-cabeza h1 {
+    margin: 0 auto 0 0;
+    font-family: var(--title);
+    font-size: clamp(1.75rem, 3.6vh, 2.625rem);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.ayv .ayv-pz-cabeza .ayv-button {
+    min-height: 56px;
+}
+
+/* A shelf: its title with its sign, the covers standing on a ledge of the wood of the house. */
+.ayv .ayv-pz-balda {
+    display: grid;
+    gap: 8px;
+}
+
+.ayv .ayv-pz-balda-t {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-family: var(--title);
+    font-size: clamp(1.375rem, 2.6vh, 1.875rem);
+    font-weight: 600;
+}
+
+.ayv .ayv-pz-balda-t svg {
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    padding: .2em;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+}
+
+.ayv .ayv-pz-devolver .ayv-pz-balda-t svg {
+    background: var(--sun);
+    color: #1e2b2a;
+}
+
+.ayv .ayv-pz-libros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(96px, min(8.2vw, 12.6vh), 170px), 1fr));
+    align-items: end;
+    gap: clamp(10px, 1.2vw, 22px);
+    margin: 0;
+    padding: 6px 6px 14px;
+    border-bottom: 14px solid var(--ayv-wood);
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 8px 0 -2px var(--ayv-wood2);
+    list-style: none;
+}
+
+.ayv .ayv-pz-libro {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.ayv .ayv-pz-libro .ayv-vc-tapa {
+    border-radius: 4px 12px 12px 4px;
+    transition: transform .15s ease;
+}
+
+.ayv .ayv-pz-libro:hover .ayv-vc-tapa,
+.ayv .ayv-pz-libro:focus-visible .ayv-vc-tapa {
+    transform: translateY(-6px) rotate(-1.5deg);
+}
+
+.ayv .ayv-pz-libro-t {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(.9375rem, 1.8vh, 1.1875rem);
+    font-weight: 700;
+    line-height: 1.2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+/* The shelf to bring back, a little smaller and without titles under the covers: what matters there is the face (the
+   title is still said to a screen reader). */
+.ayv .ayv-pz-devolver .ayv-pz-libros {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(84px, min(6.6vw, 10.4vh), 136px), 1fr));
+}
+
+.ayv .ayv-pz-devolver .ayv-pz-libro-t {
+    display: none;
+}
+
+/* The face of who has it, on the corner of its cover: the child finds their book by their own face. */
+.ayv .ayv-pz-libro .ayv-cara {
+    --ayv-cara: clamp(52px, 5.4vh, 72px);
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    box-shadow: 0 0 0 4px var(--paper), 0 6px 14px -6px rgba(15, 58, 51, .6);
+}
+
+.ayv .ayv-pz-vacia {
+    margin: 0;
+    padding: 18px 6px 26px;
+    color: var(--ink-2);
+    font-size: 1.25rem;
+}
+
+/* What the child does next, over the shelf: the cover big, and the faces of the class, or the three faces to say how
+   the book was. */
+.ayv .ayv-pz-capa {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: minmax(180px, 26vw) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(18px, 3vw, 48px);
+    padding: clamp(18px, 3.2vh, 40px) clamp(18px, 3vw, 48px);
+    overflow-y: auto;
+    background: var(--paper);
+}
+
+.ayv .ayv-pz-capa > .ayv-vc-tapa {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    max-height: calc(100vh - 80px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, .15), 0 30px 50px -24px rgba(15, 58, 51, .7), inset 8px 0 0 rgba(0, 0, 0, .12);
+}
+
+.ayv .ayv-pz-capa-cuerpo {
+    display: grid;
+    align-content: start;
+    gap: clamp(14px, 2.2vh, 24px);
+}
+
+.ayv .ayv-pz-pregunta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    font-family: var(--title);
+    font-size: clamp(2rem, 5vh, 3.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.ayv .ayv-pz-oir {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sun);
+    color: #1e2b2a;
+    cursor: pointer;
+}
+
+.ayv .ayv-pz-oir svg {
+    width: 34px;
+    height: 34px;
+}
+
+.ayv .ayv-pz-caras {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(112px, 8.6vw, 150px), 1fr));
+    gap: clamp(10px, 1.2vw, 18px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-pz-quien {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 6px 10px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring), var(--ayv-shadow);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.ayv .ayv-pz-quien .ayv-cara {
+    --ayv-cara: clamp(72px, 8.4vh, 104px);
+}
+
+.ayv .ayv-pz-quien span:last-child {
+    font-size: clamp(1.125rem, 2.2vh, 1.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.ayv .ayv-pz-volver {
+    justify-self: start;
+    min-height: 64px;
+    padding-inline: 28px;
+    font-size: 1.25rem;
+}
+
+/* «¡Es tuyo!»: the cover and the face together, and the words big. */
+.ayv .ayv-pz-tuyo {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+}
+
+.ayv .ayv-pz-tuyo-caras {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.ayv .ayv-pz-tuyo .ayv-cara {
+    --ayv-cara: clamp(120px, 16vh, 180px);
+    animation: ayv-pz-salta .6s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+.ayv .ayv-pz-tuyo-nombre {
+    font-family: var(--title);
+    font-size: clamp(2rem, 5vh, 3.25rem);
+    font-weight: 600;
+}
+
+.ayv .ayv-pz-tuyo p {
+    margin: 0;
+    font-family: var(--title);
+    font-size: clamp(3rem, 8vh, 5.5rem);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--green);
+}
+
+html[data-bs-theme="dark"] .ayv .ayv-pz-tuyo p {
+    color: var(--accent);
+}
+
+@keyframes ayv-pz-salta {
+    0% { transform: scale(.4); }
+    100% { transform: none; }
+}
+
+/* How was it: three faces to touch, each with its words, said aloud. */
+.ayv .ayv-pz-notas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.6vw, 24px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-pz-nota {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: clamp(16px, 2.4vh, 28px) 10px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 2px var(--ayv-ring), var(--ayv-shadow);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.ayv .ayv-pz-nota svg {
+    width: clamp(110px, 15vh, 170px);
+    height: auto;
+}
+
+.ayv .ayv-pz-nota span {
+    font-family: var(--title);
+    font-size: clamp(1.5rem, 3.4vh, 2.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.ayv .ayv-pz-nota[aria-pressed="true"] {
+    background: var(--notice-bg);
+    box-shadow: inset 0 0 0 4px var(--green2), var(--ayv-shadow-lift);
+}
+
+.ayv .ayv-pz-otras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ayv .ayv-pz-otras .ayv-button {
+    min-height: 64px;
+    padding-inline: 26px;
+    font-size: 1.1875rem;
+}
+
+/* On a narrow board or a phone held by the tutor: the cover small on top. */
+@media (max-width: 899.98px) {
+    .ayv .ayv-pz-capa {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ayv .ayv-pz-capa > .ayv-vc-tapa {
+        position: relative;
+        width: clamp(110px, 30vw, 160px);
+    }
+
+    .ayv .ayv-pz-notas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ayv .ayv-pz-nota {
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: start;
+        align-items: center;
+        text-align: left;
+    }
+
+    .ayv .ayv-pz-nota svg {
+        width: 84px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ayv .ayv-pz-libro .ayv-vc-tapa {
+        transition: none;
+    }
+
+    .ayv .ayv-pz-tuyo .ayv-cara {
+        animation: none;
+    }
+}
+
+/* ===== A box for each class (B): which classes and how many books; the boxes, each a crate with its covers, a book
+   changed for another of its corner or taken out; the list to take them from the shelves in one walk, printed; and all
+   of them sent. For the library, on a computer. */
+.ayv .ayv-cj {
+    display: grid;
+    gap: 22px;
+}
+
+.ayv .ayv-cj h1 {
+    margin: 0;
+    font-family: var(--title);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+}
+
+.ayv .ayv-cj-lead {
+    margin: -12px 0 0;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+}
+
+.ayv .ayv-cj-paso {
+    display: grid;
+    gap: 12px;
+}
+
+.ayv .ayv-cj-paso h2 {
+    margin: 0;
+    font-family: var(--title);
+    font-size: 1.375rem;
+    font-weight: 600;
+}
+
+/* Which classes: a chapa each, the flower ones marked to start with; what each has now, under its name. */
+.ayv .ayv-cj-chapas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ayv .ayv-cj-chapa {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    align-content: start;
+    gap: 2px;
+    min-height: 92px;
+    padding: 14px 16px 12px 52px;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring), var(--ayv-shadow);
+    cursor: pointer;
+}
+
+.ayv .ayv-cj-chapa input {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--green);
+}
+
+.ayv .ayv-cj-chapa b {
+    font-family: var(--title);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.ayv .ayv-cj-chapa span {
+    color: var(--ink-2);
+    font-size: .9375rem;
+    line-height: 1.3;
+}
+
+.ayv .ayv-cj-chapa.ayv-cj-elegida {
+    background: var(--notice-bg);
+    box-shadow: inset 0 0 0 2px var(--green2), var(--ayv-shadow);
+}
+
+.ayv .ayv-cj-chapa.ayv-cj-tiene span:last-child {
+    color: var(--green);
+    font-weight: 700;
+}
+
+html[data-bs-theme="dark"] .ayv .ayv-cj-chapa.ayv-cj-tiene span:last-child {
+    color: var(--accent);
+}
+
+/* How many: three chapas, one chosen. */
+.ayv .ayv-cj-tamanos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ayv .ayv-cj-tamano {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 96px;
+    min-height: 64px;
+    padding: 6px 18px;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring), var(--ayv-shadow);
+    cursor: pointer;
+}
+
+.ayv .ayv-cj-tamano input {
+    position: absolute;
+    opacity: 0;
+}
+
+.ayv .ayv-cj-tamano b {
+    font-family: var(--title);
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.ayv .ayv-cj-tamano span {
+    color: var(--ink-2);
+    font-size: .875rem;
+}
+
+.ayv .ayv-cj-tamano.ayv-cj-elegida {
+    background: var(--green);
+    box-shadow: var(--ayv-shadow-button);
+    color: #fff;
+}
+
+.ayv .ayv-cj-tamano.ayv-cj-elegida span {
+    color: #fff;
+}
+
+.ayv .ayv-cj-tamano:focus-within {
+    outline: 3px solid var(--sun);
+    outline-offset: 3px;
+}
+
+.ayv .ayv-cj-preparar {
+    justify-self: start;
+    min-height: 56px;
+    padding-inline: 28px;
+    font-size: 1.125rem;
+}
+
+/* The boxes: a bar with what there is and the two steps left, and each box a crate. */
+.ayv .ayv-cj-barra {
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    border-radius: var(--ayv-radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--ayv-ring), var(--ayv-shadow-lift);
+}
+
+.ayv .ayv-cj-barra p {
+    flex: 1 1 16rem;
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.ayv .ayv-cj-barra b {
+    font-family: var(--title);
+}
+
+.ayv .ayv-cj-cajas {
+    display: grid;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-cj-caja {
+    overflow: hidden;
+    border-radius: 10px 10px 18px 18px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--ayv-ring), var(--ayv-shadow);
+}
+
+/* The front of the crate, in the wood of the house: its number big, the class, how many and from which corners. */
+.ayv .ayv-cj-frente {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 12px 18px;
+    background:
+        linear-gradient(transparent 48%, rgba(0, 0, 0, .1) 48%, rgba(0, 0, 0, .1) 52%, transparent 52%),
+        linear-gradient(var(--ayv-wood), var(--ayv-wood2));
+    color: #2a1d10;
+}
+
+html[data-bs-theme="dark"] .ayv .ayv-cj-frente {
+    color: #f3e9d6;
+}
+
+.ayv .ayv-cj-numero {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 3px currentColor;
+    color: var(--ink);
+    font-family: var(--title);
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.ayv .ayv-cj-frente h3 {
+    margin: 0;
+    font-family: var(--title);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.ayv .ayv-cj-rincones {
+    grid-column: 2;
+    margin: 0;
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+.ayv .ayv-cj-cuantos {
+    grid-row: span 2;
+    font-family: var(--title);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.ayv .ayv-cj-libros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 14px 12px;
+    margin: 0;
+    padding: 16px 18px 6px;
+    list-style: none;
+}
+
+.ayv .ayv-cj-libro {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ayv .ayv-cj-libro-t {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: .8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+/* Its corner, a dot of its colour and its name: never the colour alone. */
+.ayv .ayv-cj-rincon {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink-2);
+    font-size: .75rem;
+    line-height: 1.2;
+}
+
+.ayv .ayv-cj-rincon::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ayv-cj-color, var(--green2));
+}
+
+.ayv .ayv-cj-libro[aria-expanded="true"] .ayv-vc-tapa {
+    outline: 3px solid var(--sun);
+    outline-offset: 2px;
+}
+
+.ayv .ayv-cj-nuevo .ayv-vc-tapa {
+    animation: ayv-cj-entra .45s ease-out;
+}
+
+@keyframes ayv-cj-entra {
+    0% { transform: scale(.7); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+}
+
+/* The menu of a book: change it for another of its corner, or take it out. */
+.ayv .ayv-cj-menu {
+    position: absolute;
+    z-index: 20;
+    display: grid;
+    gap: 8px;
+    width: 260px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--ayv-ring), var(--ayv-shadow-lift);
+}
+
+.ayv .ayv-cj-menu p {
+    margin: 0;
+    font-family: var(--title);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ayv .ayv-cj-menu .ayv-button {
+    justify-content: flex-start;
+    min-height: 44px;
+    text-align: left;
+}
+
+.ayv .ayv-cj-menu .ayv-cj-dice {
+    font-family: var(--text);
+    font-weight: 400;
+    color: var(--ink-2);
+    font-size: .9375rem;
+}
+
+.ayv .ayv-cj-menu .ayv-cj-dice:empty {
+    display: none;
+}
+
+.ayv .ayv-cj-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 6px 18px 16px;
+}
+
+.ayv .ayv-cj-busca {
+    position: relative;
+    flex: 1 1 18rem;
+}
+
+.ayv .ayv-cj-busca input {
+    width: 100%;
+    min-height: 48px;
+    padding: .4rem 1rem .4rem 2.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c7a6a' stroke-width='2.25' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") .9rem 50% / 1.15rem no-repeat;
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring);
+    color: var(--ink);
+    font: inherit;
+}
+
+.ayv .ayv-cj-encontrados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-cj-encontrados button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 12px 4px 4px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--paper2);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ayv .ayv-cj-encontrados .ayv-vc-tapa {
+    width: 26px;
+}
+
+.ayv .ayv-cj-hecho {
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--notice-bg);
+    font-size: 1.125rem;
+}
+
+/* The list to take them from the shelves: in the order of the shelf, the box of each; on paper, A4. */
+.ayv .ayv-cj-lista {
+    display: grid;
+    gap: 16px;
+}
+
+.ayv .ayv-cj-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-cj-leyenda li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+}
+
+.ayv .ayv-cj-n {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px currentColor;
+    font-family: var(--title);
+    font-weight: 600;
+}
+
+.ayv .ayv-cj-filas {
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2 22rem;
+    column-gap: 36px;
+}
+
+.ayv .ayv-cj-fila {
+    display: grid;
+    grid-template-columns: 22px 7.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--line);
+    break-inside: avoid;
+}
+
+.ayv .ayv-cj-marca {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--ink-2);
+    border-radius: 4px;
+}
+
+.ayv .ayv-cj-tejuelo {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+@media print {
+    .ayv .ayv-top,
+    .ayv .ayv-foot,
+    .ayv .ayv-page-end,
+    .ayv .ayv-cj-noimprimir {
+        display: none !important;
+    }
+
+    .ayv .ayv-cj-fila {
+        padding: 3px 0;
+        font-size: 10.5pt;
+    }
+
+    .ayv .ayv-cj-filas {
+        columns: 2;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .ayv .ayv-cj-barra {
+        position: static;
+    }
+
+    .ayv .ayv-cj-frente {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .ayv .ayv-cj-cuantos {
+        grid-row: auto;
+        grid-column: 2;
+    }
+
+    .ayv .ayv-cj-libros {
+        grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ayv .ayv-cj-nuevo .ayv-vc-tapa {
+        animation: none;
+    }
+}
+
+.ayv .ayv-cj-paso {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ayv .ayv-cj-paso legend {
+    margin: 0 0 12px;
+    padding: 0;
+}

@@ -52,6 +52,30 @@
             return answer.data;
         });
     };
+    // The desk's sounds: short, made here, the same on every machine: ok, look or no.
+    var toneAudio = null;
+    window.ayvTone = function(kind) {
+        try {
+            toneAudio = toneAudio || new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            return;
+        }
+        var plan = {ok: [[1320, 0, 0.07]], look: [[660, 0, 0.09], [880, 0.11, 0.09]], no: [[220, 0, 0.22], [233, 0, 0.22]]};
+        (plan[kind] || []).forEach(function(note) {
+            var osc = toneAudio.createOscillator();
+            var gain = toneAudio.createGain();
+            var start = toneAudio.currentTime + note[1];
+            osc.frequency.value = note[0];
+            osc.type = kind === 'no' ? 'square' : 'sine';
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(kind === 'no' ? 0.08 : 0.15, start + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + note[2]);
+            osc.connect(gain);
+            gain.connect(toneAudio.destination);
+            osc.start(start);
+            osc.stop(start + note[2] + 0.02);
+        });
+    };
     // A screen whose answers come in many shapes (the desk, adding books): its function gives them in JSON. What a screen
     // leaves empty is not sent, so the function takes its own default; an error the screen should say comes in «error».
     window.ayvServiceJson = function(address, args) {

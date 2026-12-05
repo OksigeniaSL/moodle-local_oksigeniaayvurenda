@@ -1,0 +1,74 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_oksigeniaayvurenda/shelf_board
+
+    The shelf of a classroom on the board, touched by the children: the covers first, big; the free ones on the shelf to
+    take, the lent ones on the shelf to bring back, each with the small face of who has it. A free cover asks «Who are
+    you?» with the faces of the class, and a face makes it theirs; a lent cover comes home and asks how it was, with
+    three faces. Nothing per child: what each one read stays in the tutor's view. Without app/pizarra.js the covers are
+    forms that go to the same page.
+
+    Example context (json):
+    {
+        "heading": "La estantería de 1.º C", "tutorurl": "#", "tutorlabel": "Vista del tutor", "fulllabel": "Pantalla completa",
+        "action": "#", "sesskey": "abc", "takelabel": "Para llevarte", "backlabel": "Para devolver",
+        "free": [{"itemid": 1, "title": "El faro dormido", "cover": null, "colour": 1, "label": "Llevarte «El faro dormido»"}],
+        "hasfree": true, "nonefree": "Hoy no queda ninguno: todos están en casa.",
+        "lent": [{"itemid": 2, "title": "La isla de la hamaca", "cover": null, "colour": 3, "face": {"initial": "C"},
+            "label": "Devolver «La isla de la hamaca»"}],
+        "haslent": true
+    }
+}}
+<section class="ayv-pz" id="ayv-pz" aria-labelledby="ayv-pz-t">
+    <div class="ayv-pz-cabeza">
+        <h1 id="ayv-pz-t">{{heading}}</h1>
+        <button type="button" class="ayv-button ayv-button-quiet" id="ayv-pz-completa" hidden>{{fulllabel}}</button>
+        <a class="ayv-button ayv-button-quiet" href="{{tutorurl}}">{{tutorlabel}}</a>
+    </div>
+    <section class="ayv-pz-balda ayv-pz-llevar" aria-labelledby="ayv-pz-llevar-t">
+        <h2 class="ayv-pz-balda-t" id="ayv-pz-llevar-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{{takelabel}}</h2>
+        {{#hasfree}}
+        <ul class="ayv-pz-libros">
+            {{#free}}
+            <li><form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{itemid}}">
+                <button type="submit" class="ayv-pz-libro" name="do" value="lend" data-item="{{itemid}}">
+                    <span class="ayv-vc-tapa" aria-hidden="true">{{#cover}}<img src="{{cover}}" alt="">{{/cover}}{{^cover}}<span class="ayv-cover ayv-cover-{{colour}}"><span class="ayv-cover-title">{{title}}</span></span>{{/cover}}</span>
+                    <span class="ayv-sr ayv-pz-verbo">{{label}} </span><span class="ayv-pz-libro-t">{{title}}</span>
+                </button></form></li>
+            {{/free}}
+        </ul>
+        {{/hasfree}}
+        {{^hasfree}}<p class="ayv-pz-vacia">{{nonefree}}</p>{{/hasfree}}
+    </section>
+    {{#haslent}}
+    <section class="ayv-pz-balda ayv-pz-devolver" aria-labelledby="ayv-pz-devolver-t">
+        <h2 class="ayv-pz-balda-t" id="ayv-pz-devolver-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>{{backlabel}}</h2>
+        <ul class="ayv-pz-libros">
+            {{#lent}}
+            <li><form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{itemid}}">
+                <button type="submit" class="ayv-pz-libro" name="do" value="back" data-item="{{itemid}}" data-lent="1" data-reader="{{reader}}">
+                    <span class="ayv-vc-tapa" aria-hidden="true">{{#cover}}<img src="{{cover}}" alt="">{{/cover}}{{^cover}}<span class="ayv-cover ayv-cover-{{colour}}"><span class="ayv-cover-title">{{title}}</span></span>{{/cover}}</span>
+                    {{#face}}<span class="ayv-cara" aria-hidden="true">{{#photo}}<img src="{{photo}}" alt="">{{/photo}}{{^photo}}{{initial}}{{/photo}}</span>{{/face}}
+                    <span class="ayv-sr ayv-pz-verbo">{{label}} </span><span class="ayv-pz-libro-t">{{title}}</span>
+                </button></form></li>
+            {{/lent}}
+        </ul>
+    </section>
+    {{/haslent}}
+</section>
+<div id="ayv-pz-capa"></div>

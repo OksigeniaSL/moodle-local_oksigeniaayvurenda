@@ -68,6 +68,9 @@ final class desk {
     /** @var bool Whoever is at it keeps this library only: its own books and, in a classroom, the readers of its groups. */
     private bool $own;
 
+    /** @var string[]|null A tutor who brings their class: only these groups' readers, and this library's books. */
+    private ?array $groups;
+
     /** @var int */
     private int $now;
 
@@ -93,11 +96,13 @@ final class desk {
      * @param int $staffid
      * @param int|null $now
      * @param bool $own Whoever is at it keeps only this library (keepers::is), not the centre's.
+     * @param string[]|null $groups A tutor who brings their class (classvisit::tutor_groups): only these groups' readers.
      */
-    public function __construct(\stdClass $library, int $staffid, ?int $now = null, bool $own = false) {
+    public function __construct(\stdClass $library, int $staffid, ?int $now = null, bool $own = false, ?array $groups = null) {
         $this->library = $library;
         $this->staffid = $staffid;
         $this->own = $own;
+        $this->groups = $groups === null ? null : array_values(array_map('strval', $groups));
         $this->now = $now ?? time();
         $this->tz = zones::of($library);
     }
@@ -166,7 +171,7 @@ final class desk {
             return $this->answer('unknown', 'no', 'deskunknown', $code);
         }
         $item = self::by_code('item', 'barcode', (int) $this->library->entityid, $code);
-        if ($item && $this->own && (int) $item->libraryid !== (int) $this->library->id) {
+        if ($item && $this->narrow() && (int) $item->libraryid !== (int) $this->library->id) {
             return $this->answer('unknown', 'no', 'deskotherlibrary', $this->title($item));
         }
         if ($item) {
@@ -194,6 +199,10 @@ final class desk {
                 }
             }
             if ($open || $item->status === 'onloan') {
+                // A tutor brings back what their class has; what someone else has, the library.
+                if ($open && $this->groups !== null && !$this->allowed((int) $open->readerid)) {
+                    return $this->answer('unknown', 'no', 'deskclassother', $this->title($item));
+                }
                 return $this->give_back($item, $open, $readerid);
             }
             // A loan on paper of this record took another copy: this is the one that went.
@@ -867,7 +876,8 @@ final class desk {
                FROM {' . self::T . 'loan} l
                JOIN {' . self::T . 'item} i ON i.id = l.itemid
                JOIN {' . self::T . 'record} r ON r.id = i.recordid
-              WHERE l.readerid = :readerid AND l.timereturned IS NULL' . ($this->own ? ' AND l.libraryid = :libraryid' : '') . '
+              WHERE l.readerid = :readerid AND l.timereturned IS NULL'
+                . ($this->narrow() ? ' AND l.libraryid = :libraryid' : '') . '
            ORDER BY l.timedue, l.id',
             ['readerid' => $readerid, 'libraryid' => $this->library->id]
         );
@@ -900,7 +910,7 @@ final class desk {
             ];
         }
         // Whoever keeps one library only sees what waits for the reader there.
-        $holds = $this->own ? [] : holds::of_reader($readerid, $this->now);
+        $holds = $this->narrow() ? [] : holds::of_reader($readerid, $this->now);
         // At a textbook bank, the set of their grade: what is still to give, and the contract for the family.
         $set = bank::is($this->library) ? bank::of_reader($this->library, $readerid, $this->now) : null;
         if ($set) {
@@ -1717,32 +1727,53 @@ final class desk {
      */
     private function loan(int $loanid): \stdClass {
         global $DB;
-        return $DB->get_record_sql(
+        $loan = $DB->get_record_sql(
             'SELECT l.*
                FROM {' . self::T . 'loan} l
                JOIN {' . self::T . 'library} b ON b.id = l.libraryid
-              WHERE l.id = :id AND b.entityid = :entityid' . ($this->own ? ' AND l.libraryid = :libraryid' : ''),
+              WHERE l.id = :id AND b.entityid = :entityid' . ($this->narrow() ? ' AND l.libraryid = :libraryid' : ''),
             ['id' => $loanid, 'entityid' => $this->library->entityid, 'libraryid' => $this->library->id],
             MUST_EXIST
         );
+        // A tutor with their class touches only their children's loans.
+        if ($this->groups !== null && !$this->allowed((int) $loan->readerid)) {
+            throw new \moodle_exception('deskclassother', 'local_oksigeniaayvurenda', '', '');
+        }
+        return $loan;
+    }
+
+    /**
+     * Whether the desk sees only this library: whoever keeps it alone, or a tutor who brings their class.
+     *
+     * @return bool
+     */
+    private function narrow(): bool {
+        return $this->own || $this->groups !== null;
     }
 
     /**
      * Whether a reader may be served here: at any desk of the centre, anyone; by whoever keeps a classroom library, only
-     * the readers of its groups this year.
+     * the readers of its groups this year; by a tutor who brings their class, only the children of their groups.
      *
      * @param int $readerid
      * @return bool
      */
     public function allowed(int $readerid): bool {
         global $DB;
-        if (!$this->own) {
+        if ($this->groups !== null) {
+            // A tutor with their class: those children, and nobody without a group.
+            $groups = $this->groups;
+            if (!$groups) {
+                return false;
+            }
+        } else if (!$this->own) {
             return true;
-        }
-        $settings = json_decode((string) ($this->library->settings ?? ''), true) ?: [];
-        $groups = array_values(array_filter((array) ($settings['groups'] ?? []), 'is_string'));
-        if (!$groups) {
-            return true;
+        } else {
+            $settings = json_decode((string) ($this->library->settings ?? ''), true) ?: [];
+            $groups = array_values(array_filter((array) ($settings['groups'] ?? []), 'is_string'));
+            if (!$groups) {
+                return true;
+            }
         }
         [$in, $params] = $DB->get_in_or_equal($groups, SQL_PARAMS_NAMED);
         return $DB->record_exists_sql(

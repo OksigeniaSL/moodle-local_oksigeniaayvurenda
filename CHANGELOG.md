@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.17.0 (2026-12-05)
+
+- **«A class comes»**: the desk when a whole class comes to the library, from the desk's button or, for its tutor, from
+  «My class». The class as faces (the photo of the account, or a bichito of their own) with what each child has out and
+  what they took today; what they bring back goes home by its label or by touching its cover, without choosing anyone;
+  whoever takes a book, by its label or by touching their face, or their face first and then the book, with the books
+  children of their course took most in other years at hand. The loans follow the library's rules, «Undo» stays a few
+  seconds, and the end says what the class took and how its challenge goes. A tutor lends there to the children of
+  their own groups only, brings back only what they have, and nothing else of the desk; a centre can say its tutors do
+  not lend, in «How your library works».
+- **A box for each class, in one step** (from «Boxes»): the classes (the first two courses of the youngest come marked)
+  and 20, 25 or 30 books each. Each class gets its classroom shelf if it had none, and a box with books that children of
+  its course took home in other years, then those of the course beside it, from as many corners as there are, never one
+  title in two boxes nor what the class had before this year; back by the end of the term. A book is changed for another
+  of its corner, taken out or added by its title; the list to take them from the shelves goes in the order of the shelf,
+  with the number of each box, to print; and «Send the boxes» puts them on the classroom shelves.
+- **The classroom shelf on the whiteboard**: the free covers first, to take; a cover, then «Who are you?» with the faces
+  of the class, a touch and «It's yours!»; the lent ones with the face of who has them, and «How was the book?» with three
+  faces that speak, in the child's words. Nothing on the whiteboard says anything about one child. The herald of the
+  centre asks and a child answers, with the art package 0.1.77.
+- **36 bichitos, each of its colour**, and nobody in a class with the same one: each child keeps theirs, given the first
+  time their class is shown with faces. The printed cards take the child's own.
+- The desk's sounds are shared with «A class comes».
+
 ## 1.16.0 (2026-12-05)
 
 - **The class challenges of the youngest can be met.** In the classes that play with the flower, «Corners» asks for

@@ -187,6 +187,11 @@ foreach (
 ) {
     $data[$key] = $str($key);
 }
+// A box for each class, in one step: where the centre has classes.
+if (!\local_oksigeniaayvurenda\local\skins::no_classes((int) $library->entityid) && $library->kind !== 'classroom') {
+    $nav[] = ['url' => (new moodle_url('/local/oksigeniaayvurenda/classboxes.php', ['library' => $library->slug]))->out(false),
+        'label' => $str('classboxesheading')];
+}
 shell::output(
     $str('lotstitle'),
     $OUTPUT->render_from_template('local_oksigeniaayvurenda/lots', $data),

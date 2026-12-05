@@ -221,6 +221,13 @@ if ($help) {
     $tools['html'] = '<div class="ayv-tools"><button type="button" class="ayv-toggle" id="ayv-camera-open" hidden>' .
         s($str('camerabutton')) . '</button></div>';
 }
+// The button of «A class comes»: the class as faces, for the hour of the library of a whole class.
+$classlink = !$help && \local_oksigeniaayvurenda\local\classvisit::takes($library)
+    && \local_oksigeniaayvurenda\local\classvisit::groups($library, (int) $USER->id) ? '<p class="ayv-more ayv-desk-class">'
+    . '<a class="ayv-button ayv-button-quiet" href="' . (new moodle_url(
+        '/local/oksigeniaayvurenda/classvisit.php',
+        ['library' => $library->slug]
+    ))->out() . '">' . s($str('deskclassbutton')) . '</a></p>' : '';
 $main = $foldednote . '<section class="ayv-desk" aria-labelledby="ayv-desk-title">
 <h1 id="ayv-desk-title" class="ayv-sr">' . s($str('desktitle')) . '</h1>
 <form id="ayv-scan" class="ayv-scan" autocomplete="off" data-oks-anchor="desk.code">
@@ -228,7 +235,7 @@ $main = $foldednote . '<section class="ayv-desk" aria-labelledby="ayv-desk-title
     <input id="ayv-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
         autofocus maxlength="200">
 </form>
-' . $tools['html'] . $start . '
+' . $classlink . $tools['html'] . $start . '
 <div id="ayv-reader" class="ayv-reader" data-oks-anchor="desk.reader" hidden></div>
 <ul id="ayv-today" class="ayv-today">' . $cards . '</ul>
 <ol id="ayv-log" class="ayv-log" aria-live="polite" data-empty="' . s($str('desklogempty')) . '"></ol>

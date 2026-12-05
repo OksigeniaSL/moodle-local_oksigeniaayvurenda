@@ -82,11 +82,12 @@ final class shelf {
     }
 
     /**
-     * The children of its groups this year, by group and name, with how many books of the shelf they have.
+     * The children of its groups this year, by group and name, with how many books of the shelf they have and their
+     * face: the photo of their account, or a bichito of their own in the class.
      *
      * @param \stdClass $library
      * @param int|null $now
-     * @return array[] id, name, group, has.
+     * @return array[] id, name, firstname, group, has, photo, initial.
      */
     public static function children(\stdClass $library, ?int $now = null): array {
         global $DB;
@@ -97,23 +98,29 @@ final class shelf {
         $year = years::around((int) $library->entityid, $now ?? time());
         [$in, $params] = $DB->get_in_or_equal($groups, SQL_PARAMS_NAMED);
         $rows = $DB->get_records_sql(
-            "SELECT r.id, r.userid, r.firstname, r.lastname, r.cardcode, MIN(m.groupname) AS groupname,
+            "SELECT r.id, r.entityid, r.userid, r.firstname, r.lastname, r.cardcode, r.creature, MIN(m.groupname) AS groupname,
                     (SELECT COUNT(1) FROM {" . self::T . "loan} l
                       WHERE l.readerid = r.id AND l.libraryid = :libraryid AND l.timereturned IS NULL) AS has
                FROM {" . self::T . "member} m
                JOIN {" . self::T . "reader} r ON r.id = m.readerid
               WHERE m.yearid = :yearid AND m.groupname $in AND r.status = 'active'
-           GROUP BY r.id, r.userid, r.firstname, r.lastname, r.cardcode",
+           GROUP BY r.id, r.entityid, r.userid, r.firstname, r.lastname, r.cardcode, r.creature",
             $params + ['libraryid' => $library->id, 'yearid' => $year->id]
         );
         // The same in Moodle 4.5 and 5.3, where user_get_users_by_id() is deprecated.
         $users = $DB->get_records_list('user', 'id', array_values(array_filter(array_map(fn($r) => (int) $r->userid, $rows))));
+        // Theirs alone in the shelf's classes, and the same every day: a child of six finds it on the whiteboard.
+        $kept = $rows && profile::creatures_on((int) $library->entityid) ? creatures::give((int) $year->id, $groups) : [];
         $children = [];
         foreach ($rows as $row) {
             $user = $row->userid ? ($users[$row->userid] ?? null) : null;
             $name = $user ? fullname($user) : trim($row->firstname . ' ' . $row->lastname);
-            $children[] = ['id' => (int) $row->id, 'name' => $name !== '' ? $name : $row->cardcode,
-                'group' => (string) $row->groupname, 'has' => (int) $row->has];
+            $name = $name !== '' ? $name : $row->cardcode;
+            $first = trim((string) ($user ? $user->firstname : $row->firstname));
+            $row->creature = $kept[(int) $row->id] ?? $row->creature;
+            $children[] = ['id' => (int) $row->id, 'name' => $name, 'firstname' => $first !== '' ? $first : $name,
+                'group' => (string) $row->groupname, 'has' => (int) $row->has, 'photo' => profile::photo($row, $user),
+                'initial' => profile::initial($first !== '' ? $first : $name)];
         }
         usort($children, fn($a, $b) => group_order::compare(
             (string) $a['group'],
@@ -126,7 +133,7 @@ final class shelf {
      * The books of the shelf: free first, then lent with whom.
      *
      * @param \stdClass $library
-     * @return array[] itemid, recordid, title, cover, colour, lent (name of the child), loanid.
+     * @return array[] itemid, recordid, title, cover, colour, lent (name of the child), loanid, readerid (who has it).
      */
     public static function books(\stdClass $library): array {
         global $DB;
@@ -151,6 +158,7 @@ final class shelf {
                 'colour' => (int) $row->recordid % 6,
                 'lent' => $row->loanid ? $desk->reader((int) $row->readerid)['name'] : '',
                 'loanid' => (int) $row->loanid,
+                'readerid' => (int) $row->readerid,
             ];
         }
         usort($books, fn($a, $b) => [$a['lent'] !== '', $a['title']] <=> [$b['lent'] !== '', $b['title']]);

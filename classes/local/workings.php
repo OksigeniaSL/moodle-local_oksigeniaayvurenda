@@ -48,7 +48,8 @@ final class workings {
     private const SPINES = ['rule' => 'green', 'door' => 'coral', 'lights' => 'sun', 'route' => 'green2', 'postcard' => 'coral',
         'diploma' => 'sun', 'booklet' => 'sun', 'forlittle' => 'green2', 'familyloans' => 'green', 'sign' => 'coral',
         'challenges' => 'sun',
-        'card' => 'green2', 'history' => 'green', 'photos' => 'coral', 'skin' => 'night', 'name' => 'green', 'year' => 'coral',
+        'card' => 'green2', 'history' => 'green', 'photos' => 'coral', 'tutorslend' => 'green2',
+        'skin' => 'night', 'name' => 'green', 'year' => 'coral',
         'classification' => 'sun', 'letter' => 'green2', 'zone' => 'night'];
 
     /**
@@ -172,7 +173,7 @@ final class workings {
                 $data[$key] = clean_param($set[$key], $key === 'timezone' ? PARAM_TIMEZONE : PARAM_ALPHA);
             }
         }
-        foreach (['historyyears', 'controlletter', 'photos'] as $key) {
+        foreach (['historyyears', 'controlletter', 'photos', 'tutorslend'] as $key) {
             if (isset($set[$key])) {
                 $data[$key] = (int) $set[$key];
             }
@@ -190,7 +191,8 @@ final class workings {
             libraries::update_entity($entityid, $data);
         }
         $anchors = ['skin' => 'skin', 'reviewsign' => 'sign', 'classification' => 'classification', 'timezone' => 'zone',
-            'historyyears' => 'history', 'controlletter' => 'letter', 'photos' => 'photos', 'name' => 'name',
+            'historyyears' => 'history', 'controlletter' => 'letter', 'photos' => 'photos', 'tutorslend' => 'tutorslend',
+            'name' => 'name',
             'yearstart' => 'year'];
         return 'ayv-hiw-' . ($anchors[array_key_first($data) ?? ''] ?? 'top');
     }
@@ -553,6 +555,14 @@ final class workings {
                 $str('hiwphotoslight'),
                 $photos
             )], 'note' => '']]);
+        // Where there are classes: whether the tutor who brings theirs lends to it at the desk.
+        if (!skins::no_classes($entityid)) {
+            $tutors = classvisit::tutors_lend($entityid);
+            $voice[] = $phrase('tutorslend', 'tutorslend', $str('hiwspinetutorslend'), $tutors
+                ? $str('hiwtutorslendon', $b($str('hiwtutorslendbold'))) : $str('hiwtutorslendoff'), ['lights' => ['list' => [
+                    $chip('set[tutorslend]', $tutors ? '0' : '1', $str('hiwtutorslendlight'), $tutors),
+                ], 'note' => '']]);
+        }
 
         // The house: the kind of centre, its name, the year, the classification, the letter, the clock.
         $house = [];
