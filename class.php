@@ -119,13 +119,17 @@ foreach ($shown as $i => $group) {
     // Once met, the tutor may start another one this term (JV-D5).
     $choices = challenges::choices($challenge);
     $planted = challenges::garden($entityid, $group, $now);
-    // How many steps each challenge would have for this class: «everyone» is its readers this year.
-    $steps = ['corners' => challenges::KINDS['corners'], 'notes' => challenges::KINDS['notes'],
-        'everyone' => max(1, $DB->count_records_select(
-            'local_oksigeniaayvurenda_member',
-            'yearid = :yearid AND groupname = :groupname',
-            ['yearid' => $year->id, 'groupname' => $group]
-        ))];
+    // How many steps each challenge would have for this class: «everyone» is its readers this year; the flower's corners
+    // and counting are their own.
+    $flower = $challenge ? !empty($challenge->flower) : challenges::flower($entityid, (int) $year->id, $group);
+    $steps = ['everyone' => max(1, $DB->count_records_select(
+        'local_oksigeniaayvurenda_member',
+        'yearid = :yearid AND groupname = :groupname',
+        ['yearid' => $year->id, 'groupname' => $group]
+    ))];
+    foreach (['corners', 'notes'] as $each) {
+        $steps[$each] = challenges::target($each, $entityid, $steps['everyone'], $flower);
+    }
     $garden = array_map(
         fn($p) => ['label' => $str('challengeplanted', $p['term']) . ', ' . $str('challengekind' . $p['kind'])],
         $planted
@@ -174,12 +178,8 @@ foreach ($shown as $i => $group) {
             'checked' => !$choices['again'] && $k['checked'],
             'off' => $k['value'] === 'off',
             'label' => $k['value'] === 'off' ? $str('challengecardoff') : $k['label'],
-            'phrase' => match ($k['value']) {
-                'corners' => $str('challengecorners', challenges::KINDS['corners']),
-                'notes' => $str('challengenotes', challenges::KINDS['notes']),
-                'everyone' => $str('challengeeveryone'),
-                default => $str('challengecardoffphrase'),
-            },
+            'phrase' => $k['value'] === 'off' ? $str('challengecardoffphrase')
+                : challenges::phrase($k['value'], $steps[$k['value']], $flower),
             'steps' => $k['value'] === 'off' ? null : ['progresslabel' => $str('challengecardsteps', $steps[$k['value']]),
                 'marks' => challenges::garland(0, $steps[$k['value']])],
         ]), $choices['kinds']),

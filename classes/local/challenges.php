@@ -47,6 +47,12 @@ final class challenges {
     /** @var int The terms that began before 5 December 2026 keep the turn they had: no class sees its challenge change. */
     private const FLOWER_FROM = 1796428800;
 
+    /**
+     * @var int The corners a class of the flower looks for: picture books fall in one or two, and six could not be met
+     *     (classes of six- and seven-year-olds, three months into a year: two corners of six).
+     */
+    public const FLOWER_CORNERS = 3;
+
     /** @var int How long the herald celebrates a challenge met: two weeks. */
     public const CHEER = 14 * DAYSECS;
 
@@ -292,7 +298,8 @@ final class challenges {
      */
     public static function march(\stdClass $challenge, bool $bold = false): string {
         $done = (int) $challenge->done;
-        return get_string('boardmarch' . $challenge->kind, 'local_oksigeniaayvurenda', (object) [
+        $flower = $challenge->kind === 'notes' && !empty($challenge->flower) ? 'flower' : '';
+        return get_string('boardmarch' . $challenge->kind . $flower, 'local_oksigeniaayvurenda', (object) [
             'done' => $bold ? '<b>' . $done . '</b>' : (string) $done, 'target' => (int) $challenge->target]);
     }
 
@@ -315,11 +322,7 @@ final class challenges {
         $str = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
         $state = $voyage['state'];
         $day = self::sailday($voyage, $entityid, true);
-        $text = match ($challenge->kind) {
-            'corners' => $str('challengecorners', $challenge->target),
-            'notes' => $str('challengenotes', $challenge->target),
-            default => $str('challengeeveryone'),
-        };
+        $text = self::phrase($challenge->kind, (int) $challenge->target, !empty($challenge->flower));
         $sex = (characters::of($entityid)['herald']['sex'] ?? 'm') === 'f' ? 'f' : 'm';
         $voice = screens::listen(['herald-' . $sex . '/{lang}/barco-' . $state]);
         $key = str_replace('-', '', $state);
@@ -465,7 +468,8 @@ final class challenges {
             return null;
         }
         [$start, $end] = self::bounds($year, $term);
-        $young = $start >= self::FLOWER_FROM && self::flower($entityid, (int) $year->id, $group);
+        $flower = self::flower($entityid, (int) $year->id, $group);
+        $young = $start >= self::FLOWER_FROM && $flower;
         $kinds = array_keys(self::KINDS);
         $kind = $row ? $row->kind : ($young ? self::FLOWER[0] : $kinds[($term - 1) % count($kinds)]);
         // Another one after the first was met counts from the day it started, not from the start of the term.
@@ -481,21 +485,54 @@ final class challenges {
               WHERE m.yearid = :yearid AND m.groupname = :groupname",
             ['yearid' => $year->id, 'groupname' => $group]
         );
-        $target = self::KINDS[$kind] ?: count($members);
-        // Corners: as many as the library shows, six at most and three at least; a classroom's four can be met (D16).
-        if ($kind === 'corners') {
-            $target = max(3, min($target, garden::corners_shown($entityid)));
-        }
-        $done = $members ? self::progress($kind, array_map('intval', $members), $start, min($end, $now)) : 0;
+        $target = self::target($kind, $entityid, count($members), $flower);
+        $done = $members ? self::progress($kind, array_map('intval', $members), $start, min($end, $now), $flower) : 0;
         $challenge = (object) ['yearid' => (int) $year->id, 'group' => $group, 'term' => $term, 'kind' => $kind,
             'target' => $target, 'done' => min($done, $target), 'complete' => $target > 0 && $done >= $target,
-            'chosen' => (bool) $row, 'id' => $row ? (int) $row->id : 0, 'seq' => $seq, 'young' => $young];
+            'chosen' => (bool) $row, 'id' => $row ? (int) $row->id : 0, 'seq' => $seq, 'young' => $young,
+            'flower' => $flower];
         // A challenge met is kept, with when: it is the class's garden.
         if ($challenge->complete) {
             $challenge->id = self::keep($challenge, $row, $now);
             $challenge->timecompleted = $row && $row->timecompleted ? (int) $row->timecompleted : $now;
         }
         return $challenge;
+    }
+
+    /**
+     * How many steps a challenge has for a class. «Everyone» is the class. Corners: as many as the library shows, six at
+     * most and three at least, so a classroom's four can be met (D16); three for the flower. Counting: twenty.
+     *
+     * @param string $kind
+     * @param int $entityid
+     * @param int $members Those of the class who are here.
+     * @param bool $flower Whether the class plays with the flower.
+     * @return int
+     */
+    public static function target(string $kind, int $entityid, int $members, bool $flower): int {
+        if ($kind === 'everyone') {
+            return $members;
+        }
+        if ($kind === 'corners') {
+            return $flower ? self::FLOWER_CORNERS : max(3, min(self::KINDS['corners'], garden::corners_shown($entityid)));
+        }
+        return self::KINDS[$kind] ?? 0;
+    }
+
+    /**
+     * What a challenge asks, in a sentence: «Books from 3 different corners, between you all».
+     *
+     * @param string $kind
+     * @param int $target
+     * @param bool $flower Counting, for the flower, is books brought back: the note waits for someone to ask it.
+     * @return string
+     */
+    public static function phrase(string $kind, int $target, bool $flower): string {
+        return match ($kind) {
+            'corners' => get_string('challengecorners', 'local_oksigeniaayvurenda', $target),
+            'notes' => get_string($flower ? 'challengenotesflower' : 'challengenotes', 'local_oksigeniaayvurenda', $target),
+            default => get_string('challengeeveryone', 'local_oksigeniaayvurenda'),
+        };
     }
 
     /**
@@ -581,9 +618,11 @@ final class challenges {
      * @param int[] $readers
      * @param int $start
      * @param int $end
+     * @param bool $flower Counting, for the flower, is every book brought back: at six the book is often left at the desk
+     *     with nobody there to say what they thought, and almost none comes back with its note.
      * @return int
      */
-    private static function progress(string $kind, array $readers, int $start, int $end): int {
+    private static function progress(string $kind, array $readers, int $start, int $end, bool $flower = false): int {
         global $DB;
         [$in, $params] = $DB->get_in_or_equal($readers, SQL_PARAMS_NAMED);
         $params += ['start' => $start, 'end' => $end];
@@ -593,9 +632,10 @@ final class challenges {
                   AND " . bank::reading('l.libraryid'), $params);
         }
         if ($kind === 'notes') {
+            $noted = $flower ? '' : "AND l.returnnote IS NOT NULL AND l.returnnote <> ''";
             return (int) $DB->count_records_sql("SELECT COUNT(1) FROM {" . self::T . "loan} l
                 WHERE l.readerid $in AND l.timereturned >= :start AND l.timereturned < :end
-                  AND l.returnnote IS NOT NULL AND l.returnnote <> '' AND " . bank::reading('l.libraryid'), $params);
+                  $noted AND " . bank::reading('l.libraryid'), $params);
         }
         $codes = $DB->get_fieldset_sql("SELECT DISTINCT a.code
                FROM {" . self::T . "loan} l
@@ -739,11 +779,7 @@ final class challenges {
      */
     public static function view(\stdClass $challenge, int $entityid, bool $staff = false): array {
         $str = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
-        $text = match ($challenge->kind) {
-            'corners' => $str('challengecorners', $challenge->target),
-            'notes' => $str('challengenotes', $challenge->target),
-            default => $str('challengeeveryone'),
-        };
+        $text = self::phrase($challenge->kind, (int) $challenge->target, !empty($challenge->flower));
         // The garland: a pennant a step, or ten tenths for a long one.
         $marks = self::garland((int) $challenge->done, (int) $challenge->target);
         // What is still missing, said with what it counts: «Faltan 81 por llevarse su libro», and one alone in the singular.

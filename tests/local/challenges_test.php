@@ -348,9 +348,14 @@ final class challenges_test extends \advanced_testcase {
         $this->assertSame(['notes', false], [$sky->kind, $sky->young]);
         $this->assertSame($str('challengebyturnflower'), challenges::choices($flower)['byturn']);
         $this->assertSame($str('challengebyturn'), challenges::choices($sky)['byturn']);
-        // The first term began before: it keeps the turn it had.
+        // The first term began before: it keeps the turn it had, but the flower looks for three corners, not six.
         $before = challenges::of($entityid, '1.º A', $november);
-        $this->assertSame(['corners', false], [$before->kind, $before->young]);
+        $this->assertSame(['corners', false, true, challenges::FLOWER_CORNERS], [$before->kind, $before->young, $before->flower,
+            $before->target]);
+        $this->assertSame(
+            get_string('challengecorners', 'local_oksigeniaayvurenda', 3),
+            challenges::view($before, $entityid)['text']
+        );
 
         // Met, the flower's next is counting; chosen, nothing says who put it.
         $record = $gen->create_record(['entityid' => $entityid]);
@@ -364,6 +369,31 @@ final class challenges_test extends \advanced_testcase {
         $this->assertSame('', $choices['byturn']);
         challenges::choose($entityid, '3.º ESO A', 'everyone', $january);
         $this->assertSame('', challenges::choices(challenges::of($entityid, '3.º ESO A', $january))['byturn']);
+
+        // Counting, for the flower, is books brought back, with their note or without it; for the others, with it. The
+        // flower's class met «Everyone»: its counting starts today.
+        challenges::choose($entityid, '1.º A', 'notes', $january);
+        challenges::choose($entityid, '3.º ESO A', 'notes', $january);
+        $later = $january + 2 * HOURSECS;
+        $older = $gen->create_record(['entityid' => $entityid]);
+        foreach ([$big, $little] as $who) {
+            $copy = $gen->create_item(['libraryid' => $library->id, 'recordid' => $older->id]);
+            $gen->create_loan(['libraryid' => $library->id, 'itemid' => $copy->id, 'readerid' => $who->id,
+                'timeloaned' => $january - 3 * HOURSECS, 'timereturned' => $january + HOURSECS]);
+        }
+        $this->assertSame(1, challenges::of($entityid, '1.º A', $later)->done);
+        $this->assertSame(0, challenges::of($entityid, '3.º ESO A', $later)->done);
+        $counting = challenges::of($entityid, '1.º A', $later);
+        $this->assertSame(
+            get_string('challengenotesflower', 'local_oksigeniaayvurenda', 20),
+            challenges::view($counting, $entityid)['text']
+        );
+        $this->assertSame(get_string('boardmarchnotesflower', 'local_oksigeniaayvurenda', (object) ['done' => '1',
+            'target' => 20]), challenges::march($counting));
+        $this->assertSame(
+            get_string('challengenotes', 'local_oksigeniaayvurenda', 20),
+            challenges::view(challenges::of($entityid, '3.º ESO A', $later), $entityid)['text']
+        );
     }
 
     /**

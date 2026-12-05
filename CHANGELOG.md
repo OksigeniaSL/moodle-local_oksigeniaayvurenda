@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.0 (2026-12-05)
+
+- **The class challenges of the youngest can be met.** In the classes that play with the flower, «Corners» asks for
+  three corners, not six: picture books fall in one or two corners, and classes of six- and seven-year-olds were at two
+  of six three months into the year. «Counting» is the books the class brings back, with their note or without it: at
+  that age the book is often left at the desk with nobody there to say what they thought, and almost none came back
+  with its note.
+  The cards of «My class», the board and the card say it so. A class of the flower that already took books from three
+  corners this term has met its challenge.
+
 ## 1.15.0 (2026-12-05)
 
 - **What waits for someone, counted in «Your work»** (contract version 3 of the dashboard): each line of the library's
