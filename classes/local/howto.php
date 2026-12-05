@@ -75,6 +75,8 @@ final class howto {
         'lots' => ['lots.php', 'desk', ''],
         // The hour of the library of a whole class, at the desk or by its tutor (the review of 5-12).
         'classvisit' => ['classvisit.php', 'view', ''],
+        // Who of my class has not taken a book yet: the tutor's alone, in «My class» (5-12).
+        'notyet' => ['class.php', 'view', ''],
         'classboxes' => ['classboxes.php', 'desk', ''],
         'selfloan' => ['selfloan.php', 'desk', 'selfloan'],
         'sip' => ['selfloan.php', 'manage', ''],
@@ -134,7 +136,7 @@ final class howto {
         'renewfrom' => ['rules.php', 'manage'], 'classification' => ['howitworks', 'manage'],
         'controlletter' => ['howitworks', 'manage'], 'numbering' => ['centre', 'manage'], 'history' => ['howitworks', 'manage'],
         'reviewsign' => ['howitworks', 'manage'], 'cardlook' => ['howitworks', 'manage'], 'photos' => ['howitworks', 'manage'],
-        'tutorslend' => ['howitworks', 'manage'],
+        'tutorslend' => ['howitworks', 'manage'], 'loanday' => ['howitworks', 'manage'],
         'entitykind' => ['howitworks', 'manage'], 'timezone' => ['howitworks', 'manage'], 'sources' => ['centre', 'manage'],
         'features' => ['howitworks', 'manage'], 'challenges' => ['howitworks', 'manage'],
         'corners' => ['corners.php', 'manage'], 'drive' => ['copies.php', 'manage'], 'z3950' => ['site', 'manage'],
@@ -144,12 +146,12 @@ final class howto {
     private const SENTENCES = ['loandays' => 'daily', 'maxloans' => 'daily', 'renewcount' => 'daily',
         'classification' => 'classification', 'controlletter' => 'letter', 'history' => 'history', 'reviewsign' => 'sign',
         'cardlook' => 'card', 'photos' => 'photos', 'tutorslend' => 'tutorslend',
-        'entitykind' => 'skin', 'timezone' => 'zone', 'features' => 'lights',
+        'loanday' => 'loanday', 'entitykind' => 'skin', 'timezone' => 'zone', 'features' => 'lights',
         'challenges' => 'challenges'];
 
     /** @var string[] The tasks that need classes, or courses, to mean anything. */
     private const ONLY_WITH = ['myclass' => 'classes', 'booklets' => 'classes', 'wishes' => 'classes', 'tutors' => 'classes',
-        'classvisit' => 'classes', 'classboxes' => 'classes',
+        'classvisit' => 'classes', 'notyet' => 'classes', 'classboxes' => 'classes',
         'bank' => 'classes', 'bankround' => 'classes', 'readings' => 'courses', 'roster' => 'courses', 'shareclass' => 'courses'];
 
     /** @var array[] Each guided help: the permission it needs, the screen it plays on and how many steps it says. */
@@ -676,6 +678,7 @@ final class howto {
             'controlletter' => $str(!empty($settings['controlletter']) ? 'howtovalueon' : 'howtovalueoff'),
             'photos' => $str(!empty($settings['photos']) ? 'howtovalueon' : 'howtovalueoff'),
             'tutorslend' => $str(classvisit::tutors_lend($entityid) ? 'howtovalueon' : 'howtovalueoff'),
+            'loanday' => $str(loanday::on($entityid) ? 'howtovalueon' : 'howtovalueoff'),
             'timezone' => !empty($settings['timezone']) ? (string) $settings['timezone'] : null,
             default => null,
         };

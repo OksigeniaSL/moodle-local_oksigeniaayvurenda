@@ -198,12 +198,7 @@ final class classvisit {
         if (!$readers) {
             return [];
         }
-        // Theirs alone in the class, and the same every day.
-        $kept = profile::creatures_on($entityid) ? creatures::give((int) $year->id, [$group]) : [];
-        $users = $DB->get_records_list('user', 'id', array_values(array_filter(array_map(
-            fn($r) => (int) $r->userid,
-            $readers
-        ))));
+        $people = self::people($readers, $entityid, (int) $year->id, $group);
         [$in, $params] = $DB->get_in_or_equal(array_keys($readers), SQL_PARAMS_NAMED);
         $today = zones::today($library, $now);
         $loans = $DB->get_records_sql(
@@ -235,6 +230,91 @@ final class classvisit {
             }
         }
         $children = [];
+        foreach ($people as $id => $person) {
+            $children[] = $person + [
+                'out' => $books[$id]['out'] ?? [],
+                'today' => $books[$id]['today'] ?? [],
+                'back' => $books[$id]['back'] ?? [],
+            ];
+        }
+        return $children;
+    }
+
+    /**
+     * Who of a class has not taken a book home yet this term, for their tutor alone, never for the board nor the class: to
+     * bring them to the library at its hour or lend them one from the class's box. Any library of the centre counts,
+     * the classroom's shelf too; a bank of textbooks does not. With the book a child still has from before, if any: it
+     * may be why.
+     *
+     * @param \stdClass $library A library of the centre.
+     * @param string $group
+     * @param int|null $now
+     * @return array[] id, name, firstname, photo, initial and still (the title they have at home since before, or '').
+     */
+    public static function not_yet(\stdClass $library, string $group, ?int $now = null): array {
+        global $DB;
+        $now = $now ?? time();
+        $entityid = (int) $library->entityid;
+        $year = years::around($entityid, $now);
+        [$start] = challenges::bounds($year, challenges::term($year, $now));
+        $readers = $DB->get_records_sql(
+            "SELECT DISTINCT r.id, r.entityid, r.userid, r.firstname, r.lastname, r.cardcode, r.creature
+               FROM {" . self::T . "member} m
+               JOIN {" . self::T . "reader} r ON r.id = m.readerid
+              WHERE m.yearid = :yearid AND m.groupname = :groupname AND r.status = 'active'
+                    AND r.readertype NOT IN ('classroom', 'library')
+                    AND NOT EXISTS (SELECT 1
+                                      FROM {" . self::T . "loan} l
+                                     WHERE l.readerid = r.id AND l.timeloaned >= :start AND l.timeloaned <= :now
+                                           AND " . bank::reading('l.libraryid') . ")",
+            ['yearid' => $year->id, 'groupname' => $group, 'start' => $start, 'now' => $now]
+        );
+        if (!$readers) {
+            return [];
+        }
+        [$in, $params] = $DB->get_in_or_equal(array_keys($readers), SQL_PARAMS_NAMED);
+        $still = [];
+        foreach (
+            $DB->get_records_sql(
+                "SELECT l.id, l.readerid, l.timeloaned, rec.title
+                   FROM {" . self::T . "loan} l
+                   JOIN {" . self::T . "item} i ON i.id = l.itemid
+                   JOIN {" . self::T . "record} rec ON rec.id = i.recordid
+                  WHERE l.readerid $in AND l.timereturned IS NULL AND " . bank::reading('l.libraryid') . "
+               ORDER BY l.timeloaned DESC, l.id DESC",
+                $params
+            ) as $loan
+        ) {
+            $still[(int) $loan->readerid] ??= get_string('classmissingstill', 'local_oksigeniaayvurenda', (object) [
+                'title' => format_string($loan->title, true, ['escape' => false]),
+                'day' => zones::date((int) $loan->timeloaned, 'strftimedateshort', $entityid)]);
+        }
+        $children = [];
+        foreach (self::people($readers, $entityid, (int) $year->id, $group) as $id => $person) {
+            $children[] = $person + ['still' => $still[$id] ?? ''];
+        }
+        return $children;
+    }
+
+    /**
+     * The children of a class as the desk and their tutor see them: the name they are called by, their photo or their
+     * bichito (theirs alone in the class, the same every day) or their first letter. In the order of their first names,
+     * which is how a child of six is called.
+     *
+     * @param \stdClass[] $readers Readers of the class, by id.
+     * @param int $entityid
+     * @param int $yearid
+     * @param string $group
+     * @return array[] By reader: id, name, firstname, photo and initial.
+     */
+    private static function people(array $readers, int $entityid, int $yearid, string $group): array {
+        global $DB;
+        $kept = profile::creatures_on($entityid) ? creatures::give($yearid, [$group]) : [];
+        $users = $DB->get_records_list('user', 'id', array_values(array_filter(array_map(
+            fn($r) => (int) $r->userid,
+            $readers
+        ))));
+        $people = [];
         foreach ($readers as $reader) {
             $user = $reader->userid ? ($users[$reader->userid] ?? null) : null;
             $first = trim((string) ($user ? $user->firstname : $reader->firstname));
@@ -243,18 +323,15 @@ final class classvisit {
             if (isset($kept[(int) $reader->id])) {
                 $reader->creature = $kept[(int) $reader->id];
             }
-            $children[] = [
+            $people[(int) $reader->id] = [
                 'id' => (int) $reader->id,
                 'name' => $name,
                 'firstname' => $first !== '' ? $first : $name,
                 'photo' => profile::photo($reader, $user),
                 'initial' => profile::initial($first !== '' ? $first : $name),
-                'out' => $books[(int) $reader->id]['out'] ?? [],
-                'today' => $books[(int) $reader->id]['today'] ?? [],
-                'back' => $books[(int) $reader->id]['back'] ?? [],
             ];
         }
-        usort($children, fn($a, $b) => strcoll($a['firstname'], $b['firstname']) ?: strcoll($a['name'], $b['name']));
-        return $children;
+        uasort($people, fn($a, $b) => strcoll($a['firstname'], $b['firstname']) ?: strcoll($a['name'], $b['name']));
+        return $people;
     }
 }

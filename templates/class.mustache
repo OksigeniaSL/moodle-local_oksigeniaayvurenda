@@ -19,8 +19,9 @@
     @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
-    My class: for each group someone is tutor of, the challenge of the term (chosen there while it is not met), the
-    class's garden (drawn as the island when the art package brings it) and what the class reads, never who.
+    My class: for each group someone is tutor of, the challenge of the term (chosen there while it is not met), who has
+    not taken a book home yet this term (for the tutor alone, closed), the class's garden (drawn as the island when the
+    art package brings it) and what the class reads, never who.
 
     Example context (json):
     {
@@ -31,6 +32,11 @@
         "shelfprev": "Anteriores", "shelfnext": "Siguientes",
         "groups": [{"index": 0, "group": "3º A", "offstage": "", "canchoose": true,
             "byturn": "Este lo ha puesto la biblioteca, por turno, porque nadie lo ha elegido. Toca otro para cambiarlo.",
+            "missing": {"summary": "Quién no se ha llevado aún su libro este trimestre (2)", "open": false, "hint": "Solo lo ves tú. Toca a uno para prestarle de la caja.",
+                "children": [{"name": "Hugo Cabrera", "photo": false, "initial": "H", "still": "Tiene «El faro» desde el 3/11/26",
+                    "lendurl": "https://example.com/local/oksigeniaayvurenda/shelf.php?library=aula-1&reader=7", "lendlabel": "Prestarle de la caja"},
+                    {"name": "Lucía Brito", "photo": false, "initial": "L", "still": "", "lendurl": "", "lendlabel": "Prestarle de la caja"}]},
+            "allin": "",
             "current": {"heading": "Trimestre 1", "text": "Libros de 6 rincones distintos, entre todos",
                 "marks": [{"lit": true}, {"lit": false}], "progresslabel": "1 de 2", "left": "", "complete": false,
                 "herald": null},
@@ -68,6 +74,13 @@
     {{! «Enseñar a la clase»: the island on the whiteboard, over the page; without script, as a page of its own. }}
     {{#board}}<p class="ayv-bc-ensenar"><a class="ayv-button" href="{{pageurl}}" data-bc-abrir="ayv-bc-molde-{{index}}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/></svg>{{show}}</a><span>{{showhint}}</span></p>
     <template id="ayv-bc-molde-{{index}}">{{> local_oksigeniaayvurenda/class_board}}</template>{{/board}}
+    {{! Who has not taken a book home yet this term: the tutor's alone, closed until opened. }}
+    {{#missing}}<details class="ayv-mc-faltan"{{#open}} open{{/open}}>
+        <summary>{{summary}}</summary>
+        <p class="ayv-field-hint">{{hint}}</p>
+        <ul class="ayv-mc-faltan-lista">{{#children}}<li>{{#lendurl}}<a class="ayv-mc-falta" href="{{lendurl}}">{{/lendurl}}{{^lendurl}}<span class="ayv-mc-falta">{{/lendurl}}<span class="ayv-cara" aria-hidden="true">{{#photo}}<img src="{{photo}}" alt="">{{/photo}}{{^photo}}{{initial}}{{/photo}}</span><b>{{name}}</b>{{#lendurl}}<span class="ayv-sr">, {{lendlabel}}</span>{{/lendurl}}{{#still}}<small>{{still}}</small>{{/still}}{{#lendurl}}</a>{{/lendurl}}{{^lendurl}}</span>{{/lendurl}}</li>{{/children}}</ul>
+    </details>{{/missing}}
+    {{#allin}}<p class="ayv-field-hint ayv-mc-todos">{{allin}}</p>{{/allin}}
     {{! The challenge of the term as cards: a touch chooses it and keeps it. }}
     {{#canchoose}}<form id="ayv-bc-reto-{{index}}" method="post" action="{{action}}#ayv-class-{{index}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="group" value="{{group}}"></form>
     <h3 class="ayv-section-title">{{choose}}</h3>

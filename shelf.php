@@ -34,6 +34,8 @@ require(__DIR__ . '/../../config.php');
 $ref = \local_oksigeniaayvurenda\local\shell::library_ref();
 $readerid = optional_param('reader', 0, PARAM_INT);
 $view = optional_param('view', '', PARAM_ALPHA);
+// Come from «Who is missing» in «My class»: the way back there, through every step of the page.
+$back = optional_param('back', '', PARAM_LOCALURL);
 require_login(null, false);
 $library = catalogue::library($ref);
 $context = access::context($library);
@@ -49,7 +51,8 @@ if (!shelf::can_use($library, (int) $USER->id)) {
     shell::refuse(get_string('shelfnotyours', 'local_oksigeniaayvurenda'), $library);
 }
 $str = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
-$url = fn(array $params = []) => new moodle_url('/local/oksigeniaayvurenda/shelf.php', ['library' => $library->slug] + $params);
+$url = fn(array $params = []) => new moodle_url('/local/oksigeniaayvurenda/shelf.php', ['library' => $library->slug]
+    + ($back !== '' ? ['back' => $back] : []) + $params);
 $now = time();
 
 if (data_submitted() && confirm_sesskey()) {
@@ -91,7 +94,9 @@ if (data_submitted() && confirm_sesskey()) {
         exit;
     }
     // Back on the shelf, the page opens where it says so, with what the child thought of the book; else, at the books.
-    $anchor = in_array($do, ['back', 'note'], true) && !empty($params['loan']) ? 'ayv-done' : 'ayv-what';
+    // Lent to one who was missing in «My class»: what was lent, with the way back to the rest.
+    $anchor = (in_array($do, ['back', 'note'], true) || ($do === 'lend' && $back !== '')) && !empty($params['loan'])
+        ? 'ayv-done' : 'ayv-what';
     redirect(new moodle_url($url(($readerid ? ['reader' => $readerid] : []) + $params), null, $anchor));
 }
 
@@ -241,9 +246,14 @@ if (in_array($done, ['lent', 'back'], true)) {
 }
 $date = fn(?int $time) => $time ? zones::date($time, 'strftimedateshort', $library) : '—';
 $boxes = [];
+// A box whose name already says it is a box («Box for 1º C», as «A box for each class» names them) goes without saying it
+// twice.
+$boxword = \core_text::strtolower((string) strtok(get_string('classboxesbox', 'local_oksigeniaayvurenda', ''), ' '));
 foreach (\local_oksigeniaayvurenda\local\lots::of_library($library)['received'] as $box) {
     if ($box['lot']->status === 'out') {
-        $boxes[] = ['id' => (int) $box['lot']->id, 'line' => $str('shelfbox', (object) ['name' => $box['lot']->name,
+        $named = $boxword !== '' && \core_text::strpos(\core_text::strtolower((string) $box['lot']->name), $boxword) === 0;
+        $boxes[] = ['id' => (int) $box['lot']->id, 'line' => $str($named ? 'shelfboxnamed' : 'shelfbox', (object) [
+            'name' => $box['lot']->name,
             'from' => format_string((string) $DB->get_field(
                 'local_oksigeniaayvurenda_library',
                 'name',
@@ -283,6 +293,9 @@ $data = [
     'boardurl' => $url(['view' => 'board'])->out(false),
     'boardlabel' => $str('shelfboardopen'),
     'boxes' => $boxes,
+    // Come from «Who is missing» in «My class»: the way back there.
+    'backurl' => $back,
+    'backlabel' => $str('shelfbackmissing'),
 ];
 foreach (['shelfwho', 'shelfwhat', 'shelfundo', 'shelfread', 'shelftapback', 'shelfboxback'] as $key) {
     $data[$key] = $str($key);

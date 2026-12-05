@@ -34,7 +34,8 @@
         "hint": "Ahora, el libro de Ana Montes", "nogroup": "", "nochildren": "", "empty": "Vacía",
         "readurl": "#", "boardurl": "#", "boardlabel": "En la pizarra", "boxes": [{"id": 1, "line": "Caja «Dinosaurios», de la central"}], "shelfboxback": "Devolver la caja",
         "shelfwho": "¿Quién?", "shelfwhat": "¿Qué libro?", "shelfundo": "Deshacer",
-        "shelfread": "Qué ha leído cada uno", "shelftapback": "Toca un libro prestado para devolverlo"
+        "shelfread": "Qué ha leído cada uno", "shelftapback": "Toca un libro prestado para devolverlo",
+        "backurl": "https://example.com/local/oksigeniaayvurenda/class.php?library=demo-1&missing=1", "backlabel": "Volver a quién falta"
     }
 }}
 <section class="ayv-shelf">
@@ -44,6 +45,7 @@
     {{#undo}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
         <input type="hidden" name="loan" value="{{loan}}"><input type="hidden" name="what" value="{{what}}">
         <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="undo">{{shelfundo}}</button></form>{{/undo}}
+    {{#backurl}}<a class="ayv-button" href="{{backurl}}">{{backlabel}}</a>{{/backurl}}
     {{#notes}}<form method="post" action="{{action}}" class="ayv-notes ayv-shelf-notes">
         <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="loan" value="{{loan}}"><input type="hidden" name="do" value="note">
         <span>{{label}}</span>{{#chips}}<button type="submit" class="ayv-line-button ayv-note" name="note" value="{{value}}" aria-pressed="{{pressed}}">{{label}}</button>{{/chips}}
@@ -69,7 +71,8 @@
 {{/whogroups}}
 {{/haschildren}}
 <h2 class="ayv-section-title" id="ayv-what">{{shelfwhat}}</h2>
-<p class="ayv-field-hint">{{hint}}. {{shelftapback}}</p>
+<p class="ayv-field-hint">{{hint}}. {{shelftapback}}.</p>
+{{#backurl}}{{^notice}}<p class="ayv-more"><a class="ayv-button ayv-button-quiet" href="{{backurl}}">{{backlabel}}</a></p>{{/notice}}{{/backurl}}
 {{^hasbooks}}<p class="ayv-empty">{{empty}}</p>{{/hasbooks}}
 <ul class="ayv-shelf-books">
 {{#books}}

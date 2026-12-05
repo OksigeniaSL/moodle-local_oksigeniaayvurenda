@@ -516,6 +516,128 @@ html[data-bs-theme="dark"] .ayv .ayv-vc-caja-frente {
     transform: rotate(8deg);
 }
 
+/* Who has not taken a book home yet this term, in «Mi clase»: a card closed until the tutor opens it; inside, each
+   child as at the desk of a class, and the book of the box to lend them. */
+.ayv .ayv-mc-faltan {
+    margin: 18px 0 8px;
+    padding: 0 18px;
+    border-radius: var(--ayv-radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring), var(--ayv-shadow);
+}
+
+.ayv .ayv-mc-faltan > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 10px 0;
+    cursor: pointer;
+    font-weight: 700;
+    list-style: none;
+}
+
+.ayv .ayv-mc-faltan > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* The fold as a small arrow that turns, in the accent of the house. */
+.ayv .ayv-mc-faltan > summary::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-left: auto;
+    border-right: 2.5px solid var(--accent);
+    border-bottom: 2.5px solid var(--accent);
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+}
+
+.ayv .ayv-mc-faltan[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+.ayv .ayv-mc-faltan > .ayv-field-hint {
+    margin: 0 0 12px;
+}
+
+.ayv .ayv-mc-faltan-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+}
+
+/* Each child as a card of the desk of a class: the face, the name, and the book kept from before if any. A touch lends
+   them a book of the class's box. */
+.ayv .ayv-mc-falta {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    height: 100%;
+    min-height: 124px;
+    padding: 12px 8px 10px;
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--ayv-ring);
+    color: var(--ink);
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.ayv a.ayv-mc-falta:hover,
+.ayv a.ayv-mc-falta:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 2px var(--accent), var(--ayv-shadow-lift);
+    color: var(--ink);
+}
+
+.ayv .ayv-mc-falta .ayv-cara {
+    --ayv-cara: 56px;
+}
+
+.ayv .ayv-mc-falta b {
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
+.ayv .ayv-mc-falta small {
+    color: var(--ink-2);
+    font-size: .8125rem;
+    line-height: 1.25;
+}
+
+.ayv .ayv-mc-todos {
+    margin: 14px 0 0;
+}
+
+/* On a phone, three faces a row: a class of twenty fits in a few rows. */
+@media (max-width: 480px) {
+    .ayv .ayv-mc-faltan-lista {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .ayv .ayv-mc-falta {
+        min-height: 0;
+        padding: 10px 4px 8px;
+    }
+
+    .ayv .ayv-mc-falta .ayv-cara {
+        --ayv-cara: 48px;
+    }
+
+    .ayv .ayv-mc-falta b {
+        font-size: .9375rem;
+    }
+}
+
 /* Taken today: the card turns green, the cover stands up and a tick goes on it. */
 .ayv .ayv-vc-nino.ayv-vc-hoy-si {
     background: var(--notice-bg);

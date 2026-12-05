@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.18.0 (2026-12-05)
+
+- **Who has not taken their book home yet, for the tutor alone**: in «My class», under the challenge, a card closed until
+  the tutor opens it, with each child of the class who has not taken a book home this term, as the desk of a class shows
+  them (the photo, their bichito or their first letter, three a row on a phone) and the book they still have from before
+  if they have one. A touch opens the classroom shelf with that child chosen; once lent, «Back to who is missing» comes
+  back with the card open. It never goes on the board and a pupil who opens their class never sees it; when everyone
+  has, one line says so. A book of a textbook bank does not count. Also in «How do I…?».
+- **The afternoon note to the family**: the day a reader of the flower in the first two courses takes a book home, at
+  five in the afternoon of the centre each adult of their family gets, in the app or by e-mail as they have it, the
+  cover of what went home (two or three said in words), one idea to talk about it (eight of them, a different one each
+  day; the day of the week when it went home before) and «Listen» when the
+  library has it read aloud for families: a sealed link that opens without an account. It never says what was not read
+  nor reminds of anything, books brought back the same day are not told and days without a book say nothing; on the day
+  of the very first book, where the centre sends the postcard, the postcard tells it. Off until the centre turns it on,
+  in «How your library works», and only where the site keeps the families' record. A new kind of notification,
+  «The books a young child takes home», that each adult can route in their preferences.
+- The classroom shelf: a box whose name already says it is a box («Box for 1º C») is not called «Box «Box for 1º C»»,
+  and the line under «Which book?» ends with its full stop; in French, the tutor is spoken to as «vous» there too.
+
 ## 1.17.1 (2026-12-05)
 
 - The three faces of «How was the book?» on the whiteboard are drawn as the bichitos are: the same little reading bear,

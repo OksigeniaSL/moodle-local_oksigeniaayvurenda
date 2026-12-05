@@ -27,7 +27,8 @@ namespace local_oksigeniaayvurenda\task;
 /**
  * Every morning: readers with a book late hear about it (on the first day, then once a week), tutors get, once a
  * week, who in their group has books late, and whoever signed up gets the library's news, once a week at most. Every
- * hour: whoever has a loan by hours an hour past its hour hears it, once.
+ * afternoon: the family of a young reader hears what they took home that day. Every hour: whoever has a loan by hours an
+ * hour past its hour hears it, once.
  */
 class send_notices extends \core\task\scheduled_task {
     /**
@@ -97,6 +98,15 @@ class send_notices extends \core\task\scheduled_task {
                 ),
             ];
         }
+        // The books the young took home, to their families in their centre's afternoon, every day there were some.
+        $afternoon = \local_oksigeniaayvurenda\local\zones::afternoons($now, \local_oksigeniaayvurenda\local\loanday::HOUR);
+        if ($afternoon) {
+            mtrace('Ayvurenda: centres whose afternoon it is: ' . json_encode($afternoon));
+            $steps['the books the young took home, to their families'] = fn() => \local_oksigeniaayvurenda\local\loanday::run(
+                $now,
+                $afternoon
+            );
+        }
         foreach ($steps as $what => $step) {
             try {
                 mtrace('Ayvurenda: ' . $what . ': ' . json_encode($step()));
@@ -109,5 +119,6 @@ class send_notices extends \core\task\scheduled_task {
         }
         \local_oksigeniaayvurenda\local\zones::mornings_done($week, $now);
         \local_oksigeniaayvurenda\local\zones::mornings_done($every, $now, false);
+        \local_oksigeniaayvurenda\local\zones::afternoons_done($afternoon, $now);
     }
 }

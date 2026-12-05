@@ -26,6 +26,8 @@
 use local_oksigeniaayvurenda\local\access;
 use local_oksigeniaayvurenda\local\catalogue;
 use local_oksigeniaayvurenda\local\challenges;
+use local_oksigeniaayvurenda\local\classboxes;
+use local_oksigeniaayvurenda\local\classvisit;
 use local_oksigeniaayvurenda\local\screens;
 use local_oksigeniaayvurenda\local\shell;
 use local_oksigeniaayvurenda\local\wishes;
@@ -36,6 +38,8 @@ require(__DIR__ . '/../../config.php');
 
 $ref = \local_oksigeniaayvurenda\local\shell::library_ref();
 $asked = optional_param('group', '', PARAM_TEXT);
+// Back from lending to one who was missing: the card comes open.
+$openmissing = optional_param('missing', 0, PARAM_BOOL);
 require_login(null, false);
 $library = catalogue::library($ref);
 $context = access::context($library);
@@ -122,11 +126,12 @@ foreach ($shown as $i => $group) {
     // How many steps each challenge would have for this class: «everyone» is its readers this year; the flower's corners
     // and counting are their own.
     $flower = $challenge ? !empty($challenge->flower) : challenges::flower($entityid, (int) $year->id, $group);
-    $steps = ['everyone' => max(1, $DB->count_records_select(
+    $members = $DB->count_records_select(
         'local_oksigeniaayvurenda_member',
         'yearid = :yearid AND groupname = :groupname',
         ['yearid' => $year->id, 'groupname' => $group]
-    ))];
+    );
+    $steps = ['everyone' => max(1, $members)];
     foreach (['corners', 'notes'] as $each) {
         $steps[$each] = challenges::target($each, $entityid, $steps['everyone'], $flower);
     }
@@ -135,6 +140,30 @@ foreach ($shown as $i => $group) {
         $planted
     );
     $reads = screens::cards(catalogue::class_reads($library, $group, (int) $year->id, $now), $library);
+    // Who has not taken a book home yet this term: for the tutor alone, closed until opened and never on the board; with
+    // «Lend from the box» where the class has its classroom shelf and whoever looks may use it.
+    $missing = null;
+    $allin = '';
+    if ($pupil === null && $members) {
+        $notyet = classvisit::not_yet($library, $group, $now);
+        $boxid = $notyet ? (int) (classboxes::shelves($entityid)[$group] ?? 0) : 0;
+        $box = $boxid ? $DB->get_record('local_oksigeniaayvurenda_library', ['id' => $boxid]) : null;
+        $box = $box && \local_oksigeniaayvurenda\local\shelf::can_use($box, (int) $USER->id, $now) ? $box : null;
+        $return = (new moodle_url('/local/oksigeniaayvurenda/class.php', ['library' => $library->slug, 'missing' => 1]
+            + ($asked !== '' ? ['group' => $asked] : []), 'ayv-class-' . $i))->out(false);
+        $missing = $notyet ? ['summary' => $str('classmissing', count($notyet)), 'open' => $openmissing,
+            'hint' => $str('classmissinghint') . ($box ? ' ' . $str('classmissingtap') : ''),
+            'children' => array_map(fn($child) => [
+                'name' => $child['name'],
+                'photo' => $child['photo'] ?: false,
+                'initial' => $child['initial'],
+                'still' => $child['still'],
+                'lendurl' => $box ? (new moodle_url('/local/oksigeniaayvurenda/shelf.php', ['library' => $box->slug,
+                    'reader' => $child['id'], 'back' => $return], 'ayv-what'))->out(false) : '',
+                'lendlabel' => $str('classmissinglend'),
+            ], $notyet)] : null;
+        $allin = $notyet ? '' : $str('classmissingnone');
+    }
     // Each challenge met is rewarded with more reading: the class chooses the next book.
     $rewards = [];
     $boat = false;
@@ -171,6 +200,8 @@ foreach ($shown as $i => $group) {
         'group' => $group,
         'offstage' => $off !== null ? $str('classoff', $off) : '',
         'current' => $challenge ? challenges::view($challenge, $entityid, $pupil === null) : null,
+        'missing' => $missing,
+        'allin' => $allin,
         'canchoose' => $off === null && $pupil === null,
         // The challenge of the term as cards: each with what it asks and its garland, still empty.
         'kinds' => array_map(fn($k) => array_merge($k, [
@@ -253,6 +284,8 @@ $scripts = array_merge(
     array_filter(array_map(fn($g) => $g['island']['islandstate'] ?? '', $data)) ? ['isla3d', 'island'] : [],
     array_filter(array_column($data, 'board')) ? ['barco'] : []
 );
+// The faces of who is missing, drawn as at the desk of a class.
+$styles = array_filter(array_column($data, 'missing')) ? ['clases'] : [];
 // The board as a page of its own (its button, without script): only the board of that group.
 $asboard = optional_param('pizarra', '', PARAM_TEXT);
 foreach ($asboard !== '' ? $data : [] as $one) {
@@ -314,6 +347,7 @@ shell::output($str('classtitle'), $OUTPUT->render_from_template('local_oksigenia
     'search' => false,
     // The island in 3D, only where there is one to draw.
     'scripts' => $scripts,
+    'styles' => $styles,
     // The guided help is the tutor's: a pupil has nothing to choose here. Nor the hour of the library, when the tutor
     // brings the class and lends to it.
     'nav' => optional_param('help', 0, PARAM_BOOL) || $pupil !== null ? [] : array_merge(

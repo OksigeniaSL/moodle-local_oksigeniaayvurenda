@@ -252,4 +252,35 @@ final class classvisit_test extends \advanced_testcase {
         $this->expectException(\required_capability_exception::class);
         desk_action::execute(library: $this->central->slug, action: 'class', group: '1º A');
     }
+
+    /**
+     * Who of a class has not taken a book home yet this term, for their tutor: a book of this term at any library counts,
+     * one of a textbook bank does not, and a book kept from before the term does not either, though the tutor sees it.
+     */
+    public function test_who_has_not_taken_a_book_yet(): void {
+        $this->resetAfterTest();
+        $this->centre();
+        /** @var \local_oksigeniaayvurenda_generator $gen */
+        $gen = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda');
+        $now = time();
+        [$start] = challenges::bounds($this->year, challenges::term($this->year, $now));
+        $ana = $this->child('Ana', '1º A');
+        $bruno = $this->child('Bruno', '1º A');
+        $carla = $this->child('Carla', '1º A');
+        $this->child('Leo', '2º B');
+        $lend = fn(int $reader, \stdClass $item, int $when, ?int $back = null) => $gen->create_loan([
+            'libraryid' => $item->libraryid, 'readerid' => $reader, 'yearid' => $this->year->id, 'itemid' => $item->id,
+            'timeloaned' => $when, 'timedue' => $when + 14 * DAYSECS, 'timereturned' => $back]);
+        $lend($ana, $this->book('La nube de tinta'), $now - HOURSECS);
+        $lend($bruno, $this->book('El faro dormido'), $start - 3 * DAYSECS);
+        $bank = $gen->create_library(['entityid' => $this->central->entityid, 'kind' => bank::KIND]);
+        $lend($carla, $gen->create_item(['libraryid' => $bank->id, 'recordid' => $gen->create_record([
+            'entityid' => $this->central->entityid, 'title' => 'Lengua 1'])->id]), $now - HOURSECS);
+
+        $missing = classvisit::not_yet($this->central, '1º A', $now);
+        $this->assertSame(['Bruno', 'Carla'], array_column($missing, 'firstname'));
+        $this->assertStringContainsString('El faro dormido', $missing[0]['still']);
+        $this->assertSame('', $missing[1]['still']);
+        $this->assertSame([], classvisit::not_yet($this->central, '3º C', $now));
+    }
 }

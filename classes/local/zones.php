@@ -159,6 +159,44 @@ final class zones {
     }
 
     /**
+     * The centres whose afternoon it is: from the hour given in their zone until ten at night, every day, once (a book
+     * taken home on Saturday at a library that opens is told that afternoon too).
+     *
+     * @param int $now
+     * @param int $hour
+     * @return int[]
+     */
+    public static function afternoons(int $now, int $hour): array {
+        global $DB;
+        $centres = [];
+        foreach ($DB->get_fieldset_select('local_oksigeniaayvurenda_entity', 'id', '1 = 1') as $id) {
+            $id = (int) $id;
+            $local = (new \DateTimeImmutable('@' . $now))->setTimezone(self::of($id));
+            $at = (int) $local->format('G');
+            if ($at < $hour || $at >= 22 || practice::is($id)) {
+                continue;
+            }
+            if ((string) get_config('local_oksigeniaayvurenda', 'afternoon_' . $id) !== $local->format('Ymd')) {
+                $centres[] = $id;
+            }
+        }
+        return $centres;
+    }
+
+    /**
+     * Notes that these centres were told this afternoon.
+     *
+     * @param int[] $centres
+     * @param int $now
+     */
+    public static function afternoons_done(array $centres, int $now): void {
+        foreach ($centres as $id) {
+            $local = (new \DateTimeImmutable('@' . $now))->setTimezone(self::of((int) $id));
+            set_config('afternoon_' . (int) $id, $local->format('Ymd'), 'local_oksigeniaayvurenda');
+        }
+    }
+
+    /**
      * Where a centre's last morning is noted.
      *
      * @param int $id

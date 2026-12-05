@@ -456,7 +456,7 @@ final class classboxes {
      * @param int $entityid
      * @return array Group => shelf.
      */
-    private static function shelves(int $entityid): array {
+    public static function shelves(int $entityid): array {
         global $DB;
         $alone = [];
         $shared = [];
@@ -528,7 +528,7 @@ final class classboxes {
      * @param string $group
      * @return array stage (normalised) and number (null without one).
      */
-    private static function course(string $stage, string $group): array {
+    public static function course(string $stage, string $group): array {
         return ['stage' => \local_oksigeniaayvurenda\core\text::normalise($stage),
             'number' => preg_match('/\d+/', $group . ' ' . $stage, $found) ? (int) $found[0] : null];
     }

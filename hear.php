@@ -16,8 +16,9 @@
 
 /**
  * «Leyó para los pequeños»: the page where a family hears what their reader read for the little ones, from the link they
- * were sent. Without an account and without Moodle around it: the cover, who read it, the player and the library. Its
- * address carries a seal instead of a session, and opens only that voice while it is published.
+ * were sent; and the book their child took home, read aloud, from the note of that afternoon. Without an account and
+ * without Moodle around it: the cover, who read it, the player and the library. Its address carries a seal instead of a
+ * session, and opens only that voice while it is published.
  *
  * @package    local_oksigeniaayvurenda
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -32,6 +33,7 @@ require(__DIR__ . '/../../config.php');
 use local_oksigeniaayvurenda\local\digital;
 use local_oksigeniaayvurenda\local\forlittle;
 use local_oksigeniaayvurenda\local\listens;
+use local_oksigeniaayvurenda\local\loanday;
 use local_oksigeniaayvurenda\local\mail;
 use local_oksigeniaayvurenda\local\voices;
 
@@ -40,12 +42,15 @@ $seal = required_param('s', PARAM_ALPHANUM);
 $play = optional_param('play', 0, PARAM_BOOL);
 
 $heard = forlittle::heard($id, $seal);
+// Or the book a young reader took home, from the note of that afternoon: a reading of the library, not of their own.
+$aloud = $heard ? null : loanday::heard($id, $seal);
+$heard = $heard ?? $aloud;
 if (!$heard) {
     http_response_code(404);
     die;
 }
 // A reading in parts is heard whole, one part after another: each part, sealed by the link of the reading, by its place.
-$parts = voices::sequence($heard['voice'], fn($part) => !empty($part->forlittle) && voices::may_share($part)
+$parts = voices::sequence($heard['voice'], fn($part) => ($aloud || !empty($part->forlittle)) && voices::may_share($part)
     && digital::file($part));
 $parts = $parts ?: [$heard['voice']];
 // A part heard for a while (app/escuchar.js): one more listen, never who.
@@ -63,9 +68,11 @@ if ($play) {
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/oksigeniaayvurenda/hear.php', ['i' => $id, 's' => $seal]));
 $reader = $heard['reader'];
-$user = $reader->userid ? \core_user::get_user((int) $reader->userid) : null;
-$name = (string) ($user->firstname ?? $reader->firstname);
+$user = $reader && $reader->userid ? \core_user::get_user((int) $reader->userid) : null;
+$name = $reader ? (string) ($user->firstname ?? $reader->firstname) : '';
 $title = format_string($heard['record']->title, true, ['escape' => false]);
+// A book read aloud says who reads it only as its reader signed it; unsigned, the book itself leads the sentence.
+$signed = $aloud ? trim(format_string((string) $heard['voice']->signature, true, ['escape' => false])) : '';
 $library = format_string($heard['library']->name, true, ['escape' => false]);
 $str = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
 $book = mail::book((int) $heard['record']->id, $title);
@@ -77,7 +84,7 @@ $app = fn(string $file) => (new moodle_url('/local/oksigeniaayvurenda/app/' . $f
 @header('X-Robots-Tag: noindex, nofollow');
 echo $OUTPUT->render_from_template('local_oksigeniaayvurenda/hear', [
     'lang' => str_replace('_', '-', current_language()),
-    'title' => $str('forlittlesubject', (object) ['child' => $name]),
+    'title' => $aloud ? $str('hearbooktitle', $title) : $str('forlittlesubject', (object) ['child' => $name]),
     'ogdescription' => $str('familypageogdesc', $library),
     // The cover as the notices carry it, sealed: what a chat shows before the link is opened.
     'ogimage' => $book['cover'],
@@ -94,8 +101,9 @@ echo $OUTPUT->render_from_template('local_oksigeniaayvurenda/hear', [
     'coverbg' => $book['coverbg'],
     'coverink' => $book['coverink'],
     'booktitle' => $title,
-    'name' => $name,
-    'sentence' => $str('familypagesentence', $title),
+    'name' => $aloud ? ($signed !== '' ? $signed : '«' . $title . '»') : $name,
+    'sentence' => $aloud ? ($signed !== '' ? $str('hearbooksigned', $title) : $str('hearbookunsigned'))
+        : $str('familypagesentence', $title),
     'audio' => (new moodle_url('/local/oksigeniaayvurenda/hear.php', ['i' => $id, 's' => $seal, 'play' => 1]))->out(false),
     'heardurl' => (new moodle_url('/local/oksigeniaayvurenda/hear.php', ['i' => $id, 's' => $seal]))->out(false),
     // The rest of the reading, in order, for the page to go on by itself; and how many parts, said once.
@@ -106,9 +114,10 @@ echo $OUTPUT->render_from_template('local_oksigeniaayvurenda/hear', [
     'pause' => $str('familypagepause'),
     'seek' => $str('familypageseek'),
     'share' => $str('familypagesend'),
-    'sharetitle' => $str('familypagesharetitle', (object) ['name' => $name, 'title' => $title]),
-    'sharetext' => $str('familypagesharetext', $name),
+    'sharetitle' => $aloud ? $str('hearbooktitle', $title) : $str('familypagesharetitle', (object) ['name' => $name,
+        'title' => $title]),
+    'sharetext' => $aloud ? $str('hearbooksharetext') : $str('familypagesharetext', $name),
     'copied' => $str('familypagecopied'),
-    'foot' => $str('familypagefoot'),
+    'foot' => $str($aloud ? 'hearbookfoot' : 'familypagefoot'),
     'footlink' => $str('familypagefootlink'),
 ]);

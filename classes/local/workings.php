@@ -46,7 +46,8 @@ final class workings {
 
     /** @var string[] The colours of the spines, by shelf and kind. */
     private const SPINES = ['rule' => 'green', 'door' => 'coral', 'lights' => 'sun', 'route' => 'green2', 'postcard' => 'coral',
-        'diploma' => 'sun', 'booklet' => 'sun', 'forlittle' => 'green2', 'familyloans' => 'green', 'sign' => 'coral',
+        'loanday' => 'green2', 'diploma' => 'sun', 'booklet' => 'sun', 'forlittle' => 'green2', 'familyloans' => 'green',
+        'sign' => 'coral',
         'challenges' => 'sun',
         'card' => 'green2', 'history' => 'green', 'photos' => 'coral', 'tutorslend' => 'green2',
         'skin' => 'night', 'name' => 'green', 'year' => 'coral',
@@ -102,6 +103,12 @@ final class workings {
         if ($firstbook !== -1) {
             firstbook::save($entityid, (bool) $firstbook);
             return 'ayv-hiw-firstbook';
+        }
+        // The books the young take home, to their family that afternoon.
+        $loanday = optional_param('loanday', -1, PARAM_INT);
+        if ($loanday !== -1) {
+            loanday::save($entityid, (bool) $loanday);
+            return 'ayv-hiw-loanday';
         }
         // What a reader read for the little ones, to their family.
         $familyloans = optional_param('familyloans', -1, PARAM_INT);
@@ -442,6 +449,17 @@ final class workings {
                 'sampleline' => $str('hiwfirstbooksampleline'),
                 'light' => $families ? $chip('firstbook', $postcard ? '0' : '1', $str('hiwfirstbooklight'), $postcard) : false,
                 'note' => $str($families ? 'hiwfirstbooknote' : 'hiwfamilyneedednote'),
+            ],
+        ]);
+        // The books the young take home, to their family that afternoon, with one idea to talk about them (5 December).
+        // Without the families' record nobody is written to: it says so, without a light that would promise it.
+        $afternoon = loanday::on($entityid);
+        $voice[] = $phrase('loanday', 'loanday', $str('hiwspineloanday'), $str(
+            !$families ? 'hiwloandaynofamily' : ($afternoon ? 'hiwloandayon' : 'hiwloandayoff')
+        ), [
+            'lights' => [
+                'list' => $families ? [$chip('loanday', $afternoon ? '0' : '1', $str('hiwloandaylight'), $afternoon)] : [],
+                'note' => $str($families ? 'hiwloandaynote' : 'hiwfamilyneedednote'),
             ],
         ]);
         // What an older reader read for the little ones: the family of whoever wants it hears it, if the centre wants.
