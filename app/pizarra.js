@@ -61,26 +61,73 @@
     };
     var SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
         'stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-    // The three faces to say how a book was: drawn as the bichitos are, a round of paper with a line.
-    var FACE = function(eyes, mouth, extra) {
-        return '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="var(--ayv-plate)" ' +
-            'stroke="var(--ayv-plate-ink)" stroke-width="5"/>' + eyes + mouth + (extra || '') + '</svg>';
-    };
-    var INK = 'stroke="var(--ayv-plate-ink)" stroke-width="5" stroke-linecap="round" fill="none"';
+    // The three answers to «¿Qué tal el libro?»: the same reading bear, told apart by its gesture and colour
+    // (kit/marca-ayvurenda/caras_pizarra.py of the art kit; GPL v3).
     var FACES = {
-        // «I loved it»: eyes closed with joy, the widest smile, cheeks.
-        loved: FACE('<path d="M34 50q8-9 16 0M70 50q8-9 16 0" ' + INK + '/>',
-            '<path d="M36 70q24 26 48 0z" fill="var(--coral)" stroke="var(--ayv-plate-ink)" stroke-width="5" stroke-linejoin="round"/>',
-            '<circle cx="30" cy="68" r="7" fill="var(--coral)" opacity=".35"/><circle cx="90" cy="68" r="7" fill="var(--coral)" ' +
-            'opacity=".35"/>'),
-        // «I didn't finish it»: calm, a straight mouth; not sad.
-        unfinished: FACE('<circle cx="42" cy="52" r="5" fill="var(--ayv-plate-ink)"/><circle cx="78" cy="52" r="5" ' +
-            'fill="var(--ayv-plate-ink)"/>', '<path d="M46 76h28" ' + INK + '/>'),
-        // «I want another like it!»: a smile licking its lips, and a spark of «more».
-        more: FACE('<circle cx="42" cy="50" r="6" fill="var(--ayv-plate-ink)"/><circle cx="78" cy="50" r="6" ' +
-            'fill="var(--ayv-plate-ink)"/>', '<path d="M38 70q22 20 44 0" ' + INK + '/><path d="M66 78q8 12 15-2" ' +
-            'fill="var(--coral)" stroke="var(--ayv-plate-ink)" stroke-width="4" stroke-linejoin="round"/>',
-            '<path d="M98 12v18M89 21h18" stroke="var(--sun)" stroke-width="6" stroke-linecap="round"/>')
+        // «Me encantó»
+        loved: '<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="var(--ayv-plate-ink,#1e2b2a)" stroke-width=' +
+            '"4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="60" r="56" fill="var(--cora' +
+            'l,#e2654c)" stroke="none"/><path d="M24 36.75 C12.75 29.25 17.25 21 24 26.62 C30.75 21 35.25 29.25 2' +
+            '4 36.75 Z" fill="var(--ayv-plate,#f3e6cc)"/><path d="M97 28.95 C88.75 23.45 92.05 17.4 97 21.52 C101' +
+            '.95 17.4 105.25 23.45 97 28.95 Z" fill="var(--ayv-plate,#f3e6cc)"/><path d="M33 109.06 C33 86 39 74 ' +
+            '60 74 C81 74 87 86 87 109.06 A56 56 0 0 1 33 109.06 Z" fill="var(--ayv-plate,#f3e6cc)"/><circle cx="' +
+            '43" cy="27" r="8" fill="var(--ayv-plate,#f3e6cc)"/><circle cx="77" cy="27" r="8" fill="var(--ayv-pla' +
+            'te,#f3e6cc)"/><circle cx="43" cy="27" r="3.6" fill="var(--coral,#e2654c)" stroke="none"/><circle cx=' +
+            '"77" cy="27" r="3.6" fill="var(--coral,#e2654c)" stroke="none"/><circle cx="60" cy="44" r="21.5" fil' +
+            'l="var(--ayv-plate,#f3e6cc)"/><path d="M56.4 47.4 Q60 46.2 63.6 47.4 Q63 51 60 51.4 Q57 51 56.4 47.4' +
+            ' Z" fill="var(--ayv-plate-ink,#1e2b2a)" stroke="none"/><circle cx="46" cy="50" r="4.2" fill="var(--c' +
+            'oral,#e2654c)" stroke="none" opacity=".45"/><circle cx="74" cy="50" r="4.2" fill="var(--coral,#e2654' +
+            'c)" stroke="none" opacity=".45"/><path d="M47 42 Q51 37 55 42 M65 42 Q69 37 73 42" fill="none" strok' +
+            'e-width="3.6"/><path d="M52 54 Q60 65 68 54 Q60 56 52 54 Z" fill="var(--coral,#e2654c)" stroke-width' +
+            '="3"/><path d="M46 73 H74 Q77 73 77 76 V98 Q77 101 74 101 H46 Q43 101 43 98 V76 Q43 73 46 73 Z" fill' +
+            '="var(--sun,#f0b43c)"/><path d="M49.5 74.5 V99.5" fill="none" stroke-width="3"/><path d="M62 92.08 C' +
+            '52.7 85.88 56.42 79.06 62 83.71 C67.58 79.06 71.3 85.88 62 92.08 Z" fill="var(--coral,#e2654c)"/><pa' +
+            'th d="M49.7 95 A6.2 6.8 0 0 1 37.3 95 A6.2 6.8 0 0 1 49.7 95 Z" fill="var(--ayv-plate,#f3e6cc)"/><pa' +
+            'th d="M82.7 95 A6.2 6.8 0 0 1 70.3 95 A6.2 6.8 0 0 1 82.7 95 Z" fill="var(--ayv-plate,#f3e6cc)"/></g' +
+            '></svg>',
+        // «No lo terminé»
+        unfinished: '<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="var(--ayv-plate-ink,#1e2b2a)" stroke-width=' +
+            '"4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="60" r="56" fill="var(--gree' +
+            'n2,#2c7a6a)" stroke="none"/><path d="M33 109.06 C33 86 39 74 60 74 C81 74 87 86 87 109.06 A56 56 0 0' +
+            ' 1 33 109.06 Z" fill="var(--ayv-plate,#f3e6cc)"/><circle cx="43" cy="27" r="8" fill="var(--ayv-plate' +
+            ',#f3e6cc)"/><circle cx="77" cy="27" r="8" fill="var(--ayv-plate,#f3e6cc)"/><circle cx="43" cy="27" r' +
+            '="3.6" fill="var(--coral,#e2654c)" stroke="none"/><circle cx="77" cy="27" r="3.6" fill="var(--coral,' +
+            '#e2654c)" stroke="none"/><circle cx="60" cy="44" r="21.5" fill="var(--ayv-plate,#f3e6cc)"/><path d="' +
+            'M56.4 47.4 Q60 46.2 63.6 47.4 Q63 51 60 51.4 Q57 51 56.4 47.4 Z" fill="var(--ayv-plate-ink,#1e2b2a)"' +
+            ' stroke="none"/><circle cx="51" cy="41" r="3.2" fill="var(--ayv-plate-ink,#1e2b2a)" stroke="none"/><' +
+            'circle cx="69" cy="41" r="3.2" fill="var(--ayv-plate-ink,#1e2b2a)" stroke="none"/><path d="M54 55 Q6' +
+            '0 59.5 66 55" fill="none" stroke-width="3.2"/><path d="M58 72 V64 Q60 61 62 64 V72" fill="var(--sun,' +
+            '#f0b43c)" stroke-width="3"/><path d="M47 72 H73 Q76 72 76 75 V101 Q76 104 73 104 H47 Q44 104 44 101 ' +
+            'V75 Q44 72 47 72 Z" fill="var(--coral,#e2654c)"/><path d="M50.5 73.5 V102.5" fill="none" stroke-widt' +
+            'h="3"/><path d="M56 82.24 H70" fill="none" stroke-width="3.2"/><path d="M57 104 V111 L60 108.5 L63 1' +
+            '11 V104" fill="var(--sun,#f0b43c)" stroke-width="3"/><path d="M48 88 A5.5 6.5 0 0 1 37 88 A5.5 6.5 0' +
+            ' 0 1 48 88 Z" fill="var(--ayv-plate,#f3e6cc)"/><path d="M83 88 A5.5 6.5 0 0 1 72 88 A5.5 6.5 0 0 1 8' +
+            '3 88 Z" fill="var(--ayv-plate,#f3e6cc)"/></g></svg>',
+        // «Quiero otro así»
+        more: '<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="var(--ayv-plate-ink,#1e2b2a)" stroke-width=' +
+            '"4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="60" r="56" fill="var(--sun,' +
+            '#f0b43c)" stroke="none"/><path d="M89 66 H103 Q106 66 106 69 V89 Q106 92 103 92 H89 Q86 92 86 89 V69' +
+            ' Q86 66 89 66 Z" fill="var(--green2,#2c7a6a)"/><path d="M92.5 67.5 V90.5" fill="none" stroke-width="' +
+            '3"/><path d="M98 74.32 H100" fill="none" stroke-width="3.2"/><path d="M98 48.5 Q99.17 53.83 104.5 55' +
+            ' Q99.17 56.17 98 61.5 Q96.83 56.17 91.5 55 Q96.83 53.83 98 48.5 Z" fill="var(--ayv-plate,#f3e6cc)"/>' +
+            '<path d="M18 39 Q18.9 43.1 23 44 Q18.9 44.9 18 49 Q17.1 44.9 13 44 Q17.1 43.1 18 39 Z" fill="var(--a' +
+            'yv-plate,#f3e6cc)"/><path d="M37 111.06 C37 94 43 82 60 82 C77 82 83 94 83 111.06 A56 56 0 0 1 37 11' +
+            '1.06 Z" fill="var(--ayv-plate,#f3e6cc)"/><path d="M41 90 C36 74 33 50 36 32 C37 27 44 27 44 32 C44 5' +
+            '0 48 72 51 86 Z" fill="var(--ayv-plate,#f3e6cc)"/><path d="M79 90 C84 74 87 50 84 32 C83 27 76 27 76' +
+            ' 32 C76 50 72 72 69 86 Z" fill="var(--ayv-plate,#f3e6cc)"/><circle cx="43" cy="51" r="8" fill="var(-' +
+            '-ayv-plate,#f3e6cc)"/><circle cx="77" cy="51" r="8" fill="var(--ayv-plate,#f3e6cc)"/><circle cx="43"' +
+            ' cy="51" r="3.6" fill="var(--coral,#e2654c)" stroke="none"/><circle cx="77" cy="51" r="3.6" fill="va' +
+            'r(--coral,#e2654c)" stroke="none"/><circle cx="60" cy="68" r="21.5" fill="var(--ayv-plate,#f3e6cc)"/' +
+            '><path d="M56.4 71.4 Q60 70.2 63.6 71.4 Q63 75 60 75.4 Q57 75 56.4 71.4 Z" fill="var(--ayv-plate-ink' +
+            ',#1e2b2a)" stroke="none"/><circle cx="51" cy="65" r="3.8" fill="var(--ayv-plate-ink,#1e2b2a)" stroke' +
+            '="none"/><circle cx="69" cy="65" r="3.8" fill="var(--ayv-plate-ink,#1e2b2a)" stroke="none"/><circle ' +
+            'cx="52.2" cy="63.6" r="1.3" fill="var(--ayv-plate,#f3e6cc)" stroke="none"/><circle cx="70.2" cy="63.' +
+            '6" r="1.3" fill="var(--ayv-plate,#f3e6cc)" stroke="none"/><path d="M54 78.5 Q60 90 66 78.5 Q60 81 54' +
+            ' 78.5 Z" fill="var(--coral,#e2654c)" stroke-width="3"/><path d="M43 8 H77 Q80 8 80 11 V29 Q80 32 77 ' +
+            '32 H43 Q40 32 40 29 V11 Q40 8 43 8 Z" fill="var(--green2,#2c7a6a)"/><path d="M46.5 9.5 V30.5" fill="' +
+            'none" stroke-width="3"/><path d="M52 15.68 H74" fill="none" stroke-width="3.2"/><path d="M45.5 27 A5' +
+            ' 5.5 0 0 1 35.5 27 A5 5.5 0 0 1 45.5 27 Z" fill="var(--ayv-plate,#f3e6cc)"/><path d="M84.5 27 A5 5.5' +
+            ' 0 0 1 74.5 27 A5 5.5 0 0 1 84.5 27 Z" fill="var(--ayv-plate,#f3e6cc)"/></g></svg>'
     };
 
     // ---- What the board says: its recorded voices, at the volume of the device; a sound for «It's yours!» ----

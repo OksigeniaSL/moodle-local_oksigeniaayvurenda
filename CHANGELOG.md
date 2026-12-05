@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.1 (2026-12-05)
+
+- The three faces of «How was the book?» on the whiteboard are drawn as the bichitos are: the same little reading bear,
+  hugging its book with hearts («I loved it!»), holding it closed with the bookmark halfway and a calm smile («I didn't
+  finish it»), and lifting it above its head with another like it waiting («I want another like it!»).
+
 ## 1.17.0 (2026-12-05)
 
 - **«A class comes»**: the desk when a whole class comes to the library, from the desk's button or, for its tutor, from
