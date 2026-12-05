@@ -265,20 +265,24 @@ final class holds {
         $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'status' => 'cancelled', 'timeclosed' => $now,
             'timemodified' => $now]);
         if ($hold->status === 'ready' && $hold->itemid) {
-            self::release((int) $hold->itemid, $now);
+            self::release((int) $hold->itemid, $now, $hold->timesetaside ? (int) $hold->timesetaside : null);
         }
         $transaction->allow_commit();
     }
 
     /**
      * A copy is free again: it is set aside for the first who waits for its book in its library, who is told by a
-     * message; if nobody waits, it goes back to the shelf.
+     * message; if nobody waits, it goes back to the shelf. Set aside on the screen, it is really apart only when someone
+     * has it in hand (at the desk, or a tutor at the classroom's shelf); otherwise it waits in «Reservations» and in «Your
+     * work» for someone to fetch it.
      *
      * @param \stdClass $item
      * @param int $now
+     * @param int|null $apart Since when the copy is apart, in someone's hands or on the shelf of what is set aside; null
+     *     when it is still where it was (on its shelf, found in a stocktake).
      * @return \stdClass|null The reservation it is set aside for.
      */
-    public static function place(\stdClass $item, int $now): ?\stdClass {
+    public static function place(\stdClass $item, int $now, ?int $apart = null): ?\stdClass {
         global $DB;
         if ($item->itemtype === 'reference') {
             return null;
@@ -298,7 +302,7 @@ final class holds {
                 closures::days($entityid, $now),
                 zones::rest_days($entityid)
             ),
-            'timenotified' => null, 'timemodified' => $now]);
+            'timenotified' => null, 'timesetaside' => $apart, 'timemodified' => $now]);
         $DB->update_record(self::T . 'item', (object) ['id' => $item->id, 'status' => 'held', 'timemodified' => $now]);
         // The message waits a little: an «Undo» at the desk right after takes it back before it goes.
         $task = new \local_oksigeniaayvurenda\task\notify_hold();
@@ -320,6 +324,61 @@ final class holds {
     }
 
     /**
+     * «Already set aside»: the copy of a reservation is apart now, fetched by hand from «Reservations».
+     *
+     * @param int $holdid
+     * @param int $libraryid Only a reservation of this library.
+     * @param int|null $now
+     * @return bool Whether it was still to be fetched.
+     */
+    public static function set_aside(int $holdid, int $libraryid, ?int $now = null): bool {
+        global $DB;
+        $now = $now ?? time();
+        $hold = $DB->get_record(self::T . 'hold', ['id' => $holdid, 'libraryid' => $libraryid, 'status' => 'ready']);
+        if (!$hold || $hold->timesetaside) {
+            return false;
+        }
+        $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'timesetaside' => $now, 'timemodified' => $now]);
+        return true;
+    }
+
+    /**
+     * A copy set aside only on the screen passes through the desk: whoever has it in hand is told whom it is for, and it
+     * is apart from then on.
+     *
+     * @param int $itemid
+     * @param int $now
+     */
+    public static function in_hand(int $itemid, int $now): void {
+        global $DB;
+        $DB->set_field_select(
+            self::T . 'hold',
+            'timesetaside',
+            $now,
+            "itemid = :itemid AND status = 'ready' AND timesetaside IS NULL",
+            ['itemid' => $itemid]
+        );
+    }
+
+    /**
+     * The copies set aside for a reservation that nobody has fetched yet: on the screen they wait for their reader,
+     * on the shelf they are still where they were.
+     *
+     * @param \stdClass $library
+     * @return array count, and since: when the oldest was set aside (0 without any).
+     */
+    public static function to_set_aside(\stdClass $library): array {
+        global $DB;
+        $row = $DB->get_record_sql(
+            "SELECT COUNT(1) AS n, MIN(timeready) AS since
+               FROM {" . self::T . "hold}
+              WHERE libraryid = :libraryid AND status = 'ready' AND timesetaside IS NULL",
+            ['libraryid' => $library->id]
+        );
+        return ['count' => (int) ($row->n ?? 0), 'since' => (int) ($row->since ?? 0)];
+    }
+
+    /**
      * After a loan: the reader's reservation of that book is fulfilled; a copy set aside for someone else and lent
      * anyway leaves that reservation waiting again, first in the queue.
      *
@@ -334,7 +393,7 @@ final class holds {
         $set = self::ready_for((int) $item->id);
         if ($set && (int) $set->readerid !== $readerid) {
             $DB->update_record(self::T . 'hold', (object) ['id' => $set->id, 'status' => 'waiting', 'itemid' => null,
-                'timeready' => null, 'timeexpires' => null, 'timemodified' => $now]);
+                'timeready' => null, 'timeexpires' => null, 'timesetaside' => null, 'timemodified' => $now]);
         }
         $mine = self::open((int) $item->libraryid, (int) $item->recordid, $readerid);
         if (!$mine) {
@@ -342,7 +401,7 @@ final class holds {
         }
         if ($mine->status === 'ready' && (int) $mine->itemid !== (int) $item->id) {
             // They took another copy of the same book: the one set aside for them is free again.
-            self::release((int) $mine->itemid, $now);
+            self::release((int) $mine->itemid, $now, $mine->timesetaside ? (int) $mine->timesetaside : null);
         }
         $DB->update_record(self::T . 'hold', (object) ['id' => $mine->id, 'status' => 'done', 'itemid' => $item->id,
             'loanid' => $loanid, 'timeclosed' => $now, 'timemodified' => $now]);
@@ -362,8 +421,9 @@ final class holds {
         if (!$hold) {
             return false;
         }
+        // The desk has it in hand: apart again.
         $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'status' => 'ready', 'loanid' => null,
-            'timeclosed' => null, 'timemodified' => $now]);
+            'timeclosed' => null, 'timesetaside' => $now, 'timemodified' => $now]);
         $DB->update_record(self::T . 'item', (object) ['id' => $hold->itemid, 'status' => 'held', 'timemodified' => $now]);
         return true;
     }
@@ -379,7 +439,7 @@ final class holds {
         $hold = self::ready_for($itemid);
         if ($hold) {
             $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'status' => 'waiting', 'itemid' => null,
-                'timeready' => null, 'timeexpires' => null, 'timemodified' => $now]);
+                'timeready' => null, 'timeexpires' => null, 'timesetaside' => null, 'timemodified' => $now]);
         }
     }
 
@@ -419,7 +479,7 @@ final class holds {
             $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'status' => 'expired', 'timeclosed' => $now,
                 'timemodified' => $now]);
             if ($hold->itemid) {
-                self::release((int) $hold->itemid, $now);
+                self::release((int) $hold->itemid, $now, $hold->timesetaside ? (int) $hold->timesetaside : null);
             }
             // Whoever was told it was set aside hears it is not any more, and how to ask again.
             if ($hold->timenotified) {
@@ -695,17 +755,21 @@ final class holds {
      *
      * @param \stdClass $library
      * @param int $now
-     * @return array ready and waiting: lists with id, title, recordid, readerid, name, group, until or since, ahead.
+     * @return array ready and waiting: lists with id, title, recordid, readerid, name, group, until or since, ahead, fetch
+     *     (set aside only on the screen, to be fetched) and shelf (its label and place, or '').
      */
     public static function lists(\stdClass $library, int $now): array {
         global $DB;
+        // What is still to be fetched goes first: its reader was already told to come.
         $rows = $DB->get_records_sql(
-            "SELECT h.*, r.title, i.barcode
+            "SELECT h.*, r.title, i.barcode, i.callnumber1, i.callnumber2, i.callnumber3, pl.label AS placelabel
                FROM {" . self::T . "hold} h
                JOIN {" . self::T . "record} r ON r.id = h.recordid
           LEFT JOIN {" . self::T . "item} i ON i.id = h.itemid
+          LEFT JOIN {" . self::T . "authority} pl ON pl.id = i.locationid
               WHERE h.libraryid = :libraryid AND h.status IN ('waiting', 'ready')
-           ORDER BY h.timeexpires, h.timecreated, h.id",
+           ORDER BY CASE WHEN h.status = 'ready' AND h.timesetaside IS NULL THEN 0 ELSE 1 END,
+                    h.timeexpires, h.timecreated, h.id",
             ['libraryid' => $library->id]
         );
         $desk = new desk($library, 0, $now);
@@ -724,6 +788,13 @@ final class holds {
                 'until' => $row->timeexpires ? zones::date((int) $row->timeexpires, $format, $library) : '',
                 'since' => zones::date((int) $row->timecreated, $format, $library),
                 'ahead' => $row->status === 'waiting' ? self::ahead($row) : 0,
+                'fetch' => $row->status === 'ready' && !$row->timesetaside,
+                // Where to fetch it from: its label and the place it stands in.
+                'shelf' => implode(', ', array_filter([
+                    trim(implode(' ', array_filter([(string) $row->callnumber1, (string) $row->callnumber2,
+                        (string) $row->callnumber3], fn($l) => trim($l) !== ''))),
+                    catalogue::tidy_label((string) $row->placelabel),
+                ], fn($part) => $part !== '')),
             ];
         }
         return $lists;
@@ -806,9 +877,9 @@ final class holds {
         $transaction = $DB->start_delegated_transaction();
         $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'status' => 'waiting', 'itemid' => null,
             'timeready' => null, 'timeexpires' => null, 'timenotified' => null, 'timesuspended' => $until,
-            'timemodified' => $now]);
+            'timesetaside' => null, 'timemodified' => $now]);
         if ($hold->status === 'ready' && $hold->itemid) {
-            self::release((int) $hold->itemid, $now);
+            self::release((int) $hold->itemid, $now, $hold->timesetaside ? (int) $hold->timesetaside : null);
         }
         $transaction->allow_commit();
     }
@@ -837,18 +908,20 @@ final class holds {
     }
 
     /**
-     * A copy no longer set aside: to the next who waits, or back to the shelf.
+     * A copy no longer set aside: to the next who waits, or back to the shelf. One that was apart stays apart for the
+     * next.
      *
      * @param int $itemid
      * @param int $now
+     * @param int|null $apart Since when it is apart, if it is.
      */
-    private static function release(int $itemid, int $now): void {
+    private static function release(int $itemid, int $now, ?int $apart = null): void {
         global $DB;
         $item = $DB->get_record(self::T . 'item', ['id' => $itemid]);
         if (!$item || $item->status !== 'held') {
             return;
         }
-        if (!self::place($item, $now)) {
+        if (!self::place($item, $now, $apart)) {
             $DB->update_record(self::T . 'item', (object) ['id' => $item->id, 'status' => 'available', 'timemodified' => $now]);
         }
     }

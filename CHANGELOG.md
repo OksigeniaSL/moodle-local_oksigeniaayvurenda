@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.15.0 (2026-12-05)
+
+- **What waits for someone, counted in «Your work»** (contract version 3 of the dashboard): each line of the library's
+  card says how many things wait in it, without counting one thing twice, and the shortcuts say what waits behind
+  them: «Late» the late books and «Reservations», a third shortcut for whoever lends, the books to set aside. Whoever
+  only manages gets «Covers to choose» when covers wait, marked as new until the end of 2026.
+- **Books to set aside**: a copy set aside for a reservation away from the desk (free on its shelf when a reservation
+  comes back from «Not yet», found in a stocktake, brought back from the withdrawn) was set aside only on the screen,
+  and nobody was told to fetch it. It waits now in «Reservations», first, with the shelf to fetch it from and «Already
+  set aside», and in «Your work» as «Books to set aside»; it is apart as soon as it passes through the desk. What the
+  desk sets aside on a return, or a tutor on the classroom's shelf, is apart already, and a copy apart that goes to the
+  next reader stays apart. What was set aside before this version is taken as apart.
+- «Your work» tells whoever catalogues the covers found by title that wait to be chosen.
+
 ## 1.14.1 (2026-12-04)
 
 - «Repeated readers»: a record with one loan says «1 loan in all», not «1 loans».

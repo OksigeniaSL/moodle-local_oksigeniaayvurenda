@@ -4971,6 +4971,10 @@ html[data-bs-theme="dark"] .ayv .ayv-late-spans .ayv-late-span-mid .ayv-weed-cou
 .ayv .ayv-holdcard-words { display: grid; flex: 1 1 auto; min-width: 0; gap: .1rem; }
 .ayv .ayv-holdcard-title { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .ayv .ayv-holdcard form { margin: 0; flex: 0 0 auto; }
+.ayv .ayv-holdcard-fetch { flex-wrap: wrap; box-shadow: inset 0 0 0 2px var(--coral), 0 1px 0 var(--line); }
+.ayv .ayv-holdcard-fetch .ayv-holdcard-words { flex: 1 1 12rem; }
+.ayv .ayv-holdcard-fetch form { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: auto; }
+.ayv .ayv-holdcard-fetchline { font-weight: 600; overflow-wrap: anywhere; }
 .ayv .ayv-formatcard { flex-wrap: wrap; }
 .ayv .ayv-found { display: grid; gap: .5rem; margin: 0 0 1.2rem; padding: 0; list-style: none; }
 /* While the catalogues answer: a ring that turns, and a line under the words that fills as they do. */

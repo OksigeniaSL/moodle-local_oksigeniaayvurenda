@@ -1068,6 +1068,19 @@ function xmldb_local_oksigeniaayvurenda_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120401, 'local', 'oksigeniaayvurenda');
     }
 
+    if ($oldversion < 2026120500) {
+        // Whether a copy set aside for a reservation is really apart, or only on the screen and still to be fetched.
+        $table = new xmldb_table('local_oksigeniaayvurenda_hold');
+        $field = new xmldb_field('timesetaside', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'timesuspended');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        // What was set aside before is taken as apart: nobody is asked to fetch it now.
+        $DB->execute("UPDATE {local_oksigeniaayvurenda_hold} SET timesetaside = timeready
+                       WHERE status = 'ready' AND timesetaside IS NULL");
+        upgrade_plugin_savepoint(true, 2026120500, 'local', 'oksigeniaayvurenda');
+    }
+
     return true;
 }
 

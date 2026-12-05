@@ -46,7 +46,8 @@ $entityid = (int) $library->entityid;
 $str = \local_oksigeniaayvurenda\local\skins::speaker($library ?? null);
 $manage = has_capability('local/oksigeniaayvurenda:manage', $context);
 $now = time();
-$notice = optional_param('notice', '', PARAM_ALPHA) === 'holdcancelled' ? $str('holdcancelled') : '';
+$notice = optional_param('notice', '', PARAM_ALPHA);
+$notice = in_array($notice, ['holdcancelled', 'holdsetaside'], true) ? $str($notice) : '';
 if ($manage && data_submitted() && confirm_sesskey() && optional_param('set', '', PARAM_ALPHA) === 'holds') {
     // Each gesture sends only what it changes; back to its card, which says it is kept.
     $before = holds::settings($entityid);
@@ -82,6 +83,8 @@ $rows = function (array $list, string $when) use ($str, $record, $covers) {
         'colour' => $h['recordid'] % 6,
         'when' => $when === 'until' ? $str('holdsuntil', $h['until']) : $str('holdssince', $h['since']),
         'aheadlabel' => $when === 'since' && $h['ahead'] ? $str('holdsahead', $h['ahead']) : '',
+        // Set aside only on the screen: where to fetch it from.
+        'fetchline' => $h['fetch'] ? ($h['shelf'] !== '' ? $str('holdsfetchat', $h['shelf']) : $str('holdsfetch')) : '',
     ], $list);
 };
 $settings = holds::settings($entityid);
@@ -166,6 +169,7 @@ $data = [
     'waiting' => $rows($lists['waiting'], 'since'),
     'nowaiting' => $str('holdsnowaiting'),
     'cancel' => $str('holdcancel'),
+    'setaside' => $str('holdsetasidebutton'),
     'manage' => $manage,
     'herald' => $herald,
     'quiet' => !$lists['ready'] && !$lists['waiting'],

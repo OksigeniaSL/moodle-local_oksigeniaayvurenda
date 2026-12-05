@@ -315,6 +315,7 @@
         <FIELD NAME="timenotified" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="timeclosed" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="timesuspended" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Not yet: until when the reader put it off, keeping their place in the queue"/>
+        <FIELD NAME="timesetaside" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="When someone put the copy apart with the reader's name; empty while it is set aside only on the screen"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>

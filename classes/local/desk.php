@@ -207,6 +207,8 @@ final class desk {
             if (!$readerid) {
                 $hold = $item->status === 'held' ? holds::ready_for((int) $item->id) : null;
                 if ($hold) {
+                    // Set aside only on the screen, it is in hand now: told whom it is for, it is apart.
+                    holds::in_hand((int) $item->id, $this->now);
                     return $this->answer('needreader', 'look', 'deskheldfor', (object) ['title' => $this->title($item),
                         'who' => $this->who((int) $hold->readerid)], ['title' => $this->title($item)]);
                 }
@@ -736,7 +738,7 @@ final class desk {
         );
         $DB->update_record(self::T . 'item', (object) ['id' => $item->id, 'status' => 'available', 'timemodified' => $this->now]);
         $item->status = 'available';
-        holds::place($item, $this->now);
+        holds::place($item, $this->now, $this->now);
     }
 
     /**
@@ -1195,7 +1197,7 @@ final class desk {
                 $DB->update_record(self::T . 'item', (object) ['id' => $item->id, 'status' => 'available',
                     'timemodified' => $this->now]);
                 $item->status = 'available';
-                holds::place($item, $this->now);
+                holds::place($item, $this->now, $this->now);
             }
             // A book found in the visit goes back to being found, not taken; a blind date lent by mistake goes back to the
             // shelf still wrapped, waiting for someone else.
@@ -1229,7 +1231,7 @@ final class desk {
                 $DB->update_record(self::T . 'item', (object) ['id' => $item->id, 'status' => 'available',
                     'timemodified' => $this->now]);
                 $item->status = 'available';
-                holds::place($item, $this->now);
+                holds::place($item, $this->now, $this->now);
             }
         }
         $transaction->allow_commit();
@@ -1305,6 +1307,9 @@ final class desk {
             }
         }
         $set = $item->status === 'held' ? holds::ready_for((int) $item->id) : null;
+        if ($set) {
+            holds::in_hand((int) $item->id, $this->now);
+        }
         // A textbook bank lends what a student needs for class, whatever they owe the library.
         $sanction = $force || bank::is($home) ? null
             : sanctions::stop((int) $this->library->entityid, $readerid, $this->now);
@@ -1499,7 +1504,8 @@ final class desk {
         $item->status = 'available';
         // A copy of a box that already went back goes home now.
         lots::come_home($item, $this->now);
-        $hold = holds::place($item, $this->now);
+        // In hand at the desk: set aside, it is apart already.
+        $hold = holds::place($item, $this->now, $this->now);
         // The days the library was closed are not days the reader could have brought it back: they cost nothing.
         $days = max(0, loan_rules::days_late((int) $loan->timedue, $this->now, $this->tz)
             - closures::between((int) $this->library->entityid, (int) $loan->timedue, $this->now));

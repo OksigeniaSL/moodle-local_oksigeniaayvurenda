@@ -19,8 +19,9 @@ namespace local_oksigeniaayvurenda\local;
 /**
  * The library's card in «Your work», the dashboard of whoever runs something in the centre (Oksigenia Tembiapo,
  * `block_oksigeniatembiapo`): one card for each centre where someone lends, keeps a library or manages, with its door,
- * a line of numbers and what has to be solved, each alert leading to where it is solved. The contract is in
- * shared/moodle-convenciones.md of hq. Kept a few minutes for each person: it runs on every load of the dashboard.
+ * a line of numbers and what has to be solved, each alert leading to where it is solved and saying how many things wait
+ * in it (never the same thing in two alerts), and up to three shortcuts with what waits behind them. The contract
+ * (version 3) is the block's README. Kept a few minutes for each person: it runs on every load of the dashboard.
  *
  * @package    local_oksigeniaayvurenda
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -33,13 +34,17 @@ final class work {
     /** @var int Days late from which a book is urgent, as «Late» paints it red. */
     public const OLD = 30;
 
+    /** @var int Until when «Covers to choose» is told as new, a month after it came (1.12.0, 30 November 2026). */
+    private const COVERSNEW = 1798761599;
+
     /**
      * The cards of someone, from the cache if it has them.
      *
      * @param int $userid
      * @param int|null $now
-     * @return array[] Each with key, title, url, status, alerts (text, url, level and, when it has one, due: its deadline)
-     *     and actions (label, url). The icon is the plugin's own, pix/icon.svg.
+     * @return array[] Each with key, title, url, status, alerts (text, url, level, count and, when it has one, due: its
+     *     deadline) and actions (label, url and, when something waits behind it, count). The icon is the plugin's own,
+     *     pix/icon.svg.
      */
     public static function cards(int $userid, ?int $now = null): array {
         if ($userid <= 0 || isguestuser($userid)) {
@@ -112,6 +117,8 @@ final class work {
         $late = 0;
         $today = 0;
         $ready = 0;
+        // What waits behind the shortcuts, which lead to the first library where this person lends.
+        $behind = ['late' => 0, 'fetch' => 0];
         $manages = false;
         $first = null;
         $lendsin = null;
@@ -135,6 +142,9 @@ final class work {
             );
             $late += $n;
             $today += $t;
+            if ($lendsin === $library) {
+                $behind['late'] = $n;
+            }
             // The deadline of an alert, for the block to order them inside each level: the oldest one missed.
             $since = fn(int $before, int $from = 0) => (int) $DB->get_field_sql(
                 "SELECT MIN(timedue) FROM {" . self::T . "loan}
@@ -144,25 +154,34 @@ final class work {
             $ready += $DB->count_records(self::T . 'hold', ['libraryid' => $library->id, 'status' => 'ready']);
             if ($o) {
                 $alerts[] = ['text' => $count($o, 'workold'), 'url' => $url('late.php', $library, ['span' => 'old']),
-                    'level' => 'urgent', 'due' => $since($start - self::OLD * DAYSECS)];
+                    'level' => 'urgent', 'count' => $o, 'due' => $since($start - self::OLD * DAYSECS)];
             }
             if ($n - $o > 0) {
                 $alerts[] = ['text' => $count($n - $o, 'worklate'), 'url' => $url('late.php', $library), 'level' => 'today',
-                    'due' => $since($start, $start - self::OLD * DAYSECS)];
+                    'count' => $n - $o, 'due' => $since($start, $start - self::OLD * DAYSECS)];
             }
             if ($t) {
                 $alerts[] = ['text' => $count($t, 'worktoday'), 'url' => $url('late.php', $library, ['all' => 1,
-                    'span' => 'today']), 'level' => 'today', 'due' => $start + DAYSECS - 1];
+                    'span' => 'today']), 'level' => 'today', 'count' => $t, 'due' => $start + DAYSECS - 1];
+            }
+            // Set aside on the screen and still on its shelf: its reader was told to come for it.
+            $apart = holds::to_set_aside($library);
+            if ($lendsin === $library) {
+                $behind['fetch'] = $apart['count'];
+            }
+            if ($apart['count']) {
+                $alerts[] = ['text' => $count($apart['count'], 'workfetch'), 'url' => $url('holds.php', $library),
+                    'level' => 'today', 'count' => $apart['count'], 'due' => $apart['since']];
             }
             $stopped = selfloan::stopped($library);
             if ($stopped) {
                 $alerts[] = ['text' => $count($stopped, 'workstopped'), 'url' => $url('selfloan.php', $library),
-                    'level' => 'urgent'];
+                    'level' => 'urgent', 'count' => $stopped];
             }
             $ill = ill::overdue($library, $now);
             if ($ill) {
                 $alerts[] = ['text' => $count($ill, 'workill'), 'url' => $url('ill.php', $library), 'level' => 'today',
-                    'due' => (int) $DB->get_field_sql(
+                    'count' => $ill, 'due' => (int) $DB->get_field_sql(
                         "SELECT MIN(timedue) FROM {" . self::T . "ill} WHERE libraryid = ? AND direction = 'in'
                             AND status IN ('arrived', 'lent', 'back') AND timedue IS NOT NULL AND timedue < ?",
                         [$library->id, $now]
@@ -175,7 +194,7 @@ final class work {
                     $alerts[] = ['text' => $count($asked, 'workasked'), 'url' => $url(
                         ($waiting['purchases.php'] ?? 0) ? 'purchases.php' : 'formats.php',
                         $library
-                    ), 'level' => 'today'];
+                    ), 'level' => 'today', 'count' => $asked];
                 }
             }
         }
@@ -185,20 +204,28 @@ final class work {
             $waiting = menu::waiting($main, $userid);
             $wishes = (int) ($waiting['wishes.php'] ?? 0);
             if ($wishes) {
-                $alerts[] = ['text' => $count($wishes, 'workwishes'), 'url' => $url('wishes.php', $main), 'level' => 'today'];
+                $alerts[] = ['text' => $count($wishes, 'workwishes'), 'url' => $url('wishes.php', $main), 'level' => 'today',
+                    'count' => $wishes];
             }
             $look = (int) ($waiting['reviews.php'] ?? 0) + (int) ($waiting['voices.php'] ?? 0);
             if ($look) {
                 $alerts[] = ['text' => $count($look, 'worklook'), 'url' => $url(
                     ($waiting['reviews.php'] ?? 0) ? 'reviews.php' : 'voices.php',
                     $main
-                ), 'level' => 'today'];
+                ), 'level' => 'today', 'count' => $look];
             }
+            // The copies that do not leave the server are one thing to mend, however many nights.
             $copies = offsite::settings($entityid);
             if ($copies['places'] && $copies['failures'] >= 2) {
                 $alerts[] = ['text' => $count($copies['failures'], 'workcopies'), 'url' => $url('copies.php', $main),
-                    'level' => 'urgent'];
+                    'level' => 'urgent', 'count' => 1];
             }
+        }
+        // The covers found by title that only a person can choose, for whoever catalogues.
+        $covers = access::can('local/oksigeniaayvurenda:catalogue', $main, $userid) ? covers::waiting($entityid) : 0;
+        if ($covers) {
+            $alerts[] = ['text' => $count($covers, 'workcovers'), 'url' => $url('covers.php', $main), 'level' => 'today',
+                'count' => $covers];
         }
         // The urgent first, as the block shows them.
         usort($alerts, fn($a, $b) => ($a['level'] === 'urgent' ? 0 : 1) <=> ($b['level'] === 'urgent' ? 0 : 1));
@@ -214,12 +241,19 @@ final class work {
             }
         }
         $door = $lendsin ? $url('desk.php', $lendsin) : $url('index.php', $main);
+        // The shortcuts, each with what waits behind it.
         $actions = [];
+        $counted = fn(array $action, int $n) => $n ? $action + ['count' => $n] : $action;
         if ($lendsin) {
             $actions[] = ['label' => $str('workcatalogue'), 'url' => $url('index.php', $lendsin)];
-            $actions[] = ['label' => $str('worklatelink'), 'url' => $url('late.php', $lendsin)];
+            $actions[] = $counted(['label' => $str('worklatelink'), 'url' => $url('late.php', $lendsin)], $behind['late']);
+            $actions[] = $counted(['label' => $str('holdstitle'), 'url' => $url('holds.php', $lendsin)], $behind['fetch']);
         } else {
             $actions[] = ['label' => $str('workreports'), 'url' => $url('reports.php', $main)];
+            if ($covers) {
+                $actions[] = ['label' => $str('menucovers'), 'url' => $url('covers.php', $main), 'count' => $covers]
+                    + ($now <= self::COVERSNEW ? ['new' => true] : []);
+            }
         }
         $name = format_string(
             (string) $DB->get_field(self::T . 'entity', 'name', ['id' => $entityid]),

@@ -105,6 +105,10 @@ if ($action === 'ask') {
     holds::cancel((int) $hold->id, $now);
     $recordid = (int) $hold->recordid;
     $notice = 'holdcancelled';
+} else if ($action === 'setaside') {
+    // The button «Already set aside» of «Reservations»: the copy fetched by hand, at this library's desk.
+    shell::require('local/oksigeniaayvurenda:desk', $library);
+    $notice = holds::set_aside(required_param('hold', PARAM_INT), (int) $library->id, $now) ? 'holdsetaside' : '';
 }
 if ($back === 'holds' && $isdesk) {
     redirect(new moodle_url('/local/oksigeniaayvurenda/holds.php', ['library' => $library->slug, 'notice' => $notice]));

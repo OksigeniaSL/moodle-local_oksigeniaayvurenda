@@ -351,7 +351,7 @@ final class stocktake {
             // A copy set aside for a reservation and not found: the reservation waits for another copy.
             foreach ($DB->get_records_select(self::T . 'hold', "status = 'ready' AND itemid $in", $params) as $hold) {
                 $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'status' => 'waiting', 'itemid' => null,
-                    'timeready' => null, 'timeexpires' => null, 'timemodified' => $now]);
+                    'timeready' => null, 'timeexpires' => null, 'timesetaside' => null, 'timemodified' => $now]);
             }
             $DB->set_field_select(self::T . 'item', 'status', 'lost', "id $in", $params);
             $DB->set_field_select(self::T . 'item', 'timemodified', $now, "id $in", $params);

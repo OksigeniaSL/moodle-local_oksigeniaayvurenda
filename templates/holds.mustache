@@ -20,16 +20,21 @@
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
     The reservations of a library: first what waits (copies set aside, the queues) as cards with their cover and reader;
-    the herald when nothing waits; for managers, how one reserves as a card with its gestures in sight (settingcard).
+    the herald when nothing waits; for managers, how one reserves as a card with its gestures in sight (settingcard). A
+    copy set aside only on the screen (fetchline) says where it still is, with «Already set aside».
 
     Example context (json):
     {
         "heading": "Reservas", "intro": "Lo que se espera.", "notice": "", "action": "https://example.com/hold.php",
         "self": "https://example.com/holds.php", "sesskey": "abc",
         "library": "demo-1", "readyheading": "Apartados", "waitingheading": "En cola", "cancel": "Anular",
+        "setaside": "Ya lo he apartado",
         "ready": [{"id": 1, "title": "El faro dormido", "url": "https://example.com/record.php", "name": "Hugo Lago",
             "group": "5.º A", "barcode": "100000L", "when": "hasta el 30 de octubre", "aheadlabel": "", "cover": null,
-            "colour": 2}],
+            "colour": 2, "fetchline": "Por apartar: sigue en su estantería, N FAR."},
+            {"id": 2, "title": "La isla del cometa", "url": "https://example.com/record.php", "name": "Lucía Mar",
+            "group": "", "barcode": "", "when": "hasta el 31 de octubre", "aheadlabel": "", "cover": null,
+            "colour": 3, "fetchline": ""}],
         "waiting": [], "quiet": false, "herald": null, "manage": true, "savedword": "Guardado",
         "settings": [{"id": "ayv-nr-reservas", "set": "holds", "title": "Cómo se reserva", "says": "Solo en el mostrador.",
             "justsaved": false, "notes": [], "dates": null, "presets": null, "currency": null, "link": null, "help": null,
@@ -51,14 +56,16 @@
 <h2 class="ayv-section-title">{{readyheading}}</h2>
 <ul class="ayv-holdcards">
 {{#ready}}
-    <li class="ayv-holdcard ayv-holdcard-ready" data-oks-anchor="holds.ready">
+    <li class="ayv-holdcard ayv-holdcard-ready{{#fetchline}} ayv-holdcard-fetch{{/fetchline}}" data-oks-anchor="holds.ready">
         <a class="ayv-weed-cover ayv-cover ayv-cover-{{colour}}" href="{{url}}" tabindex="-1" aria-hidden="true">{{#cover}}<img src="{{cover}}" alt="" loading="lazy">{{/cover}}</a>
         <span class="ayv-holdcard-words"><a class="ayv-holdcard-title" href="{{url}}">{{title}}</a>
             <span>{{name}}{{#group}}, {{group}}{{/group}}</span>
-            <span class="ayv-weed-detail">{{when}}{{#barcode}}, {{barcode}}{{/barcode}}</span></span>
+            <span class="ayv-weed-detail">{{when}}{{#barcode}}, {{barcode}}{{/barcode}}</span>
+            {{#fetchline}}<span class="ayv-holdcard-fetchline">{{fetchline}}</span>{{/fetchline}}</span>
         <form method="post" action="{{action}}">
             <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="library" value="{{library}}">
             <input type="hidden" name="hold" value="{{id}}"><input type="hidden" name="back" value="holds">
+            {{#fetchline}}<button type="submit" class="ayv-button" name="action" value="setaside">{{setaside}}</button>{{/fetchline}}
             <button type="submit" class="ayv-button ayv-button-quiet" name="action" value="cancel">{{cancel}}</button>
         </form>
     </li>

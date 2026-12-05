@@ -249,7 +249,7 @@ final class lots {
         $hold = holds::ready_for((int) $item->id);
         if ($hold) {
             $DB->update_record(self::T . 'hold', (object) ['id' => $hold->id, 'status' => 'waiting', 'itemid' => null,
-                'timeready' => null, 'timeexpires' => null, 'timemodified' => $now]);
+                'timeready' => null, 'timeexpires' => null, 'timesetaside' => null, 'timemodified' => $now]);
             $item->status = 'available';
         }
         $DB->update_record(self::T . 'item', (object) ['id' => $item->id, 'libraryid' => $row->libraryid,

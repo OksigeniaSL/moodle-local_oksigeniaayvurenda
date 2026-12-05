@@ -32,7 +32,7 @@ final class work_test extends \advanced_testcase {
      * is solved; a reader gets nothing; the function the block calls gives the same.
      */
     public function test_cards(): void {
-        global $CFG;
+        global $CFG, $DB;
         require_once($CFG->dirroot . '/local/oksigeniaayvurenda/lib.php');
         $this->resetAfterTest();
         $gen = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda');
@@ -67,7 +67,33 @@ final class work_test extends \advanced_testcase {
             array_column($card['alerts'], 'due'),
             'each deadline: the oldest missed, or the end of today'
         );
-        $this->assertCount(2, $card['actions']);
+        $this->assertSame([1, 1, 1], array_column($card['alerts'], 'count'), 'each line, how many things wait in it');
+        $this->assertSame(['Catalogue', 'Late', 'Reservations'], array_column($card['actions'], 'label'));
+        $this->assertSame(2, $card['actions'][1]['count'], 'behind «Late», the two late');
+        $this->assertArrayNotHasKey('count', $card['actions'][0]);
+        $this->assertArrayNotHasKey('count', $card['actions'][2], 'nothing to set aside');
+
+        // A copy set aside on the screen only, still on its shelf: a line and a count on «Reservations».
+        $book = $gen->create_record(['entityid' => $library->entityid, 'title' => 'La isla del cometa']);
+        $copy = $gen->create_item(['libraryid' => $library->id, 'recordid' => $book->id]);
+        $hold = $DB->insert_record('local_oksigeniaayvurenda_hold', ['libraryid' => $library->id, 'recordid' => $book->id,
+            'readerid' => $reader->id, 'status' => 'waiting', 'timecreated' => $now - 60, 'timemodified' => $now - 60]);
+        holds::place($DB->get_record('local_oksigeniaayvurenda_item', ['id' => $copy->id]), $now);
+        $card = work::cards((int) get_admin()->id, $now)[0];
+        $fetch = array_values(array_filter($card['alerts'], fn($a) => str_contains($a['url'], 'holds.php')));
+        $this->assertSame('A reserved book to set aside', $fetch[0]['text']);
+        $this->assertSame(1, $fetch[0]['count']);
+        $this->assertSame(1, $card['actions'][2]['count']);
+        holds::set_aside($hold, (int) $library->id, $now);
+        $this->assertCount(3, work::cards((int) get_admin()->id, $now)[0]['alerts'], 'set aside, it is gone');
+
+        // Covers found by title wait for whoever catalogues, with their own line.
+        $DB->set_field('local_oksigeniaayvurenda_record', 'extra', json_encode(['covercandidates' => [['url' => 'x']]]), [
+            'id' => $book->id,
+        ]);
+        $card = work::cards((int) get_admin()->id, $now)[0];
+        $covers = array_values(array_filter($card['alerts'], fn($a) => str_contains($a['url'], 'covers.php')));
+        $this->assertSame(['A cover to choose', 1], [$covers[0]['text'], $covers[0]['count']]);
 
         // A reader runs nothing: no card, and nothing «all is well».
         $this->assertSame([], work::cards((int) $student->id, $now));

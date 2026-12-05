@@ -326,4 +326,55 @@ final class holds_test extends \advanced_testcase {
         $this->assertCount(1, $messages);
         $this->assertStringContainsString('El faro dormido', $messages[0]->subject);
     }
+
+    /**
+     * A copy set aside at the desk is apart; one set aside off the desk (back from «Not yet», free on its shelf) waits to
+     * be fetched, says where it is and leaves the list when someone sets it aside by hand or has it at the desk; one
+     * apart that goes to the next stays apart.
+     */
+    public function test_set_aside(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $w = $this->make_world();
+        $lib = $w->library;
+        $now = time();
+        $DB->set_field(self::T . 'item', 'callnumber1', 'N', ['id' => $w->one->id]);
+        $DB->set_field(self::T . 'item', 'callnumber2', 'FAR', ['id' => $w->one->id]);
+        $hugo = holds::add($lib, (int) $w->record->id, (int) $w->hugo->id, null, $now - 60)['hold'];
+        $marta = holds::add($lib, (int) $w->record->id, (int) $w->marta->id, null, $now - 30)['hold'];
+        $desk = new desk($lib, (int) $w->staff->id, $now);
+
+        // Ana brings it back at the desk: in hand, apart for Hugo.
+        $desk->scan($w->one->barcode);
+        $this->assertNotNull($DB->get_field(self::T . 'hold', 'timesetaside', ['id' => $hugo->id]));
+        $this->assertSame(['count' => 0, 'since' => 0], holds::to_set_aside($lib));
+
+        // Hugo puts it off: the copy, apart already, goes to Marta, still apart.
+        holds::suspend((int) $hugo->id, $now + WEEKSECS, $now);
+        $this->assertSame('ready', $DB->get_field(self::T . 'hold', 'status', ['id' => $marta->id]));
+        $this->assertNotNull($DB->get_field(self::T . 'hold', 'timesetaside', ['id' => $marta->id]));
+        $this->assertSame(0, holds::to_set_aside($lib)['count']);
+
+        // Marta does not want it: back to its shelf. Hugo comes back to the queue: set aside for him on the screen only.
+        holds::cancel((int) $marta->id, $now);
+        $this->assertSame('available', $DB->get_field(self::T . 'item', 'status', ['id' => $w->one->id]));
+        holds::resume((int) $hugo->id, $now);
+        $this->assertSame('ready', $DB->get_field(self::T . 'hold', 'status', ['id' => $hugo->id]));
+        $this->assertSame(1, holds::to_set_aside($lib)['count']);
+        $ready = holds::lists($lib, $now)['ready'];
+        $this->assertTrue($ready[0]['fetch']);
+        $this->assertSame('N FAR', $ready[0]['shelf']);
+
+        // Someone fetches it: «Already set aside», once.
+        $this->assertTrue(holds::set_aside((int) $hugo->id, (int) $lib->id, $now));
+        $this->assertFalse(holds::set_aside((int) $hugo->id, (int) $lib->id, $now));
+        $this->assertSame(0, holds::to_set_aside($lib)['count']);
+        $this->assertFalse(holds::lists($lib, $now)['ready'][0]['fetch']);
+        $this->assertFalse(holds::set_aside((int) $hugo->id, (int) $lib->id + 1, $now), 'only in its own library');
+
+        // Or it passes through the desk: told whom it is for, it is apart.
+        $DB->set_field(self::T . 'hold', 'timesetaside', null, ['id' => $hugo->id]);
+        $this->assertSame('needreader', $desk->scan($w->one->barcode)['kind']);
+        $this->assertEquals($now, $DB->get_field(self::T . 'hold', 'timesetaside', ['id' => $hugo->id]));
+    }
 }

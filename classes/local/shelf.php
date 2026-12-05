@@ -238,7 +238,8 @@ final class shelf {
         $DB->update_record(self::T . 'item', (object) ['id' => $item->id, 'status' => 'available', 'timemodified' => $now]);
         $item->status = 'available';
         lots::come_home($item, $now);
-        holds::place($item, $now);
+        // The tutor has it in hand: set aside for a reader of the class, it is apart already.
+        holds::place($item, $now, $now);
         $transaction->allow_commit();
         return (int) $loan->id;
     }
