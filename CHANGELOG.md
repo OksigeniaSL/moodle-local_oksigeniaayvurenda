@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.19.0 (2026-12-06)
+
+- **«How your library works», understood by whoever arrives knowing nothing**: each card now says what it is, with its
+  name («The afternoon note», «The first book's postcard»), what it is for, in one line that explains the library's own
+  words (the bingo card, the flower and the sky of the card, the booklet, the class challenge), and how it is now, with
+  «On» or «Off» on those that switch. The spines lose their three-letter codes for a drawing on their label, in the
+  colour of their shelf. Four shelves, by whom they touch: loans and the desk, what the readers see, what reaches the
+  families, and the centre, with the four at the top to go straight to one. On a phone, the name and «Change» on one
+  line, what it is for under them and how it is now at the foot. What the loan rules are for is said once, on the first.
+- «What your library can do» takes the same spine, with a drawing for each function.
+- In the open gestures, the number that says «as many as they want» and the signature of a review read clearly.
+
 ## 1.18.0 (2026-12-05)
 
 - **Who has not taken their book home yet, for the tutor alone**: in «My class», under the challenge, a card closed until

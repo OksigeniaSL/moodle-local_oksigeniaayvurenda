@@ -538,4 +538,292 @@
             <copyright>2012 Niklas von Hertzen</copyright>
         </copyrights>
     </library>
+    <library>
+        <location>templates/icon_award.mustache</location>
+        <name>Lucide icon «award»</name>
+        <description>The «award» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_barcode.mustache</location>
+        <name>Lucide icon «barcode»</name>
+        <description>The «barcode» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_book_heart.mustache</location>
+        <name>Lucide icon «book-heart»</name>
+        <description>The «book-heart» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_book_marked.mustache</location>
+        <name>Lucide icon «book-marked»</name>
+        <description>The «book-marked» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_bookmark.mustache</location>
+        <name>Lucide icon «bookmark»</name>
+        <description>The «bookmark» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_book_up.mustache</location>
+        <name>Lucide icon «book-up»</name>
+        <description>The «book-up» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_building_2.mustache</location>
+        <name>Lucide icon «building-2»</name>
+        <description>The «building-2» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_calendar_days.mustache</location>
+        <name>Lucide icon «calendar-days»</name>
+        <description>The «calendar-days» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_camera.mustache</location>
+        <name>Lucide icon «camera»</name>
+        <description>The «camera» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_clock.mustache</location>
+        <name>Lucide icon «clock»</name>
+        <description>The «clock» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_door_closed.mustache</location>
+        <name>Lucide icon «door-closed»</name>
+        <description>The «door-closed» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_door_open.mustache</location>
+        <name>Lucide icon «door-open»</name>
+        <description>The «door-open» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_flag.mustache</location>
+        <name>Lucide icon «flag»</name>
+        <description>The «flag» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_footprints.mustache</location>
+        <name>Lucide icon «footprints»</name>
+        <description>The «footprints» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_globe.mustache</location>
+        <name>Lucide icon «globe»</name>
+        <description>The «globe» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_headphones.mustache</location>
+        <name>Lucide icon «headphones»</name>
+        <description>The «headphones» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_history.mustache</location>
+        <name>Lucide icon «history»</name>
+        <description>The «history» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_puzzle.mustache</location>
+        <name>Lucide icon «puzzle»</name>
+        <description>The «puzzle» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_shopping_basket.mustache</location>
+        <name>Lucide icon «shopping-basket»</name>
+        <description>The «shopping-basket» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_signature.mustache</location>
+        <name>Lucide icon «signature»</name>
+        <description>The «signature» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_signpost.mustache</location>
+        <name>Lucide icon «signpost»</name>
+        <description>The «signpost» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_smartphone.mustache</location>
+        <name>Lucide icon «smartphone»</name>
+        <description>The «smartphone» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_stamp.mustache</location>
+        <name>Lucide icon «stamp»</name>
+        <description>The «stamp» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>templates/icon_sunset.mustache</location>
+        <name>Lucide icon «sunset»</name>
+        <description>The «sunset» icon of Lucide, inline in a template. License text in app/icons/LICENSE-lucide.txt.</description>
+        <version>1.49.0</version>
+        <license>ISC</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/lucide-icons/lucide</repository>
+        <copyrights>
+            <copyright>Copyright (c) 2026 Lucide Icons and Contributors</copyright>
+        </copyrights>
+    </library>
 </libraries>

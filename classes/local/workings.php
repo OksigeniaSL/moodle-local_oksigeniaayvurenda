@@ -29,10 +29,11 @@ use local_oksigeniaayvurenda\core\card_look;
 use local_oksigeniaayvurenda\core\loan_rules;
 
 /**
- * The settings window was a long form nobody read to the end: here each setting says in one sentence what happens today,
- * with the values in bold, on three shelves (day to day, the library's voice, the house). Touched, its gesture opens under
- * it: chips, a − and a +, a light, a sign on the door. Each gesture is one button that sends only what it changes, so it
- * works without JavaScript and nothing else is touched.
+ * The settings window was a long form nobody read to the end: here each setting is a card with its name, what happens
+ * today in one sentence, with the values in bold, and what it is for, on four shelves (loans and the desk, what the readers
+ * see, what reaches the families, the centre). Touched, its gesture opens under it: chips, a − and a +, a light, a sign on
+ * the door. Each gesture is one button that sends only what it changes, so it works without JavaScript and nothing else
+ * is touched.
  */
 final class workings {
     /** @var string[] The lights, in the order they are said. */
@@ -43,6 +44,14 @@ final class workings {
 
     /** @var array The spine of a sample code and the label a class gives, by classification. */
     private const SAMPLES = ['udc' => '82-3 ROW', 'dewey' => '823 ROW', 'other' => 'N ROW'];
+
+    /** @var string[] The drawing on the spine of each card, a Lucide icon of the plugin, by what it is. */
+    private const DRAWINGS = ['rule' => 'book_up', 'newrule' => 'plus', 'door' => 'door_open', 'tutorslend' => 'users',
+        'photos' => 'camera', 'lights' => 'puzzle', 'orientation' => 'footprints', 'card' => 'id_card', 'challenges' => 'flag',
+        'sign' => 'signature', 'firstbook' => 'stamp', 'loanday' => 'sunset', 'forlittle' => 'headphones',
+        'familyloans' => 'smartphone', 'diploma' => 'award', 'booklet' => 'book_heart', 'skin' => 'building_2',
+        'name' => 'signpost', 'year' => 'calendar_days', 'classification' => 'library', 'letter' => 'barcode', 'zone' => 'clock',
+        'history' => 'history'];
 
     /** @var string[] The colours of the spines, by shelf and kind. */
     private const SPINES = ['rule' => 'green', 'door' => 'coral', 'lights' => 'sun', 'route' => 'green2', 'postcard' => 'coral',
@@ -351,13 +360,19 @@ final class workings {
         $b = fn(string $text) => '<b>' . s($text) . '</b>';
         $chip = fn(string $name, string $value, string $label, bool $on) => ['name' => $name, 'value' => $value,
             'label' => $label, 'pressed' => $on];
+        // Each card says what it is and what it is for, so that whoever arrives knowing nothing understands it (6 December).
+        $topic = fn(string $id) => $id === 'rule-new' ? 'newrule' : (str_starts_with($id, 'rule-') ? 'rule' : $id);
         $phrase = fn(string $id, string $kind, string $spine, string $says, array $gesture = []) => ['id' => 'ayv-hiw-' . $id,
             'kind' => $kind, 'spine' => $spine, 'spinecolour' => self::SPINES[$kind] ?? 'green', 'says' => $says,
-            'justsaved' => $saved === 'ayv-hiw-' . $id] + $gesture + ['link' => null];
+            'heading' => $str('hiwlabel' . $topic($id)), 'purpose' => $str('hiwabout' . $topic($id)),
+            'icon' => self::icon($gesture['drawing'] ?? self::DRAWINGS[$topic($id)] ?? 'book'),
+            'justsaved' => $saved === 'ayv-hiw-' . $id] + $gesture + ['link' => null, 'state' => null];
+        // The lamp of a card that switches on and off, with its word, as in a phone's settings.
+        $lamp = fn(bool $on) => ['on' => $on, 'word' => $str($on ? 'hiwstateon' : 'hiwstateoff')];
         $stages = holds::stages($entityid, time());
         $classes = !skins::no_classes($entityid) && $stages;
 
-        // The day to day: the rules of this library, the door, the lights.
+        // Loans and the desk: the rules of this library, the door, who lends, the photo.
         $daily = [];
         foreach (rules::of((int) $library->id) as $at => $rule) {
             $daily[] = $phrase(
@@ -367,6 +382,11 @@ final class workings {
                 self::rule_says($library, $rule, $str, $b),
                 ['rule' => self::rule_gesture($library, (string) $at, $rule, $str)]
             );
+        }
+        // Each rule says what it is; what rules are for, only the first: repeated, it weighs and says nothing new.
+        $ruled = count($daily);
+        foreach ($daily as $at => $card) {
+            $daily[$at]['purpose'] = $at ? '' : $str($ruled > 1 ? 'hiwaboutrules' : 'hiwaboutrule');
         }
         $daily[] = $phrase('rule-new', 'rule', '+', s($str('hiwnewrule')), ['newrule' => [
             'who' => array_map(
@@ -379,12 +399,16 @@ final class workings {
         $daily[] = $phrase('door', 'door', $str('hiwspinedoor'), $str($closed ? 'hiwdoorclosed' : 'hiwdooropen', $b($str(
             $closed ? 'hiwdoorclosedbold' : 'hiwdooropenbold'
         ))), ['door' => ['open' => !$closed, 'value' => $closed ? 1 : 0, 'face' => $str('hiwdooropenword'),
-            'back' => $str('hiwdoorclosedword'), 'explain' => $str('hiwdoorexplain')]]);
+            'back' => $str('hiwdoorclosedword'), 'explain' => $str('hiwdoorexplain')],
+            'state' => ['on' => !$closed, 'word' => $str($closed ? 'hiwdoorclosedword' : 'hiwdooropenword')],
+            'drawing' => $closed ? 'door_closed' : 'door_open']);
+        // What the readers see: what is played, the welcome route, the card, the challenge of the class, the reviews.
+        $readers = [];
         $play = skins::play($entityid);
         $lit = array_values(array_filter(self::LIGHTS, fn($what) => !empty($play[$what])));
         $dark = array_values(array_filter(self::LIGHTS, fn($what) => isset($play[$what]) && empty($play[$what])));
         $names = fn(array $list) => self::join(array_map(fn($what) => $b($str('hiwlight' . $what)), $list), $str);
-        $daily[] = $phrase('lights', 'lights', $str('hiwspinelights'), !$lit ? $str('hiwlightsnone')
+        $readers[] = $phrase('lights', 'lights', $str('hiwspinelights'), !$lit ? $str('hiwlightsnone')
             : ($dark ? $str('hiwlightssome', (object) ['on' => $names($lit), 'off' => $names($dark)])
             : $str('hiwlightsall', $names($lit))), ['lights' => [
                 'list' => array_map(fn($what) => $chip(
@@ -404,7 +428,7 @@ final class workings {
         $grown = array_values(array_filter($stages, fn($stage) => !cartilla::infant($stage)));
         $routefor = $route['stages'] ?: $grown;
         $routeon = $route['on'] && !$needs;
-        $daily[] = $phrase('orientation', 'route', $str('hiwspineroute'), !$routeon ? $str('hiworientationoff')
+        $readers[] = $phrase('orientation', 'route', $str('hiwspineroute'), !$routeon ? $str('hiworientationoff')
             : ($routefor ? $str('hiworientationon', self::join(array_map('s', $routefor), $str)) : $str('hiworientationonall')), [
             'orientation' => [
                 'img' => orientation::art('sky'),
@@ -423,23 +447,24 @@ final class workings {
                 'hasstages' => !$needs && $grown,
                 'note' => $str($needs ? 'hiworientationneeds' : 'hiworientationnote'),
             ],
+            'state' => $lamp($routeon),
         ]);
 
-        // The library's voice: signing, the class challenges, the card, the history, the photo.
-        $voice = [];
+        // What reaches the families.
+        $families = [];
         $sign = reviews::sign($entityid);
         $low = fn(string $text) => \core_text::strtolower(\core_text::substr($text, 0, 1)) . \core_text::substr($text, 1);
         $signed = $b($low($str('reviewsign' . $sign)));
-        $voice[] = $phrase('sign', 'sign', $str('hiwspinesign'), $str('hiwsign', $signed), ['reviews' => [
+        $signing = $phrase('sign', 'sign', $str('hiwspinesign'), $str('hiwsign', $signed), ['reviews' => [
             'list' => array_map(fn($s) => $chip('set[reviewsign]', $s, $str('reviewsign' . $s), $s === $sign) + [
                 'text' => $str('hiwsignsample'), 'signature' => $str(skins::words($entityid, 'hiwsignby' . $s))], reviews::SIGNS),
         ]]);
         // The postcard of the first book, to the family of a young reader (the first «subidón»; 13 November). Without the
         // families' record nobody is written to: it says so, without a light that would promise it.
-        $families = class_exists('\\local_oksigeniafamily\\api');
+        $record = class_exists('\\local_oksigeniafamily\\api');
         $postcard = firstbook::on($entityid);
-        $voice[] = $phrase('firstbook', 'postcard', $str('hiwspinepostcard'), $str(
-            !$families ? 'hiwfirstbooknofamily' : ($postcard ? 'hiwfirstbookon' : 'hiwfirstbookoff')
+        $families[] = $phrase('firstbook', 'postcard', $str('hiwspinepostcard'), $str(
+            !$record ? 'hiwfirstbooknofamily' : ($postcard ? 'hiwfirstbookon' : 'hiwfirstbookoff')
         ), [
             'firstbook' => [
                 // The postcard itself, small, with example data; the drawn one without the art package.
@@ -447,62 +472,67 @@ final class workings {
                 'cover' => screens::art('portadas/libro-abuela'),
                 'sampletitle' => $str('hiwfirstbooksampletitle'),
                 'sampleline' => $str('hiwfirstbooksampleline'),
-                'light' => $families ? $chip('firstbook', $postcard ? '0' : '1', $str('hiwfirstbooklight'), $postcard) : false,
-                'note' => $str($families ? 'hiwfirstbooknote' : 'hiwfamilyneedednote'),
+                'light' => $record ? $chip('firstbook', $postcard ? '0' : '1', $str('hiwfirstbooklight'), $postcard) : false,
+                'note' => $str($record ? 'hiwfirstbooknote' : 'hiwfamilyneedednote'),
             ],
+            'state' => $record ? $lamp($postcard) : null,
         ]);
         // The books the young take home, to their family that afternoon, with one idea to talk about them (5 December).
         // Without the families' record nobody is written to: it says so, without a light that would promise it.
         $afternoon = loanday::on($entityid);
-        $voice[] = $phrase('loanday', 'loanday', $str('hiwspineloanday'), $str(
-            !$families ? 'hiwloandaynofamily' : ($afternoon ? 'hiwloandayon' : 'hiwloandayoff')
+        $families[] = $phrase('loanday', 'loanday', $str('hiwspineloanday'), $str(
+            !$record ? 'hiwloandaynofamily' : ($afternoon ? 'hiwloandayon' : 'hiwloandayoff')
         ), [
             'lights' => [
-                'list' => $families ? [$chip('loanday', $afternoon ? '0' : '1', $str('hiwloandaylight'), $afternoon)] : [],
-                'note' => $str($families ? 'hiwloandaynote' : 'hiwfamilyneedednote'),
+                'list' => $record ? [$chip('loanday', $afternoon ? '0' : '1', $str('hiwloandaylight'), $afternoon)] : [],
+                'note' => $str($record ? 'hiwloandaynote' : 'hiwfamilyneedednote'),
             ],
+            'state' => $record ? $lamp($afternoon) : null,
         ]);
         // What an older reader read for the little ones: the family of whoever wants it hears it, if the centre wants.
         if (plans::allows($entityid, 'voices')) {
             $told = forlittle::on($entityid);
-            $voice[] = $phrase('forlittle', 'forlittle', $str('hiwspineforlittle'), $str(
+            $families[] = $phrase('forlittle', 'forlittle', $str('hiwspineforlittle'), $str(
                 $told ? 'hiwforlittleon' : 'hiwforlittleoff'
             ), [
                 'lights' => [
                     'list' => [$chip('readforlittle', $told ? '0' : '1', $str('hiwforlittlelight'), $told)],
                     'note' => $str('hiwforlittlenote'),
                 ],
+                'state' => $lamp($told),
             ]);
         }
         // What a child has out, in their family's app: only if the centre lets them (off unless it turns it on).
-        if (class_exists('\\local_oksigeniafamily\\api')) {
+        if ($record) {
             $sees = mine::family_sees($entityid);
-            $voice[] = $phrase('familyloans', 'familyloans', $str('hiwspinefamilyloans'), $str(
+            $families[] = $phrase('familyloans', 'familyloans', $str('hiwspinefamilyloans'), $str(
                 $sees ? 'hiwfamilyloanson' : 'hiwfamilyloansoff'
             ), [
                 'lights' => [
                     'list' => [$chip('familyloans', $sees ? '0' : '1', $str('hiwfamilyloanslight'), $sees)],
                     'note' => $str('hiwfamilyloansnote'),
                 ],
+                'state' => $lamp($sees),
             ]);
         }
         // The diploma of a full bingo card: every reader downloads theirs; the family of a young one, if the centre wants.
         if (diploma::drawable()) {
             $diploma = diploma::on($entityid);
-            $voice[] = $phrase('diploma', 'diploma', $str('hiwspinediploma'), $str(
-                !$families ? 'hiwdiplomanofamily' : ($diploma ? 'hiwdiplomaon' : 'hiwdiplomaoff')
+            $families[] = $phrase('diploma', 'diploma', $str('hiwspinediploma'), $str(
+                !$record ? 'hiwdiplomanofamily' : ($diploma ? 'hiwdiplomaon' : 'hiwdiplomaoff')
             ), [
                 'diploma' => [
                     'img' => diploma::sample($library),
-                    'light' => $families ? $chip('diploma', $diploma ? '0' : '1', $str('hiwdiplomalight'), $diploma) : false,
-                    'note' => $str($families ? 'hiwdiplomanote' : 'hiwfamilyneedednote'),
+                    'light' => $record ? $chip('diploma', $diploma ? '0' : '1', $str('hiwdiplomalight'), $diploma) : false,
+                    'note' => $str($record ? 'hiwdiplomanote' : 'hiwfamilyneedednote'),
                 ],
+                'state' => $record ? $lamp($diploma) : null,
             ]);
         }
         // The reader's booklet: each reader's at the end of the year; to their family, if the centre turns it on.
         $sends = booklet::on($entityid);
-        $voice[] = $phrase('booklet', 'booklet', $str('hiwspinebooklet'), $str(
-            $sends ? ($families ? 'hiwbookleton' : 'hiwbookletonnofamily') : 'hiwbookletoff'
+        $families[] = $phrase('booklet', 'booklet', $str('hiwspinebooklet'), $str(
+            $sends ? ($record ? 'hiwbookleton' : 'hiwbookletonnofamily') : 'hiwbookletoff'
         ), [
             'booklet' => [
                 'img' => bookletview::sample($library),
@@ -512,11 +542,12 @@ final class workings {
                 'max' => booklet::LINE,
                 'note' => $str('hiwbookletnote'),
             ],
+            'state' => $lamp($sends),
         ]);
         if ($classes) {
             $off = challenges::stages_off($entityid);
             $on = array_values(array_diff($stages, $off));
-            $voice[] = $phrase('challenges', 'challenges', $str('hiwspinechallenges'), !$on ? $str('hiwchallengesnone')
+            $readers[] = $phrase('challenges', 'challenges', $str('hiwspinechallenges'), !$on ? $str('hiwchallengesnone')
                 : (array_intersect($stages, $off) ? $str('hiwchallengessome', (object) [
                     'on' => self::join(array_map($b, $on), $str),
                     'off' => self::join(array_map($b, array_values(array_intersect($stages, $off))), $str),
@@ -552,13 +583,14 @@ final class workings {
                 $parts[] = $str('hiwcardpart', (object) ['look' => $b($str('hiwlook' . $look)),
                     'stages' => self::join(array_map('s', $list), $str)]);
             }
-            $voice[] = $phrase('card', 'card', $str('hiwspinecard'), $str('hiwcard', implode('; ', $parts)), ['card' => [
+            $readers[] = $phrase('card', 'card', $str('hiwspinecard'), $str('hiwcard', implode('; ', $parts)), ['card' => [
                 'rows' => $rows,
             ]]);
         }
+        $readers[] = $signing;
         $years = forgetting::years($entityid);
         $span = fn(int $n) => $str(skins::words($entityid, 'historyyears' . $n));
-        $voice[] = $phrase('history', 'history', $str('hiwspinehistory'), $years === 0 ? $str('hiwhistoryalways')
+        $history = $phrase('history', 'history', $str('hiwspinehistory'), $years === 0 ? $str('hiwhistoryalways')
             : $str('hiwhistory', $b(\core_text::strtolower($span($years)))), ['chips' => [
                 'list' => array_map(
                     fn($n) => $chip('set[historyyears]', (string) $n, $span($n), $n === $years),
@@ -566,20 +598,20 @@ final class workings {
                 ),
             ]]);
         $photos = profile::photos_on($entityid);
-        $voice[] = $phrase('photos', 'photos', $str('hiwspinephotos'), $photos ? $str('hiwphotoson', $b($str('hiwphotosbold')))
+        $daily[] = $phrase('photos', 'photos', $str('hiwspinephotos'), $photos ? $str('hiwphotoson', $b($str('hiwphotosbold')))
             : $str('hiwphotosoff'), ['lights' => ['list' => [$chip(
                 'set[photos]',
                 $photos ? '0' : '1',
                 $str('hiwphotoslight'),
                 $photos
-            )], 'note' => '']]);
+            )], 'note' => ''], 'state' => $lamp($photos)]);
         // Where there are classes: whether the tutor who brings theirs lends to it at the desk.
         if (!skins::no_classes($entityid)) {
             $tutors = classvisit::tutors_lend($entityid);
-            $voice[] = $phrase('tutorslend', 'tutorslend', $str('hiwspinetutorslend'), $tutors
+            $daily[] = $phrase('tutorslend', 'tutorslend', $str('hiwspinetutorslend'), $tutors
                 ? $str('hiwtutorslendon', $b($str('hiwtutorslendbold'))) : $str('hiwtutorslendoff'), ['lights' => ['list' => [
                     $chip('set[tutorslend]', $tutors ? '0' : '1', $str('hiwtutorslendlight'), $tutors),
-                ], 'note' => '']]);
+                ], 'note' => ''], 'state' => $lamp($tutors)]);
         }
 
         // The house: the kind of centre, its name, the year, the classification, the letter, the clock.
@@ -637,7 +669,7 @@ final class workings {
                 $str('hiwletterlight'),
                 $letter
             ), 'code' => substr($sample, 0, -1), 'mark' => $letter ? substr($sample, -1) : '',
-                'note' => $str('hiwletternote')]]);
+                'note' => $str('hiwletternote')], 'state' => $lamp($letter)]);
         $zones = zones::choices($entityid);
         $mine = array_values(array_filter($zones, fn($z) => $z['selected']))[0] ?? ['value' => '', 'label' => ''];
         $site = \core_date::get_localised_timezone(\core_date::get_server_timezone());
@@ -645,6 +677,7 @@ final class workings {
         $house[] = $phrase('zone', 'zone', $str('hiwspinezone'), $says, ['zone' => [
             'options' => $zones, 'label' => $str('hiwzonelabel'), 'save' => $str('hiwsave'),
         ]]);
+        $house[] = $history;
 
         // The herald reads while the page is still, and celebrates a moment when a gesture was saved.
         $pose = $saved !== '' ? 'celebra' : 'lee';
@@ -659,13 +692,16 @@ final class workings {
             'lesslabel' => $str('hiwless'),
             'morelabel' => $str('hiwmore'),
             'savedword' => $str('hiwsaved'),
+            'shelveslabel' => $str('hiwshelves'),
             'crier' => $crier ? ['figure' => $crier, 'puppet' => characters::puppet('herald', $pose, characters::step($entityid))]
                 : null,
             'shelves' => [
                 ['id' => 'ayv-hiw-daily', 'title' => $str('hiwdaily'), 'sub' => $str('hiwdailysub'), 'colour' => 'green',
                     'phrases' => $daily],
-                ['id' => 'ayv-hiw-voice', 'title' => $str('hiwvoice'), 'sub' => $str('hiwvoicesub'), 'colour' => 'coral',
-                    'phrases' => $voice],
+                ['id' => 'ayv-hiw-readers', 'title' => $str('hiwreaders'), 'sub' => $str('hiwreaderssub'), 'colour' => 'coral',
+                    'phrases' => $readers],
+                ['id' => 'ayv-hiw-families', 'title' => $str('hiwfamilies'), 'sub' => $str('hiwfamiliessub'), 'colour' => 'sun',
+                    'phrases' => $families],
                 ['id' => 'ayv-hiw-house', 'title' => $str('hiwhouse'), 'sub' => $str('hiwhousesub'), 'colour' => 'night',
                     'phrases' => $house],
             ],
@@ -673,6 +709,17 @@ final class workings {
             'elsewhereurl' => (new \moodle_url('/local/oksigeniaayvurenda/libraries.php'))->out(false),
             'elsewherelabel' => $str('hiwelsewherelink'),
         ];
+    }
+
+    /**
+     * A drawing of the plugin, ready to go on a spine.
+     *
+     * @param string $name The icon template, without «icon_».
+     * @return string HTML.
+     */
+    public static function icon(string $name): string {
+        global $OUTPUT;
+        return $OUTPUT->render_from_template('local_oksigeniaayvurenda/icon_' . $name, []);
     }
 
     /**

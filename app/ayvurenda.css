@@ -6449,7 +6449,7 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
 
 .ayv .ayv-cf-cifra {
     min-width: 4.5rem;
-    color: var(--muted);
+    color: var(--ink-2);
     font-weight: 700;
     text-align: center;
 }
@@ -6648,7 +6648,7 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
 
 .ayv .ayv-cf-resena-firma,
 .ayv .ayv-cf-tipo span {
-    color: var(--muted);
+    color: var(--ink-2);
     font-size: .9375rem;
 }
 
@@ -6941,6 +6941,336 @@ html[data-bs-theme="dark"] .ayv .ayv-line-stamp { color: #7fd6a6; }
 .ayv .ayv-cf-balda-coral { --balda: var(--coral); }
 .ayv .ayv-cf-balda-night { --balda: var(--night); }
 .ayv .ayv-cf-balda-sun { --balda: var(--sun); }
+
+/* «Cómo funciona tu biblioteca», understood the first time (6 December 2026). Whoever arrives knowing nothing
+   reads, on each closed card, what it is (its name), what it is for (one line) and how it is now (today's sentence, on
+   a slip of the page's paper, with its lamp when it switches on and off). The eye goes down the names as down the
+   contents of a book; the slips make a second column, the state. The spine loses its three letters: it takes the colour
+   of its shelf, a shade lighter or darker from book to book, and a Lucide drawing on its label, beside the name. Four
+   shelves, by whom they touch, each with its line, and the four at the top to see the page before going down it.
+   Only on the pages that carry it (.ayv-cf-claro: this one and «What your library can do», which shares the spine); the
+   year sheet and the desk's timely card keep theirs. Works from Chrome 93 and Firefox 98 on. */
+
+/* ---------- The four shelves at the top ---------- */
+.ayv .ayv-cf-baldas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 0 0 30px;
+    padding: 0;
+    list-style: none;
+}
+
+.ayv .ayv-cf-baldas a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 16px 6px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 1px 0 var(--line), 0 8px 18px -14px rgba(30, 43, 42, .45);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ayv .ayv-cf-baldas a:hover {
+    background: var(--chip-hover);
+}
+
+/* A shelf in small: three books of its colour on their plank. */
+.ayv .ayv-cf-baldas a::before {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 22px;
+    border-bottom: 3px solid var(--balda, var(--green));
+    background:
+        linear-gradient(var(--balda, var(--green)), var(--balda, var(--green))) 0 100% / 4px 15px no-repeat,
+        linear-gradient(var(--balda, var(--green)), var(--balda, var(--green))) 6px 100% / 5px 19px no-repeat,
+        linear-gradient(var(--balda, var(--green)), var(--balda, var(--green))) 13px 100% / 4px 13px no-repeat;
+}
+
+/* ---------- A shelf ---------- */
+.ayv .ayv-cf-claro .ayv-cf-estante {
+    margin: 0 0 40px;
+    scroll-margin-top: 7rem;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-estante-s {
+    margin: 2px 0 14px;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    opacity: 1;
+}
+
+/* ---------- A card: spine, what it is and what it is for, how it is now, «Cambiar» ---------- */
+.ayv .ayv-cf-claro .ayv-cf-frase > details > summary {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 5fr) minmax(0, 6fr) 7.5rem;
+    grid-template-areas: "lomo que ahora cambiar";
+    align-items: start;
+    min-height: 64px;
+}
+
+/* The spine: the colour of its shelf (the old colour of each book, if the shelf has none), a shade apart from its
+   neighbour so that they read as books, and its label at the height of the name. */
+.ayv .ayv-cf-claro .ayv-cf-lomo {
+    grid-area: lomo;
+    align-self: stretch;
+    align-items: flex-start;
+    width: 40px;
+    padding: 14px 0 0;
+    background-color: var(--balda, var(--lomo, var(--green)));
+}
+
+.ayv .ayv-cf-claro .ayv-cf-frase:nth-child(3n + 2) .ayv-cf-lomo {
+    background-image: linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .1));
+}
+
+.ayv .ayv-cf-claro .ayv-cf-frase:nth-child(3n) .ayv-cf-lomo {
+    background-image: linear-gradient(rgba(255, 255, 255, .12), rgba(255, 255, 255, .12));
+}
+
+.ayv .ayv-cf-claro .ayv-cf-lomo > .ayv-cf-tejuelo {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 6px;
+    background: var(--cf-crema);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .2);
+    color: var(--cf-tinta-fija);
+}
+
+.ayv .ayv-cf-claro .ayv-cf-tejuelo .ayv-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-que {
+    grid-area: que;
+    display: grid;
+    gap: 3px;
+    padding: 13px 22px 13px 18px;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-nombre {
+    color: var(--ink);
+    font-family: var(--title);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-sirve {
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+/* The link to the year sheet keeps its full colour: the faded note around it would take it under the contrast. */
+.ayv .ayv-cf-claro .ayv-cf-nota-enlace {
+    opacity: 1;
+}
+
+/* How it is now: today's sentence on a slip of the page's paper, the lamp and its word first when it switches. */
+.ayv .ayv-cf-claro .ayv-cf-ahora {
+    grid-area: ahora;
+    display: grid;
+    gap: 4px;
+    margin: 9px 0;
+    padding: 9px 14px 10px;
+    border-radius: 10px;
+    background: var(--paper);
+}
+
+.ayv .ayv-cf-claro .ayv-cf-ahora .ayv-cf-dice {
+    flex: none;
+    align-self: auto;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-estado {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-2);
+    font-size: .9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-estado .ayv-cf-bombilla {
+    width: 22px;
+    height: 22px;
+    margin-left: -4px;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-estado-on {
+    color: var(--ink);
+}
+
+.ayv .ayv-cf-claro .ayv-cf-estado-on .ayv-cf-bombilla {
+    background: radial-gradient(circle, rgba(255, 214, 120, .75), rgba(240, 180, 60, .25) 55%, transparent 72%);
+}
+
+.ayv .ayv-cf-claro .ayv-cf-estado-on .ayv-cf-bombilla::after {
+    background: linear-gradient(180deg, #fff4cf, var(--sun) 55%, #d99418);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5Z'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5Z'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E");
+}
+
+/* «Cambiar» and «Cerrar» in a column of their own width, so that the slip does not move when a card opens. */
+.ayv .ayv-cf-claro .ayv-cf-cambiar,
+.ayv .ayv-cf-claro .ayv-cf-cerrar {
+    grid-area: cambiar;
+    align-self: center;
+    justify-self: end;
+    padding: 0 18px 0 12px;
+}
+
+/* «Otra norma»: no state, so what it is for takes the whole width. */
+.ayv .ayv-cf-claro .ayv-cf-nueva .ayv-cf-que {
+    grid-column: 2 / -1;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-nueva .ayv-cf-nombre {
+    color: var(--accent);
+}
+
+.ayv .ayv-cf-claro .ayv-cf-nueva .ayv-cf-lomo {
+    background-color: transparent;
+    background-image: none;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-nueva .ayv-cf-lomo > .ayv-cf-tejuelo {
+    background: none;
+    box-shadow: none;
+    color: var(--accent);
+}
+
+/* The gesture, under the card, aligned with the name; the link under a sentence, with its spine. */
+.ayv .ayv-cf-claro .ayv-cf-gesto {
+    padding-left: 58px;
+}
+
+.ayv .ayv-cf-claro .ayv-cf-frase-enlace {
+    margin-top: -4px;
+    padding-left: 58px;
+    background: linear-gradient(to right, var(--balda, var(--lomo, var(--green))) 40px, transparent 40px);
+}
+
+.ayv .ayv-cf-claro .ayv-cf-frase:nth-child(3n + 2) .ayv-cf-frase-enlace {
+    background-image: linear-gradient(to right, rgba(0, 0, 0, .1) 40px, transparent 40px),
+        linear-gradient(to right, var(--balda, var(--lomo, var(--green))) 40px, transparent 40px);
+}
+
+.ayv .ayv-cf-claro .ayv-cf-frase:nth-child(3n) .ayv-cf-frase-enlace {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, .12) 40px, transparent 40px),
+        linear-gradient(to right, var(--balda, var(--lomo, var(--green))) 40px, transparent 40px);
+}
+
+/* The night shelf on a dark page: lit a little, so that its spines and its plank do not sink into the wall. */
+html[data-bs-theme="dark"] .ayv .ayv-cf-balda-night {
+    --balda: #3b6158;
+}
+
+html[data-bs-theme="dark"] .ayv .ayv-cf-lomo-night {
+    --lomo: #3b6158;
+}
+
+@media (max-width: 720px) {
+    .ayv .ayv-cf-baldas {
+        margin-bottom: 24px;
+    }
+
+    .ayv .ayv-cf-baldas li {
+        flex: 1 1 calc(50% - 5px);
+    }
+
+    .ayv .ayv-cf-baldas a {
+        width: 100%;
+        padding-right: 10px;
+        line-height: 1.25;
+    }
+
+    /* On the phone: the name and «Cambiar» on one line, what it is for under them, the slip at the foot. */
+    .ayv .ayv-cf-claro .ayv-cf-frase > details > summary {
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "lomo nombre cambiar"
+            "lomo sirve sirve"
+            "lomo ahora ahora";
+        align-items: start;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-que {
+        display: contents;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-nombre {
+        grid-area: nombre;
+        padding: 12px 6px 0 12px;
+        font-size: 1.125rem;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-sirve {
+        grid-area: sirve;
+        padding: 3px 12px 0;
+        font-size: .9375rem;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-ahora {
+        margin: 10px 10px 10px 12px;
+        padding: 9px 12px 10px;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-ahora .ayv-cf-dice {
+        font-size: .9375rem;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-nueva .ayv-cf-sirve {
+        padding-bottom: 12px;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-cambiar,
+    .ayv .ayv-cf-claro .ayv-cf-cerrar {
+        align-self: start;
+        justify-self: auto;
+        padding: 10px 12px 0 4px;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-lomo {
+        width: 30px;
+        padding-top: 12px;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-lomo > .ayv-cf-tejuelo {
+        width: 24px;
+        height: 24px;
+        border-radius: 5px;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-tejuelo .ayv-icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-gesto {
+        padding-left: 12px;
+    }
+
+    .ayv .ayv-cf-claro .ayv-cf-frase-enlace {
+        padding-left: 42px;
+        background-size: 30px 100%;
+        background-repeat: no-repeat;
+    }
+}
 
 .ayv .ayv-cf-guardado {
     display: inline-block;

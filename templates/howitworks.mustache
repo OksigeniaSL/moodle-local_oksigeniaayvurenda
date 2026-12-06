@@ -19,24 +19,29 @@
     @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
-    «How your library works»: three shelves of sentences, each a book with its spine; touched, its gesture opens under it,
-    and each button sends only what it changes (no JavaScript needed).
+    «How your library works»: four shelves of cards, by whom they touch, each a book with its spine and its drawing, that
+    says what it is, what it is for and how it is now; touched, its gesture opens under it, and each button sends only
+    what it changes (no JavaScript needed).
 
     Context variables required for this template:
     * title, intro, action, sesskey, change, close, lesslabel, morelabel, savedword - the page's words and where gestures go
     * crier - the herald by the title: figure and puppet, or nothing
-    * shelves - id, title, sub, colour, phrases (id, kind, spine, spinecolour, says as HTML, and one gesture: rule, newrule,
+    * shelveslabel - the name of the row of the four shelves at the top
+    * shelves - id, title, sub, colour, phrases (id, kind, heading, purpose, icon as HTML, state with on and word or
+      nothing, says as HTML, and one gesture: rule, newrule,
       door, lights, reviews, card, chips, skins, spines, letter, year, name, zone)
     * elsewhere, elsewhereurl, elsewherelabel - where the plan and the connectors are
 
     Example context (json):
     {
-        "title": "Cómo funciona tu biblioteca", "intro": "Cada frase dice lo que pasa hoy.",
+        "title": "Cómo funciona tu biblioteca", "intro": "Cada tarjeta dice qué es, cómo está ahora y para qué sirve.",
         "action": "https://example.com/howitworks.php", "sesskey": "abc", "change": "Cambiar", "close": "Cerrar",
         "lesslabel": "Uno menos", "morelabel": "Uno más", "savedword": "Guardado", "crier": null,
-        "shelves": [{"id": "ayv-hiw-daily", "title": "El día a día", "sub": "Lo que más se toca.", "colour": "green",
+        "shelveslabel": "Las baldas de esta página",
+        "shelves": [{"id": "ayv-hiw-daily", "title": "Préstamos y mostrador", "sub": "Quién se lleva qué.", "colour": "green",
             "phrases": [
-                {"id": "ayv-hiw-rule-0", "kind": "rule", "spine": "PRÉ", "spinecolour": "green", "says": "<b>Alumnos</b>", "justsaved": true,
+                {"id": "ayv-hiw-rule-0", "kind": "rule", "icon": "", "state": null, "heading": "Norma de préstamo",
+                    "says": "<b>Alumnos</b>", "purpose": "Cuántos ejemplares y cuántos días.", "justsaved": true,
                     "rule": {"index": "0",
                         "who": [{"name": "readertype", "value": "student", "label": "Alumnos", "pressed": true}],
                         "what": [{"name": "itemtype", "value": "any", "label": "Cualquier ejemplar", "pressed": true}],
@@ -45,9 +50,13 @@
                             "atmin": false, "atmax": false}],
                         "home": [{"name": "loandays", "value": "7", "label": "Se lleva a casa", "pressed": true}],
                         "removelabel": "Quitar esta norma", "removeyes": "Sí, quitar esta norma", "note": "Manda la más precisa."} },
-                {"id": "ayv-hiw-door", "kind": "door", "spine": "PUE", "spinecolour": "coral", "says": "Abierta",
+                {"id": "ayv-hiw-door", "kind": "door", "icon": "", "state": {"on": true, "word": "Abierta"},
+                    "heading": "La entrada de los lectores",
+                    "says": "Abierta", "purpose": "Mientras se prepara, se deja cerrada.",
                     "door": {"open": true, "value": 0, "face": "Abierta", "back": "Cerrada", "explain": "Cerrada, solo el personal."} },
-                {"id": "ayv-hiw-letter", "kind": "letter", "spine": "COD", "spinecolour": "green2", "says": "Con letra",
+                {"id": "ayv-hiw-letter", "kind": "letter", "icon": "", "state": {"on": true, "word": "Encendido"},
+                    "heading": "La letra de control",
+                    "says": "Con letra", "purpose": "",
                     "letter": {"light": {"name": "set[controlletter]", "value": "0", "label": "Letra de control", "pressed": true},
                         "code": "100234", "mark": "K", "note": "Un número mal tecleado no se confunde."} }
             ]}],
@@ -55,13 +64,14 @@
         "elsewherelabel": "Bibliotecas"
     }
 }}
-<div class="ayv-cf">
+<div class="ayv-cf ayv-cf-claro">
 <header class="ayv-cf-cabeza">
     <div class="ayv-cf-cabeza-texto"><h1 class="ayv-cf-titulo">{{title}}</h1>
         <p class="ayv-cf-entrada">{{intro}}</p>
         </div>
     {{#crier}}<span class="ayv-cf-pregonera"><span class="ayv-figure"><img src="{{figure}}" alt="" width="512" height="512"{{#puppet}} data-puppet="{{puppet}}"{{/puppet}}></span></span>{{/crier}}
 </header>
+<nav aria-label="{{shelveslabel}}"><ul class="ayv-cf-baldas">{{#shelves}}<li><a class="ayv-cf-balda-{{colour}}" href="#{{id}}">{{title}}</a></li>{{/shelves}}</ul></nav>
 <form id="ayv-hiw-centre" method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"></form>
 {{#shelves}}
 <section class="ayv-cf-estante ayv-cf-balda-{{colour}}" id="{{id}}" aria-labelledby="{{id}}-t">
@@ -69,8 +79,8 @@
     <p class="ayv-cf-estante-s">{{sub}}</p>
     <ul class="ayv-cf-frases">
         {{#phrases}}
-        <li class="ayv-cf-frase ayv-cf-lomo-{{spinecolour}}{{#isnew}} ayv-cf-nueva{{/isnew}}" id="{{id}}">
-            <details><summary><span class="ayv-cf-lomo" aria-hidden="true"><span>{{spine}}</span></span><span class="ayv-cf-dice">{{{says}}}{{#justsaved}} <span class="ayv-cf-guardado" role="status">{{savedword}}</span>{{/justsaved}}</span>{{^isnew}}<span class="ayv-cf-cambiar">{{change}}</span><span class="ayv-cf-cerrar">{{close}}</span>{{/isnew}}</summary>
+        <li class="ayv-cf-frase{{#isnew}} ayv-cf-nueva{{/isnew}}" id="{{id}}">
+            <details><summary><span class="ayv-cf-lomo" aria-hidden="true"><span class="ayv-cf-tejuelo">{{{icon}}}</span></span><span class="ayv-cf-que">{{#heading}}<span class="ayv-cf-nombre">{{heading}}</span>{{/heading}}{{#isnew}}<span class="ayv-cf-sirve">{{{says}}} {{purpose}}</span>{{/isnew}}{{^isnew}}{{#purpose}}<span class="ayv-cf-sirve">{{purpose}}</span>{{/purpose}}{{/isnew}}</span>{{^isnew}}<span class="ayv-cf-ahora">{{#state}}<span class="ayv-cf-estado{{#on}} ayv-cf-estado-on{{/on}}"><span class="ayv-cf-bombilla" aria-hidden="true"></span>{{word}}</span>{{/state}}<span class="ayv-cf-dice">{{{says}}}{{#justsaved}} <span class="ayv-cf-guardado" role="status">{{savedword}}</span>{{/justsaved}}</span></span><span class="ayv-cf-cambiar">{{change}}</span><span class="ayv-cf-cerrar">{{close}}</span>{{/isnew}}</summary>
             <div class="ayv-cf-gesto">
             {{#rule}}
                 <form id="ayv-hiw-rule-{{index}}-f" method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="rule" value="{{index}}"></form>
@@ -151,7 +161,7 @@
                 <div class="ayv-cf-fila"><span class="ayv-cf-hoja" aria-hidden="true"><small>{{monthshort}}</small><b>{{day}}</b></span>
                 <span class="ayv-cf-fecha"><span class="ayv-cf-rotulo">{{monthlabel}}</span><span class="ayv-cf-chapas">{{#months}}<button class="ayv-cf-chapa" type="submit" form="ayv-hiw-centre" name="{{name}}" value="{{value}}" aria-pressed="{{#pressed}}true{{/pressed}}{{^pressed}}false{{/pressed}}">{{label}}</button>{{/months}}</span>
                 <span class="ayv-cf-rotulo">{{daylabel}}</span><span class="ayv-cf-paso" role="group" aria-label="{{daylabel}}"><button class="ayv-cf-menos" type="submit" form="ayv-hiw-centre" name="set[startday]" value="{{less}}" aria-label="{{lesslabel}}"{{#atfirst}} disabled{{/atfirst}}>−</button><span class="ayv-cf-cifra"><b>{{day}}</b></span><button class="ayv-cf-mas" type="submit" form="ayv-hiw-centre" name="set[startday]" value="{{more}}" aria-label="{{morelabel}}"{{#atlast}} disabled{{/atlast}}>+</button></span></span></div>
-                <p class="ayv-cf-nota"><a class="ayv-cf-enlace" href="{{sheet}}">{{sheetlabel}}</a></p>
+                <p class="ayv-cf-nota ayv-cf-nota-enlace"><a class="ayv-cf-enlace" href="{{sheet}}">{{sheetlabel}}</a></p>
             {{/year}}
             {{#name}}
                 <form class="ayv-cf-fila ayv-cf-placa" method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><label class="ayv-sr" for="ayv-hiw-name-in">{{label}}</label><input id="ayv-hiw-name-in" name="set[name]" value="{{value}}" autocomplete="off" maxlength="255" required>

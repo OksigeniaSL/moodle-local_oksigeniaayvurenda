@@ -108,7 +108,8 @@ final class workings_test extends \advanced_testcase {
     }
 
     /**
-     * The page says it all in sentences, and the one just changed says so.
+     * The page says it all in sentences, each card with its name and what it is for, on the shelf of whom it touches, and
+     * the one just changed says so.
      */
     public function test_context(): void {
         $this->resetAfterTest();
@@ -117,8 +118,22 @@ final class workings_test extends \advanced_testcase {
         rules::save((int) $library->id, [['readertype' => 'student', 'itemtype' => '*', 'loandays' => 7, 'maxloans' => 1,
             'renewals' => 2, 'renewdays' => 7]]);
         $data = workings::context($library, 'https://example.com', 'ayv-hiw-door');
-        $this->assertCount(3, $data['shelves']);
+        $this->assertSame(
+            ['ayv-hiw-daily', 'ayv-hiw-readers', 'ayv-hiw-families', 'ayv-hiw-house'],
+            array_column($data['shelves'], 'id')
+        );
         $phrases = array_merge(...array_column($data['shelves'], 'phrases'));
+        // Whoever arrives knowing nothing reads what each one is and what it is for.
+        foreach ($phrases as $phrase) {
+            $this->assertNotSame('', $phrase['heading'], $phrase['id']);
+            $this->assertStringNotContainsString('[[', $phrase['heading'] . $phrase['purpose'], $phrase['id']);
+        }
+        $shelf = fn(string $id) => array_column(array_column($data['shelves'], 'phrases', 'id')[$id], 'id');
+        $this->assertContains('ayv-hiw-firstbook', $shelf('ayv-hiw-families'));
+        $this->assertContains('ayv-hiw-loanday', $shelf('ayv-hiw-families'));
+        $this->assertContains('ayv-hiw-sign', $shelf('ayv-hiw-readers'));
+        $this->assertContains('ayv-hiw-photos', $shelf('ayv-hiw-daily'));
+        $this->assertContains('ayv-hiw-history', $shelf('ayv-hiw-house'));
         $ids = array_column($phrases, 'id');
         foreach (
             ['ayv-hiw-rule-0', 'ayv-hiw-rule-new', 'ayv-hiw-door', 'ayv-hiw-lights', 'ayv-hiw-sign', 'ayv-hiw-history',

@@ -20,7 +20,7 @@
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
     «What your library can do» (14 November): four shelves, and on them each function as a book of the house, with
-    its spine, its name, what it solves, what it did this school year (a big number, or words when there is nothing yet;
+    its spine and its drawing, its name, what it solves, what it did this school year (a big number, or words when there is nothing yet;
     never a 0), its lamp where it has one, or «Always at hand», and «Show me».
 
     Example context (json):
@@ -28,25 +28,25 @@
         "heading": "Lo que puede hacer tu biblioteca", "intro": "Cada función, lo que resuelve y lo que ha hecho este curso.",
         "showme": "Enséñamelo",
         "shelves": [{"shelfid": "ayv-em-b-desk", "title": "En el mostrador", "colour": "green", "books": [
-            {"key": "notices", "spine": "AVI", "spinecolour": "coral", "name": "Los avisos de retraso",
+            {"key": "notices", "icon": "", "name": "Los avisos de retraso",
                 "solves": "Que los libros vuelvan sin ir a buscarlos.", "number": 38, "words": "préstamos avisados este curso",
                 "nothing": false, "light": {"action": "https://example.com/functions.php", "sesskey": "abc", "fn": "notices",
                     "value": "0", "pressed": true, "label": "Avisar a lectores y familias"}, "always": "",
                 "url": "https://example.com/rules.php"},
-            {"key": "selfloan", "spine": "AUT", "spinecolour": "green", "name": "El autopréstamo",
+            {"key": "selfloan", "icon": "", "name": "El autopréstamo",
                 "solves": "Que los lectores se lleven y devuelvan los libros solos.", "number": "",
                 "words": "Todavía nada este curso.", "nothing": true, "light": null, "always": "Siempre a mano",
                 "url": "https://example.com/selfloan.php"}
         ]}]
     }
 }}
-<div class="ayv-em-pagina">
+<div class="ayv-em-pagina ayv-cf-claro">
     <header><h1 class="ayv-results-title">{{heading}}</h1>
         <p class="ayv-em-entrada">{{intro}}</p></header>
     {{#shelves}}
-    <section aria-labelledby="{{shelfid}}"><h2 class="ayv-em-balda-t ayv-cf-balda-{{colour}}" id="{{shelfid}}">{{title}}</h2>
+    <section class="ayv-cf-balda-{{colour}}" aria-labelledby="{{shelfid}}"><h2 class="ayv-em-balda-t" id="{{shelfid}}">{{title}}</h2>
         <ul class="ayv-em-libros">{{#books}}<li class="ayv-em-libro" id="ayv-em-{{key}}">
-            <span class="ayv-cf-lomo ayv-cf-lomo-{{spinecolour}}" aria-hidden="true"><span>{{spine}}</span></span>
+            <span class="ayv-cf-lomo" aria-hidden="true"><span class="ayv-cf-tejuelo">{{{icon}}}</span></span>
             <div class="ayv-em-ficha">
                 <h3>{{name}}</h3>
                 <p>{{solves}}</p>

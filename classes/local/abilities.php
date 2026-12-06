@@ -40,6 +40,11 @@ class abilities {
     /** @var string[] The functions with a light that this page turns on and off. */
     public const LIGHTS = ['notices', 'holds', 'window', 'firstbook', 'diploma', 'booklet'];
 
+    /** @var string[] The drawing on the spine of each function, the same as on its card of «How your library works». */
+    private const DRAWINGS = ['notices' => 'bell', 'holds' => 'bookmark', 'selfloan' => 'scan_line', 'labels' => 'tag',
+        'purchases' => 'shopping_basket', 'window' => 'globe', 'voices' => 'mic', 'firstbook' => 'stamp', 'diploma' => 'award',
+        'booklet' => 'book_heart', 'yearsheet' => 'calendar_days', 'weekpick' => 'book_marked'];
+
     /**
      * Whether a function's light is on.
      *
@@ -203,6 +208,7 @@ class abilities {
                     'key' => $key,
                     'spine' => $str('abilityspine' . $key),
                     'spinecolour' => $spine,
+                    'icon' => workings::icon(self::DRAWINGS[$key] ?? 'book'),
                     'name' => $str('abilityname' . $key),
                     'solves' => $str('abilitysolves' . $key),
                     'number' => $did['number'],
