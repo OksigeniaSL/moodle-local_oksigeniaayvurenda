@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.20.1 (2026-12-06)
+
+- **The sounds of music under a reading are kept**: the name of a sound came into the server as letters alone, so
+  «piano2» was «piano», which is none, and every sound of music with a number (piano, Celtic, ethereal, jazz) was kept as
+  no sound at all, chosen before recording or changed afterwards. Since 1.9.0. A test now checks that every sound comes
+  through with its whole name.
+- **A recorded part plays with its sound on the recorder's page**: until now its player there gave the voice alone, and
+  the sound under it was only heard where the reading is listened to. Now it plays under the voice, as low as whoever
+  listens will hear it, and a sound chosen while it plays is heard at once.
+- **One volume for a whole reading**: the recorder's page has «Match the volume» over their voices of a book read in
+  parts. The parts recorded before «Improve the voice» stayed lower than the ones after it, because their level could
+  only rise as far as their loudest knock. Each part is measured in the browser; those already at the level of the
+  other voices are left alone, and the rest are set at it with the limiter of «Improve the voice», made into Opus
+  there and sent in place of the sound they had. Nothing else changes: the sound under it, who hears it, its listens.
+
 ## 1.20.0 (2026-12-06)
 
 - **Who hears a voice, said plainly**: approving a recording now asks «Who will be able to hear it?» as a ladder of

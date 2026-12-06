@@ -426,6 +426,24 @@
         // 6. What the compressor took, given back, and a limiter that sees 2 ms ahead, so that no knock goes over the
         // ceiling.
         var gain = Math.max(-6, Math.min(12, TARGET - loudness(x)));
+        await limit(x, gain, function(part) {
+            progress(0.85 + 0.15 * part);
+        });
+        progress(1);
+        return {samples: x, noise: cleaned, presence: -cut, body: warmth, gain: first + gain};
+    };
+
+    /**
+     * A gain, with a limiter that sees 2 ms ahead, so that no knock goes over the ceiling.
+     *
+     * @param {Float32Array} x Mono, 48 kHz; changed in place.
+     * @param {number} gain dB.
+     * @param {Function} progress Called with 0 to 1.
+     * @return {Promise}
+     */
+    var limit = async function(x, gain, progress) {
+        var rate = 48000;
+        var i;
         var scale = Math.pow(10, gain / 20);
         var ahead = 96;
         var limitRelease = Math.exp(-1 / (0.06 * rate));
@@ -457,13 +475,34 @@
             current = wanted < current ? wanted : limitRelease * current + (1 - limitRelease) * wanted;
             x[o] = x[o] * scale * current;
             if (o % 960000 === 0) {
-                progress(0.85 + 0.15 * o / x.length);
+                progress(o / x.length);
                 await breathe();
             }
         }
-        progress(1);
-        return {samples: x, noise: cleaned, presence: -cut, body: warmth, gain: first + gain};
     };
 
-    window.ayvVoicePolish = {polish: polish, loudness: loudness, TARGET: TARGET};
+    /**
+     * A voice already recorded, set at the level of the others and nothing else: its gain, with the limiter for the
+     * knocks; twice at most, for what the limiter takes from a voice with many. The parts of a reading recorded before
+     * «Improve the voice» stayed lower than the ones after it.
+     *
+     * @param {Float32Array} x Mono, 48 kHz; changed in place.
+     * @param {Function} progress Called with 0 to 1.
+     * @return {Promise} The same array, and its loudness before and after ({samples, before, after}).
+     */
+    var level = async function(x, progress) {
+        var before = loudness(x);
+        var now = before;
+        for (var pass = 0; pass < 2 && now > -69 && Math.abs(TARGET - now) >= 0.5; pass++) {
+            var gain = Math.max(-12, Math.min(18, TARGET - now));
+            await limit(x, gain, function(part) {
+                progress((pass + part) / 2);
+            });
+            now = loudness(x);
+        }
+        progress(1);
+        return {samples: x, before: before, after: now};
+    };
+
+    window.ayvVoicePolish = {polish: polish, level: level, loudness: loudness, TARGET: TARGET};
 })();

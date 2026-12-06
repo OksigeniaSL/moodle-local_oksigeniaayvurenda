@@ -48,8 +48,15 @@ if ($viewer['who'] !== 'nobody' && optional_param('do', '', PARAM_ALPHA) === 'ba
         required_param('item', PARAM_INT),
         $library,
         (int) $USER->id,
-        optional_param('backdrop', '', PARAM_ALPHA)
+        optional_param('backdrop', '', voices::BACKDROPPARAM)
     )]);
+    die;
+}
+// One part someone recorded, set in their browser at the level of the others: its sound in place of the one it had.
+if (optional_param('do', '', PARAM_ALPHA) === 'level') {
+    $sound = (string) ($_FILES['voice']['tmp_name'] ?? '');
+    echo json_encode(['ok' => $sound !== '' && is_uploaded_file($sound) && filesize($sound) <= 60 * 1024 * 1024
+        && voices::replace_sound(digital::get(required_param('item', PARAM_INT), $library), $library, (int) $USER->id, $sound)]);
     die;
 }
 if ($viewer['who'] === 'nobody' || empty($_FILES['voice']['tmp_name']) || !is_uploaded_file($_FILES['voice']['tmp_name'])) {
@@ -78,7 +85,7 @@ $id = voices::record(
     optional_param('signature', '', PARAM_TEXT),
     // Which part of the book, if it is read in parts; and the sound under the whole reading.
     optional_param('part', -1, PARAM_INT) >= 0 ? optional_param('part', -1, PARAM_INT) : null,
-    optional_param('backdrop', null, PARAM_ALPHA),
+    optional_param('backdrop', null, voices::BACKDROPPARAM),
     optional_param('seconds', 0, PARAM_INT)
 );
 // Read for the little ones, and whether the reader's family hears it once approved («Leyó para los pequeños»).

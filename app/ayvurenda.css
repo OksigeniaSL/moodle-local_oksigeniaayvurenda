@@ -17357,3 +17357,10 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
 /* With no step chosen, the button waits and says what it waits for. */
 .ayv .ayv-vz .ayv-button:disabled { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); cursor: default; }
 .ayv .ayv-vz .ayv-button:disabled { box-shadow: none; outline: 1.5px dashed var(--line); outline-offset: -1.5px; }
+
+/* A reading's parts at one level: a quiet line over the list of one's voices, with its button and what it is doing. */
+.ayv .ayv-rec-igualar { display: grid; gap: .4rem; margin: 0 0 1rem; padding: .8rem 1rem; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.ayv .ayv-rec-igualar[hidden] { display: none; }
+.ayv .ayv-rec-igualar p { margin: 0; }
+.ayv .ayv-rec-igualar-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.ayv .ayv-rec-igualar-dice { font-size: .9rem; }

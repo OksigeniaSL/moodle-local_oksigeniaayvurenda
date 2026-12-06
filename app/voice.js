@@ -270,6 +270,61 @@
             }
         });
     });
+    // A part already recorded plays here with its sound under it, as whoever listens will hear it (0.05, music higher);
+    // a sound chosen under the part while it plays is heard at once.
+    var rowSound = null;
+    var rowStop = function() {
+        if (rowSound) {
+            var gone = rowSound;
+            rowSound = null;
+            glide(gone.ayvSet, gone.ayvLevel, 0, 600, function() {
+                gone.pause();
+            });
+        }
+    };
+    var rowStart = function(row) {
+        rowStop();
+        var chosen = row.querySelector('.ayv-vp-son [data-item] input:checked');
+        var radio = chosen && chosen.value
+            ? document.querySelector('input[name="ayv-backdrop"][value="' + chosen.value + '"]') : null;
+        var ogg = radio ? radio.getAttribute('data-ogg') : '';
+        var m4a = radio ? radio.getAttribute('data-m4a') : '';
+        if (!ogg && !m4a) {
+            return;
+        }
+        var under = new Audio();
+        under.src = under.canPlayType('audio/ogg; codecs=opus') ? ogg : m4a;
+        under.loop = true;
+        var set = soft(under, 0);
+        if (!set) {
+            return;
+        }
+        under.ayvSet = set;
+        under.ayvLevel = 0.05 * liftOf(radio);
+        rowSound = under;
+        under.play().catch(function() {
+            return null;
+        });
+        glide(set, 0, under.ayvLevel, 1500);
+    };
+    document.querySelectorAll('.ayv-holds-row').forEach(function(row) {
+        var voice = row.querySelector('audio');
+        if (!voice || !row.querySelector('.ayv-vp-son')) {
+            return;
+        }
+        voice.addEventListener('play', function() {
+            rowStart(row);
+        });
+        voice.addEventListener('pause', rowStop);
+        voice.addEventListener('ended', rowStop);
+        row.querySelectorAll('.ayv-vp-son [data-item] input').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                if (!voice.paused) {
+                    rowStart(row);
+                }
+            });
+        });
+    });
     if (!rec || !window.fetch) {
         return;
     }
@@ -1752,6 +1807,108 @@
                 bring(file);
             }
             upload.value = '';
+        });
+    }
+    // The parts of a reading recorded on different days, at one level: each measured here and, where it is not at the
+    // level of the others, set at it with the limiter of «Improve the voice», made into Opus in this browser and sent in
+    // place of the one there was. Nothing else of it changes: its sound under it, who hears it, its listens.
+    var evenBox = byId('ayv-igualar');
+    if (evenBox && edit && window.ayvVoicePolish && window.AudioEncoder && window.AudioData && window.OfflineAudioContext) {
+        var evenButton = evenBox.querySelector('button');
+        var evenSaid = evenBox.querySelector('.ayv-rec-igualar-dice');
+        var evenParts = [];
+        try {
+            evenParts = JSON.parse(evenBox.getAttribute('data-parts') || '[]');
+        } catch (e) {
+            evenParts = [];
+        }
+        var fill = function(text, values) {
+            return Object.keys(values).reduce(function(said, key) {
+                return said.split('{$a->' + key + '}').join(String(values[key]));
+            }, text || '');
+        };
+        evenBox.hidden = false;
+        evenButton.addEventListener('click', function() {
+            var rate = 48000;
+            var changed = 0;
+            var kept = 0;
+            evenButton.disabled = true;
+            var one = function(n) {
+                if (n >= evenParts.length) {
+                    evenSaid.textContent = changed ? fill(str.voiceevendone, {changed: changed, kept: kept})
+                        : (str.voiceevennothing || '');
+                    if (changed) {
+                        window.setTimeout(function() {
+                            window.location.reload();
+                        }, 1500);
+                    } else {
+                        evenButton.disabled = false;
+                    }
+                    return null;
+                }
+                var part = evenParts[n];
+                var says = function(done) {
+                    evenSaid.textContent = fill(str.voiceevening, {part: part.title, percent: Math.floor(done * 100)});
+                };
+                says(0);
+                return fetch(part.url, {credentials: 'same-origin'}).then(function(response) {
+                    if (!response.ok) {
+                        throw new Error(response.status);
+                    }
+                    return response.arrayBuffer();
+                }).then(function(buffer) {
+                    return new window.OfflineAudioContext(1, 1, rate).decodeAudioData(buffer);
+                }).then(function(audio) {
+                    var mono = new Float32Array(audio.length);
+                    for (var c = 0; c < audio.numberOfChannels; c++) {
+                        var data = audio.getChannelData(c);
+                        for (var i = 0; i < mono.length; i++) {
+                            mono[i] += data[i] / audio.numberOfChannels;
+                        }
+                    }
+                    // Within a decibel of the others, or silent: left as it is.
+                    var measured = window.ayvVoicePolish.loudness(mono);
+                    if (measured <= -69 || Math.abs(measured - window.ayvVoicePolish.TARGET) <= 1) {
+                        kept++;
+                        return null;
+                    }
+                    return window.ayvVoicePolish.level(mono, function(done) {
+                        says(done * 0.5);
+                    }).then(function(done) {
+                        return encode(done.samples, rate, function(at) {
+                            says(0.5 + at * 0.45);
+                        });
+                    });
+                }).then(function(got) {
+                    if (!got) {
+                        return null;
+                    }
+                    if (!got.packets.length) {
+                        throw new Error('empty');
+                    }
+                    var whole = edit.cut([edit.fromOpus(got.packets, 1, got.head)], 0, Infinity, 0);
+                    var body = new FormData();
+                    body.append('sesskey', config.sesskey);
+                    body.append('library', config.library);
+                    body.append('do', 'level');
+                    body.append('item', String(part.id));
+                    body.append('voice', whole.blob, 'voz.webm');
+                    return fetch(config.sendurl, {method: 'POST', credentials: 'same-origin', body: body}).then(function(r) {
+                        return r.ok ? r.json() : null;
+                    }).then(function(answer) {
+                        if (!answer || !answer.ok) {
+                            throw new Error('not kept');
+                        }
+                        changed++;
+                    });
+                }).then(function() {
+                    return one(n + 1);
+                });
+            };
+            Promise.resolve(one(0)).catch(function() {
+                evenSaid.textContent = str.voiceevenbad || '';
+                evenButton.disabled = false;
+            });
         });
     }
     // Recording again throws away what there is: it asks once more in its place (data-ayv-twice arms it after this).

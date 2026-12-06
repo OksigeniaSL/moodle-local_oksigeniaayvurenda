@@ -200,8 +200,13 @@ $mine = array_map(fn($v) => [
     // How many times it has been heard, as an audience; nothing while it waits for approval.
     'listens' => \local_oksigeniaayvurenda\local\listens::of($v, 'mine', $look) ?? false,
 ], $recorded);
+// A reading of two parts or more can be set at one level: the parts recorded before «Improve the voice» sound lower.
+$evenparts = array_values(array_filter(array_map(fn($v) => $v->part !== null && ($url = digital::file_url($v)) !== ''
+    ? ['id' => (int) $v->id, 'url' => $url, 'title' => voices::part_label($v)] : null, $reading)));
 $data = [
     'heading' => $str('voicetitle', $found['record']->title),
+    'even' => count($evenparts) > 1,
+    'evenparts' => json_encode($evenparts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
     'how' => $str(\local_oksigeniaayvurenda\local\skins::words((int) $library->entityid, 'voicehow')),
     // On a phone, two lines and the rest folded (the review of 21 Nov 2026, with the mock-up).
     'howshort' => $str('voicehowshort'),
@@ -271,7 +276,8 @@ $data['forwho'] = \local_oksigeniaayvurenda\local\forlittle::can_read($me ?: nul
 foreach (
     ['voiceforwho', 'voiceforlittle', 'voicefamily', 'voiceinfo', 'voicerecord', 'voicestop', 'voiceagain', 'voicewhat',
         'voicewhathint', 'voicesend', 'voicemine', 'voiceagainsure',
-        'voicedelete', 'voicereachchange', 'voicenomic', 'backtorecord', 'voiceinvitetitle', 'voiceinvitehint', 'voiceinvitename',
+        'voicedelete', 'voicereachchange', 'voiceeventitle', 'voiceevenhint', 'voiceevenbutton', 'voicenomic', 'backtorecord',
+        'voiceinvitetitle', 'voiceinvitehint', 'voiceinvitename',
         'voiceinvitenamehint', 'voiceinvitemake', 'voicesignature', 'voicesignaturehint', 'voicetextheading', 'voicepaper',
         'voiceinvitechild', 'voiceinvitechildnone', 'voiceinvitechildhint', 'voicepause', 'voiceresume'] as $key
 ) {
@@ -300,6 +306,8 @@ shell::output($found['record']->title, $OUTPUT->render_from_template('local_oksi
             'voicefailed' => $str('voicefailed'), 'voicenomic' => $str('voicenomic'), 'voicetime' => $str('voicetime'),
             'voicecut' => $str('voicecut'), 'voicelimit' => $str('voicelimit'),
             'voicelength' => $str('voicelength'), 'copied' => $str('voiceinvitecopied'), 'readpage' => $str('readpage'),
-            'voicepartchapter' => $str('voicepartchapter'), 'voicebackdropforpart' => $str('voicebackdropforpart')],
+            'voicepartchapter' => $str('voicepartchapter'), 'voicebackdropforpart' => $str('voicebackdropforpart'),
+            'voiceevening' => $str('voiceevening'), 'voiceevendone' => $str('voiceevendone'),
+            'voiceevennothing' => $str('voiceevennothing'), 'voiceevenbad' => $str('voiceevenbad')],
     ],
 ]);

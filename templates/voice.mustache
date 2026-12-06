@@ -25,6 +25,8 @@
     {
         "heading": "Dale voz a «El faro dormido»", "how": "Tu voz se guarda aquí.", "infourl": "#", "notice": "",
         "action": "#", "sesskey": "abc", "hasmine": true,
+        "even": true, "evenparts": "[]",
+        "voiceeventitle": "¿Las partes suenan a distinto volumen?", "voiceevenhint": "Las deja todas al mismo.", "voiceevenbutton": "Igualar el volumen",
         "mine": [{"id": 1, "title": "Capítulo 1", "url": "#", "state": "Aprobada. La oye todo el centro: 412 alumnos y 38 profesores con carné.",
             "change": "https://example.com/voices.php?reading=1",
             "listens": {"look": "noche", "svg": "<svg class=\"ayv-esc-svg\" viewBox=\"0 0 320 190\" aria-hidden=\"true\"></svg>",
@@ -62,6 +64,11 @@
 </div>
 {{#hasmine}}
 <h2 class="ayv-section-title">{{voicemine}}</h2>
+{{#even}}<div class="ayv-rec-igualar" id="ayv-igualar" data-parts="{{evenparts}}" hidden>
+    <p class="ayv-rec-igualar-texto"><b>{{voiceeventitle}}</b> {{voiceevenhint}}</p>
+    <p class="ayv-rec-igualar-fila"><button type="button" class="ayv-button ayv-button-quiet">{{voiceevenbutton}}</button>
+        <span class="ayv-rec-igualar-dice" role="status" aria-live="polite"></span></p>
+</div>{{/even}}
 <ul class="ayv-holds">
 {{#mine}}
     <li class="ayv-holds-row"><span class="ayv-holds-title">{{title}}</span> <span class="ayv-holds-who">{{state}}{{#change}} <a class="ayv-cf-enlace" href="{{change}}">{{voicereachchange}}</a>{{/change}}</span>

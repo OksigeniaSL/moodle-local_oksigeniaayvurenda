@@ -649,4 +649,65 @@ final class voices_test extends \advanced_testcase {
         $this->assertSame(['none', 'family'], voices::reach_steps(digital::get($theirs, $library), $invite));
         $this->assertSame(['families'], voices::reach_audience('family', $invite));
     }
+
+    /**
+     * A part set at the level of the others in the browser of whoever recorded it: its sound in place of the one it had,
+     * and nothing else of it changed; nobody else can do it.
+     */
+    public function test_replace_sound(): void {
+        $this->resetAfterTest();
+        /** @var \local_oksigeniaayvurenda_generator $gen */
+        $gen = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda');
+        $library = $gen->create_library();
+        $other = $gen->create_library();
+        $entityid = (int) $library->entityid;
+        $record = $gen->create_record(['entityid' => $entityid, 'title' => 'El faro dormido']);
+        $teacher = $this->getDataGenerator()->create_user();
+        $stranger = $this->getDataGenerator()->create_user();
+        $reader = $gen->create_reader(['entityid' => $entityid, 'userid' => $teacher->id, 'readertype' => 'teacher']);
+        $path = make_request_directory() . '/voz.webm';
+        file_put_contents($path, 'made-up recording, quiet');
+        $id = voices::record(
+            $library,
+            (int) $record->id,
+            (int) $reader->id,
+            (int) $teacher->id,
+            $path,
+            '',
+            'webm',
+            null,
+            '',
+            1,
+            'mar'
+        );
+        voices::approve($id, $library, ['licence' => 'rights', 'audience' => voices::REACH['centre']]);
+        $louder = make_request_directory() . '/igualada.webm';
+        file_put_contents($louder, 'made-up recording, at the level of the others');
+
+        $this->assertFalse(voices::replace_sound(digital::get($id, $library), $library, (int) $stranger->id, $louder));
+        $this->assertFalse(voices::replace_sound(digital::get($id, $library), $other, (int) $teacher->id, $louder));
+        $this->assertSame('made-up recording, quiet', digital::file(digital::get($id, $library))->get_content());
+
+        $this->assertTrue(voices::replace_sound(digital::get($id, $library), $library, (int) $teacher->id, $louder));
+        $voice = digital::get($id, $library);
+        $this->assertSame('made-up recording, at the level of the others', digital::file($voice)->get_content());
+        $this->assertSame(['published', 'students,staff', 'mar'], [$voice->status, $voice->audience, $voice->backdrop]);
+        $this->assertCount(1, get_file_storage()->get_area_files(
+            \context_system::instance()->id,
+            'local_oksigeniaayvurenda',
+            digital::AREA,
+            $id,
+            'id',
+            false
+        ));
+    }
+
+    /**
+     * Every soft sound comes through a request with its whole name: the music ones carry a number.
+     */
+    public function test_backdrop_names_come_whole(): void {
+        foreach (voices::BACKDROPS as $name) {
+            $this->assertSame($name, clean_param($name, voices::BACKDROPPARAM), $name);
+        }
+    }
 }

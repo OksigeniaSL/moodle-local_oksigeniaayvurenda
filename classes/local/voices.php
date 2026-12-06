@@ -61,6 +61,12 @@ final class voices {
         'public' => ['students', 'staff', 'families', 'public'],
     ];
 
+    /**
+     * @var string How the name of a soft sound comes in a request: with its digits, for «piano2» read as letters alone was
+     * «piano», which is none, and every sound of music with a number was kept as no sound at all (1.9.0 to 1.20.0).
+     */
+    public const BACKDROPPARAM = PARAM_ALPHANUM;
+
     /** @var int Longest signature. */
     public const SIGNATURE = 60;
 
@@ -1246,6 +1252,39 @@ final class voices {
     public static function invite_of(int $digitalid): ?\stdClass {
         global $DB;
         return $DB->get_record(self::T . 'voiceinvite', ['digitalid' => $digitalid]) ?: null;
+    }
+
+    /**
+     * A recording's sound put in place of the one it had, by whoever recorded it: the same voice, set in their browser
+     * at the level of the others. Nothing else of it changes: who hears it, its sound under it, its listens, its length.
+     *
+     * @param \stdClass $item
+     * @param \stdClass $library
+     * @param int $userid
+     * @param string $path The new sound, a WebM with Opus.
+     * @param int|null $now
+     * @return bool Whether it was put in place.
+     */
+    public static function replace_sound(\stdClass $item, \stdClass $library, int $userid, string $path, ?int $now = null): bool {
+        if (
+            $item->kind !== 'voice' || !$userid || (int) $item->createdby !== $userid
+                || (int) $item->entityid !== (int) $library->entityid || !is_readable($path)
+                || !digital::acceptable($path, 'voz.webm')
+        ) {
+            return false;
+        }
+        $old = digital::file($item);
+        $name = 'voz-' . $item->recordid . '-' . ($now ?? time()) . '.webm';
+        if ($old && $old->get_filename() === $name) {
+            $name = 'voz-' . $item->recordid . '-' . ($now ?? time()) . '-b.webm';
+        }
+        get_file_storage()->create_file_from_pathname(['contextid' => \context_system::instance()->id,
+            'component' => 'local_oksigeniaayvurenda', 'filearea' => digital::AREA, 'itemid' => $item->id, 'filepath' => '/',
+            'filename' => $name], $path);
+        if ($old) {
+            $old->delete();
+        }
+        return true;
     }
 
     /**
