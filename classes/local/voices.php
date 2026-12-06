@@ -48,6 +48,19 @@ final class voices {
     /** @var string[] Whom a family may let hear their voice, beyond the teacher who invited them and the library. */
     public const FAMILYAUDIENCES = ['class', 'students', 'families', 'public'];
 
+    /**
+     * @var array Who hears a voice, step by step, each step reaching everyone the one before reaches: nobody beyond who
+     * recorded it, their tutors and the library; their class; the whole centre, students and staff; its families too;
+     * anyone, also without an account, when what is read is free.
+     */
+    public const REACH = [
+        'none' => [],
+        'class' => ['class'],
+        'centre' => ['students', 'staff'],
+        'families' => ['students', 'staff', 'families'],
+        'public' => ['students', 'staff', 'families', 'public'],
+    ];
+
     /** @var int Longest signature. */
     public const SIGNATURE = 60;
 
@@ -481,7 +494,7 @@ final class voices {
         }
         $invite = $DB->get_record(self::T . 'voiceinvite', ['digitalid' => $id]);
         if ($invite) {
-            $audience = array_values(array_intersect($audience, explode(',', (string) $invite->audience)));
+            $audience = array_values(array_intersect($audience, self::invite_allows($invite)));
         }
         // Whoever recorded hears that it sounds now: once a reading (its first part approved in a while), never for their
         // own approval, and never again when an approved voice is approved anew.
@@ -1233,6 +1246,196 @@ final class voices {
     public static function invite_of(int $digitalid): ?\stdClass {
         global $DB;
         return $DB->get_record(self::T . 'voiceinvite', ['digitalid' => $digitalid]) ?: null;
+    }
+
+    /**
+     * The step of REACH a voice's audience is on: the widest one it reaches.
+     *
+     * @param string[] $audience
+     * @return string
+     */
+    public static function reach_of(array $audience): string {
+        foreach (['public', 'families'] as $step) {
+            if (in_array($step, $audience, true)) {
+                return $step;
+            }
+        }
+        if (array_intersect(['students', 'staff'], $audience)) {
+            return 'centre';
+        }
+        return in_array('class', $audience, true) ? 'class' : 'none';
+    }
+
+    /**
+     * The steps of REACH a voice may go up to: «nobody else» always; its class only for a student with a group this
+     * year; the rest once it may be shared; and with a family's link, only the steps within what the family chose,
+     * with «family» for exactly what they chose when no step is.
+     *
+     * @param \stdClass $item
+     * @param \stdClass|null $invite The family's link it was recorded with.
+     * @return string[]
+     */
+    public static function reach_steps(\stdClass $item, ?\stdClass $invite = null): array {
+        $steps = array_keys(self::REACH);
+        if (!self::class_of($item)) {
+            $steps = array_diff($steps, ['class']);
+        }
+        if (!$invite) {
+            return self::may_share($item) ? array_values($steps) : ['none'];
+        }
+        $allowed = self::invite_allows($invite);
+        $steps = array_values(array_filter($steps, fn($step) => !array_diff(self::REACH[$step], $allowed)));
+        // What the family chose, when its widest step is not one of them (the families without the students).
+        $chosen = array_values(array_filter(explode(',', (string) $invite->audience)));
+        if ($chosen && !in_array(self::reach_of($chosen), $steps, true)) {
+            $steps[] = 'family';
+        }
+        return $steps;
+    }
+
+    /**
+     * The audience a step of REACH gives a voice; «family», what the family chose with their link.
+     *
+     * @param string $step
+     * @param \stdClass|null $invite
+     * @return string[]
+     */
+    public static function reach_audience(string $step, ?\stdClass $invite = null): array {
+        if ($step === 'family') {
+            return $invite ? array_values(array_filter(explode(',', (string) $invite->audience))) : [];
+        }
+        return self::REACH[$step] ?? [];
+    }
+
+    /**
+     * What a family's link lets a voice reach: what the family chose, and the staff wherever its students go, for the
+     * students of a centre are heard by their teachers.
+     *
+     * @param \stdClass $invite
+     * @return string[]
+     */
+    private static function invite_allows(\stdClass $invite): array {
+        $allowed = array_values(array_filter(explode(',', (string) $invite->audience)));
+        return in_array('students', $allowed, true) ? array_merge($allowed, ['staff']) : $allowed;
+    }
+
+    /**
+     * How many people each step of REACH reaches in a centre: the students and the staff whose card is linked to their
+     * account, and those of one class.
+     *
+     * @param int $entityid
+     * @param array|null $class yearid, group; as class_of() gives it.
+     * @return array students, staff, class (null without a class).
+     */
+    public static function reach_counts(int $entityid, ?array $class = null): array {
+        global $DB;
+        $types = $DB->get_records_sql_menu(
+            "SELECT readertype, COUNT(1)
+               FROM {" . self::T . "reader}
+              WHERE entityid = :entityid AND status = 'active' AND userid > 0
+           GROUP BY readertype",
+            ['entityid' => $entityid]
+        );
+        $students = (int) ($types['student'] ?? 0);
+        $staff = array_sum(array_map('intval', $types)) - $students - (int) ($types['family'] ?? 0);
+        $inclass = $class ? (int) $DB->count_records_sql(
+            "SELECT COUNT(DISTINCT r.id)
+               FROM {" . self::T . "member} m
+               JOIN {" . self::T . "reader} r ON r.id = m.readerid
+              WHERE m.yearid = :yearid AND m.groupname = :groupname AND r.status = 'active' AND r.userid > 0
+                AND r.readertype = 'student'",
+            ['yearid' => $class['yearid'], 'groupname' => $class['group']]
+        ) : null;
+        return ['students' => $students, 'staff' => $staff, 'class' => $inclass];
+    }
+
+    /**
+     * What a step of REACH says, with its people counted: the line under it on the card; «heard», the sentence of who
+     * hears the voice now; «will», of who will hear it once approved.
+     *
+     * @param string $step
+     * @param \stdClass $item
+     * @param callable $str The centre's words (skins::speaker()).
+     * @param array $counts As reach_counts() gives them.
+     * @param int $userid Who reads it: «you» if they recorded it.
+     * @param string $mode '', 'heard' or 'will'.
+     * @param string $name Who recorded it, for whoever else reads it.
+     * @return string
+     */
+    public static function reach_says(
+        string $step,
+        \stdClass $item,
+        callable $str,
+        array $counts,
+        int $userid = 0,
+        string $mode = '',
+        string $name = ''
+    ): string {
+        $number = fn(int $n) => number_format($n, 0, '', get_string('thousandssep', 'langconfig'));
+        $people = fn(string $kind, int $n) => $str('voicereachn' . $kind . ($n === 1 ? '' : 's'), $number($n));
+        if ($step === 'none') {
+            $me = $userid && (int) $item->createdby === $userid;
+            $student = !$me && $item->readerid && self::class_of($item);
+            $says = $str('voicereachnonesays' . ($me ? 'me' : ($name !== '' ? 'name' : '')) . ($student ? 'student' : ''), $name);
+        } else if ($step === 'class') {
+            $class = self::class_of($item);
+            $says = $str('voicereachclasssays', (object) ['group' => $class['group'] ?? '',
+                'students' => $people('student', (int) ($counts['class'] ?? 0))]);
+        } else if ($step === 'centre') {
+            $says = $str('voicereachcentresays', (object) ['students' => $people('student', (int) $counts['students']),
+                'staff' => $people('staffer', (int) $counts['staff'])]);
+        } else if ($step === 'family') {
+            $invite = self::invite_of((int) $item->id);
+            $class = self::class_of($item);
+            $says = self::listed(array_map(
+                fn($a) => \core_text::strtolower($str('voicefamilyaudience' . $a, $class['group'] ?? '')),
+                self::reach_audience('family', $invite)
+            ), $str);
+        } else {
+            $says = $str('voicereach' . $step . 'says');
+        }
+        if ($mode === '') {
+            return $says;
+        }
+        $lower = \core_text::strtolower(\core_text::substr($says, 0, 1)) . \core_text::substr($says, 1);
+        return $str(($mode === 'will' ? 'voicewill' : 'voiceheard') . $step, in_array($step, ['class', 'centre'], true)
+            ? $says : $lower);
+    }
+
+    /**
+     * A list said as people say it: «a, b and c».
+     *
+     * @param string[] $list
+     * @param callable $str
+     * @return string
+     */
+    private static function listed(array $list, callable $str): string {
+        $list = array_values($list);
+        if (count($list) < 2) {
+            return $list[0] ?? '';
+        }
+        $last = array_pop($list);
+        return implode(', ', $list) . ' ' . $str('hiwand') . ' ' . $last;
+    }
+
+    /**
+     * The other parts of a reading already approved: those of the same record that the same person recorded.
+     *
+     * @param \stdClass $item A part of the reading.
+     * @return \stdClass[]
+     */
+    public static function reading_published(\stdClass $item): array {
+        global $DB;
+        if ($item->part === null || !$item->createdby) {
+            return [];
+        }
+        return array_values($DB->get_records_select(
+            self::T . 'digital',
+            "entityid = :entityid AND recordid = :recordid AND kind = 'voice' AND createdby = :userid AND part IS NOT NULL
+                AND status = 'published' AND id <> :id",
+            ['entityid' => $item->entityid, 'recordid' => $item->recordid, 'userid' => $item->createdby, 'id' => $item->id],
+            'part, timecreated'
+        ));
     }
 
     /**

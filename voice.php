@@ -161,6 +161,25 @@ $recorded = array_merge($reading, array_values(array_filter(
 $soundsays = fn(string $key) => $key !== '' && isset($sounds[$key])
     ? $str('voicemysound', \core_text::strtolower($str('voicebackdrop' . $key))) : $str('voicebackdropnone');
 $look = \local_oksigeniaayvurenda\local\listens::look((int) $library->entityid);
+// Once approved, who hears it, with how many people, and a way to change it for whoever approves.
+$counted = [];
+$speak = \local_oksigeniaayvurenda\local\skins::speaker($library);
+$heard = function (\stdClass $v) use ($str, $speak, &$counted, $library, $USER): string {
+    if ($v->status === 'pending') {
+        return $str('voicepending');
+    }
+    $class = voices::class_of($v);
+    $key = $class ? $class['yearid'] . '/' . $class['group'] : '';
+    $counted[$key] = $counted[$key] ?? voices::reach_counts((int) $library->entityid, $class);
+    return $str('voiceapproved') . '. ' . voices::reach_says(
+        voices::reach_of(array_filter(explode(',', (string) $v->audience))),
+        $v,
+        $speak,
+        $counted[$key],
+        (int) $USER->id,
+        'heard'
+    ) . '.';
+};
 $mine = array_map(fn($v) => [
     'sound' => $v->part !== null && $sounds,
     'soundsays' => $soundsays((string) $v->backdrop),
@@ -173,7 +192,11 @@ $mine = array_map(fn($v) => [
     'id' => (int) $v->id,
     'title' => voices::part_label($v) . ((string) $v->signature !== '' ? ', ' . $v->signature : ''),
     'url' => digital::file_url($v),
-    'state' => $str($v->status === 'pending' ? 'voicepending' : 'voiceapproved'),
+    'state' => $heard($v),
+    'change' => $v->status === 'published' && voices::can_approve($v, (int) $USER->id) ? (new moodle_url(
+        '/local/oksigeniaayvurenda/voices.php',
+        ['library' => $library->slug, 'reading' => (int) $v->id]
+    ))->out(false) : false,
     // How many times it has been heard, as an audience; nothing while it waits for approval.
     'listens' => \local_oksigeniaayvurenda\local\listens::of($v, 'mine', $look) ?? false,
 ], $recorded);
@@ -248,7 +271,7 @@ $data['forwho'] = \local_oksigeniaayvurenda\local\forlittle::can_read($me ?: nul
 foreach (
     ['voiceforwho', 'voiceforlittle', 'voicefamily', 'voiceinfo', 'voicerecord', 'voicestop', 'voiceagain', 'voicewhat',
         'voicewhathint', 'voicesend', 'voicemine', 'voiceagainsure',
-        'voicedelete', 'voicenomic', 'backtorecord', 'voiceinvitetitle', 'voiceinvitehint', 'voiceinvitename',
+        'voicedelete', 'voicereachchange', 'voicenomic', 'backtorecord', 'voiceinvitetitle', 'voiceinvitehint', 'voiceinvitename',
         'voiceinvitenamehint', 'voiceinvitemake', 'voicesignature', 'voicesignaturehint', 'voicetextheading', 'voicepaper',
         'voiceinvitechild', 'voiceinvitechildnone', 'voiceinvitechildhint', 'voicepause', 'voiceresume'] as $key
 ) {

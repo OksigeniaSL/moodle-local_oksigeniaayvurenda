@@ -1619,3 +1619,33 @@
         });
     });
 })();
+
+// The voices waiting: the line over the button says who will hear it, as the step chosen, before anyone presses it; a
+// reading approved for the first time has no step chosen, and its button waits for one.
+(function () {
+    'use strict';
+    Array.prototype.forEach.call(document.querySelectorAll('form.ayv-vz-decide'), function (form) {
+        var line = form.querySelector('.ayv-vz-sera');
+        var button = form.querySelector('button[value="approve"]');
+        if (!line || !button) {
+            return;
+        }
+        var say = function () {
+            var step = form.querySelector('input[name="reach"]:checked');
+            if (!step) {
+                button.disabled = true;
+                button.textContent = button.getAttribute('data-choose');
+                line.hidden = true;
+                return;
+            }
+            // Anyone, with nothing free chosen: the centre and the families, as the server will leave it.
+            var free = form.querySelector('.ayv-vz-libre input[type="radio"][name="licence"]:checked');
+            line.textContent = step.getAttribute(step.value === 'public' && !free ? 'data-willrights' : 'data-will');
+            line.hidden = false;
+            button.disabled = false;
+            button.textContent = button.getAttribute('data-label');
+        };
+        form.addEventListener('change', say);
+        say();
+    });
+})();

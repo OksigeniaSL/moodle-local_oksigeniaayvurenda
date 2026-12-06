@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.20.0 (2026-12-06)
+
+- **Who hears a voice, said plainly**: approving a recording now asks «Who will be able to hear it?» as a ladder of
+  steps, each reaching everyone the one before reaches, drawn as rings that grow: nobody else (whoever recorded it and
+  the library), their class, the whole centre, the families too, anyone. Each step says how many people it is, counted
+  from the readers whose card is linked to their account («412 students and 38 teachers with a card»). Before, nothing
+  ticked meant nobody else heard it, and nothing said so. A grown-up's voice starts on the whole centre; a student's on
+  their class; a family's link on what the family chose.
+- **The licence only where it matters**: what is read only has to be free for anyone to hear it, so its choice opens
+  under «Anyone» alone. Chosen with someone else's rights, the voice stays in the centre and with the families, and
+  the page says so.
+- **A reading heard as one**: what is chosen for its new parts goes to the parts approved before too, and the card says
+  so. The recorder's page says, under each approved part, who hears it and how many; whoever approves has «Change who
+  hears it» there, which opens the reading's card to choose again.
+- Without the family's permission, a minor's card shows the steps shut but the first, with what they would reach.
+- On a wide screen the card has listening on one side and the choice on the other; each part takes one row.
+
 ## 1.19.1 (2026-12-06)
 
 - **«Your work» by class**: each line of the library's card says how pressing it is, as the dashboard now paints and

@@ -538,4 +538,115 @@ final class voices_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists(self::T . 'voiceinvite', ['token' => $unused]));
         $this->assertTrue($DB->record_exists(self::T . 'voiceinvite', ['token' => $token]));
     }
+
+    /**
+     * Who hears a voice, as steps: each step reaches everyone the one before reaches, says how many people with their
+     * card linked to an account, and a reading's parts approved before are found to take the same step.
+     */
+    public function test_reach(): void {
+        global $DB;
+        $this->resetAfterTest();
+        /** @var \local_oksigeniaayvurenda_generator $gen */
+        $gen = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda');
+        $library = $gen->create_library();
+        $entityid = (int) $library->entityid;
+        $now = time();
+        $record = $gen->create_record(['entityid' => $entityid, 'title' => 'El faro dormido']);
+        $year = $gen->create_year(['entityid' => $entityid] + \local_oksigeniaayvurenda\core\school_year::around(
+            $now,
+            '09-01',
+            \core_date::get_server_timezone_object()
+        ));
+        $user = fn() => $this->getDataGenerator()->create_user();
+        [$ana, $leo, $teacher, $stranger] = [$user(), $user(), $user(), $user()];
+        $anareader = $gen->create_reader(['entityid' => $entityid, 'userid' => $ana->id, 'readertype' => 'student']);
+        $gen->create_member(['readerid' => $anareader->id, 'yearid' => $year->id, 'groupname' => '1º A']);
+        $gen->create_reader(['entityid' => $entityid, 'userid' => $leo->id, 'readertype' => 'student']);
+        $teacherreader = $gen->create_reader(['entityid' => $entityid, 'userid' => $teacher->id, 'readertype' => 'teacher']);
+        // A reader without an account is nobody to hear it: not counted.
+        $gen->create_reader(['entityid' => $entityid, 'readertype' => 'student']);
+
+        $this->assertSame('none', voices::reach_of([]));
+        $this->assertSame('class', voices::reach_of(['class']));
+        $this->assertSame('centre', voices::reach_of(['students']));
+        $this->assertSame('centre', voices::reach_of(['students', 'staff']));
+        $this->assertSame('families', voices::reach_of(['students', 'staff', 'families']));
+        $this->assertSame('public', voices::reach_of(voices::REACH['public']));
+        $this->assertSame(['students' => 2, 'staff' => 1, 'class' => null], voices::reach_counts($entityid));
+        $this->assertSame(1, voices::reach_counts($entityid, ['yearid' => (int) $year->id, 'group' => '1º A'])['class']);
+
+        // A grown-up's reading in parts: every step but the class; the whole centre hears it.
+        $path = make_request_directory() . '/voz.webm';
+        $part = function (int $n) use ($library, $record, $teacherreader, $teacher, $path, $now) {
+            file_put_contents($path, 'made-up recording');
+            return voices::record(
+                $library,
+                (int) $record->id,
+                (int) $teacherreader->id,
+                (int) $teacher->id,
+                $path,
+                '',
+                'webm',
+                $now,
+                '',
+                $n
+            );
+        };
+        $first = $part(1);
+        $voice = digital::get($first, $library);
+        $this->assertSame(['none', 'centre', 'families', 'public'], voices::reach_steps($voice));
+        $str = fn(string $key, $a = null) => get_string($key, 'local_oksigeniaayvurenda', $a);
+        $counts = voices::reach_counts($entityid);
+        $this->assertSame('2 students and 1 teacher with a card', voices::reach_says('centre', $voice, $str, $counts));
+        $this->assertSame('Only you and the library', voices::reach_says('none', $voice, $str, $counts, (int) $teacher->id));
+        $this->assertSame(
+            'The whole centre hears it: 2 students and 1 teacher with a card',
+            voices::reach_says('centre', $voice, $str, $counts, 0, 'heard')
+        );
+        $this->assertSame(
+            'nobody else will hear it: only Ana and the library',
+            voices::reach_says('none', $voice, $str, $counts, (int) $leo->id, 'will', 'Ana')
+        );
+        voices::approve($first, $library, ['licence' => 'rights', 'audience' => voices::reach_audience('centre')]);
+        $this->assertSame('students,staff', digital::get($first, $library)->audience);
+        $hears = fn(int $id, $who) => voices::can_hear(digital::get($id, $library), digital::viewer($entityid, (int) $who->id));
+        $this->assertTrue($hears($first, $leo));
+        $this->assertFalse($hears($first, $stranger));
+        // Anyone, with someone else's rights: the centre and the families, never the public window.
+        voices::approve($first, $library, ['licence' => 'rights', 'audience' => voices::reach_audience('public')]);
+        $this->assertSame('families', voices::reach_of(explode(',', digital::get($first, $library)->audience)));
+        $this->assertFalse($hears($first, $stranger));
+        voices::approve($first, $library, ['licence' => 'pd', 'audience' => voices::reach_audience('public')]);
+        $this->assertTrue($hears($first, $stranger));
+        // A new part finds the ones approved before, to take the same step.
+        $second = $part(2);
+        $this->assertSame([$first], array_map(fn($v) => (int) $v->id, voices::reading_published(digital::get($second, $library))));
+        $this->assertSame([], voices::reading_published(digital::get($first, $library)));
+
+        // A student without the family's permission: nobody else; with it, their class too.
+        file_put_contents($path, 'made-up recording');
+        $herid = voices::record($library, (int) $record->id, (int) $anareader->id, (int) $ana->id, $path, '');
+        $hers = digital::get($herid, $library);
+        $this->assertSame(['none'], voices::reach_steps($hers));
+        voices::permission((int) $anareader->id, true, (int) $teacher->id);
+        $this->assertSame(['none', 'class', 'centre', 'families', 'public'], voices::reach_steps($hers));
+        $this->assertSame('1º A, 1 student and their tutor', voices::reach_says('class', $hers, $str, voices::reach_counts(
+            $entityid,
+            voices::class_of($hers)
+        )));
+
+        // A family's link: the steps within what they chose, the teachers wherever the students go; the families alone are
+        // a step of their own.
+        $token = voices::invite($library, (int) $record->id, (int) $teacher->id, 'La familia de Leo', $now);
+        file_put_contents($path, 'made-up recording');
+        $theirs = voices::record_invited(voices::invitation($token, $now), $path, '', 'ogg', ['students'], $now);
+        $invite = voices::invite_of($theirs);
+        $this->assertSame(['none', 'centre'], voices::reach_steps(digital::get($theirs, $library), $invite));
+        voices::approve($theirs, $library, ['licence' => 'rights', 'audience' => voices::reach_audience('centre', $invite)]);
+        $this->assertSame('students,staff', digital::get($theirs, $library)->audience);
+        $DB->set_field(self::T . 'voiceinvite', 'audience', 'families', ['id' => $invite->id]);
+        $invite = voices::invite_of($theirs);
+        $this->assertSame(['none', 'family'], voices::reach_steps(digital::get($theirs, $library), $invite));
+        $this->assertSame(['families'], voices::reach_audience('family', $invite));
+    }
 }

@@ -25,7 +25,8 @@
     {
         "heading": "Dale voz a «El faro dormido»", "how": "Tu voz se guarda aquí.", "infourl": "#", "notice": "",
         "action": "#", "sesskey": "abc", "hasmine": true,
-        "mine": [{"id": 1, "title": "Capítulo 1", "url": "#", "state": "Aprobada",
+        "mine": [{"id": 1, "title": "Capítulo 1", "url": "#", "state": "Aprobada. La oye todo el centro: 412 alumnos y 38 profesores con carné.",
+            "change": "https://example.com/voices.php?reading=1",
             "listens": {"look": "noche", "svg": "<svg class=\"ayv-esc-svg\" viewBox=\"0 0 320 190\" aria-hidden=\"true\"></svg>",
                 "hasnumber": true, "digits": "27", "unit": "escuchas", "phrase": "Ya es más que una clase entera.",
                 "next": "Para llenar el autobús faltan 30."},
@@ -63,7 +64,7 @@
 <h2 class="ayv-section-title">{{voicemine}}</h2>
 <ul class="ayv-holds">
 {{#mine}}
-    <li class="ayv-holds-row"><span class="ayv-holds-title">{{title}}</span> <span class="ayv-holds-who">{{state}}</span>
+    <li class="ayv-holds-row"><span class="ayv-holds-title">{{title}}</span> <span class="ayv-holds-who">{{state}}{{#change}} <a class="ayv-cf-enlace" href="{{change}}">{{voicereachchange}}</a>{{/change}}</span>
         <audio class="ayv-media" controls preload="metadata" src="{{url}}"></audio>
         {{#sound}}<details class="ayv-vp-son"><summary>{{soundsays}}</summary>
             <div class="ayv-vp-chips" role="radiogroup" aria-label="{{soundsays}}" data-item="{{id}}">{{#soundoptions}}<label class="ayv-vp-chip"><input type="radio" name="ayv-son-{{id}}" value="{{sokey}}" data-says="{{sosays}}"{{#sochecked}} checked{{/sochecked}}><span class="ayv-vp-word">{{solabel}}</span></label>{{/soundoptions}}</div>

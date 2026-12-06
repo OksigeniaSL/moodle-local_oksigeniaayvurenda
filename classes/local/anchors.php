@@ -60,6 +60,7 @@ final class anchors {
         'weed.box' => ['weed', 'weed', 1],
         'rules.card' => ['rules', 'rules', 1],
         'voices.licence' => ['voices', 'voices', 1],
+        'voices.reach' => ['voices', 'voices', 1],
         'voices.approve' => ['voices', 'voices', 1],
         'places.plate' => ['places', '', 0],
         'places.move' => ['places', '', 0],

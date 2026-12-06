@@ -82,9 +82,19 @@ if (data_submitted() && confirm_sesskey()) {
     if ($item->kind !== 'voice' || !voices::can_approve($item, (int) $USER->id)) {
         shell::refuse(get_string('voicenotyours', 'local_oksigeniaayvurenda'), $library);
     }
-    if ($do === 'approve') {
+    if (
+        $do === 'approve' && !in_array(optional_param('reach', '', PARAM_ALPHA), voices::reach_steps($item, voices::invite_of(
+            (int) $item->id
+        )), true)
+    ) {
+        // Nothing is approved for nobody by not choosing: the button waits for a step, and so does this.
+        $notice = $str('voicereachchoosefirst');
+    } else if ($do === 'approve') {
+        // One step of who hears it, each reaching everyone the one before reaches.
+        $reach = optional_param('reach', '', PARAM_ALPHA);
+        $invite = voices::invite_of((int) $item->id);
         $choices = ['licence' => optional_param('licence', 'rights', PARAM_ALPHANUMEXT),
-            'audience' => optional_param_array('audience', [], PARAM_ALPHA),
+            'audience' => voices::reach_audience($reach, $invite),
             'signature' => optional_param('signature', '', PARAM_TEXT)];
         // The new parts of one reading, all at once and with the same choices: those the card showed, never one that came
         // while it was being heard and nobody has heard.
@@ -97,10 +107,24 @@ if (data_submitted() && confirm_sesskey()) {
                     && $v->part !== null && in_array((int) $v->id, $shown, true)
             );
         }
+        // A reading is heard as one: the parts approved before take what is chosen now.
+        $together = array_merge($together, voices::reading_published($item));
         foreach ($together as $one) {
             voices::approve((int) $one->id, $library, $choices);
         }
-        $notice = $str('voiceapprovednow');
+        // What came of it, said: who hears it now, with a free licence or without.
+        $item = digital::get((int) $item->id, $library);
+        $notice = $str('voiceapprovednow') . ' ' . voices::reach_says(
+            voices::reach_of(array_filter(explode(',', (string) $item->audience))),
+            $item,
+            $str,
+            voices::reach_counts((int) $library->entityid, voices::class_of($item)),
+            (int) $USER->id,
+            'heard'
+        ) . '.';
+        if ($reach === 'public' && !digital_rules::can_be_public((string) $item->licence)) {
+            $notice .= ' ' . $str('voicereachnotfree');
+        }
     } else if ($do === 'reject') {
         voices::remove($item);
         $notice = $str('voicerejected');
@@ -111,11 +135,24 @@ if (data_submitted() && confirm_sesskey()) {
 }
 $desk = new desk($library, 0);
 $pending = [];
+// One reading already approved, to change who hears it: its parts in one card, without the rest.
+$again = optional_param('reading', 0, PARAM_INT) ? digital::get(required_param('reading', PARAM_INT), $library) : null;
+if ($again && ($again->kind !== 'voice' || $again->status !== 'published' || !voices::can_approve($again, (int) $USER->id))) {
+    shell::refuse(get_string('voicenotyours', 'local_oksigeniaayvurenda'), $library);
+}
+$counted = [];
 // The new parts of one person's reading of a book go in one card, in the book's order, approved together.
 $cards = [];
-foreach (voices::pending($library, (int) $USER->id) as $item) {
+foreach ($again ? [] : voices::pending($library, (int) $USER->id) as $item) {
     $key = $item->part !== null && $item->createdby ? 'r' . $item->createdby . '-' . $item->recordid : 'i' . $item->id;
     $cards[$key][] = $item;
+}
+if ($again) {
+    $cards['again'] = array_merge([$again], voices::reading_published($again));
+    $booktitle = (string) $DB->get_field('local_oksigeniaayvurenda_record', 'title', ['id' => $again->recordid]);
+    foreach ($cards['again'] as $one) {
+        $one->booktitle = $booktitle;
+    }
 }
 foreach ($cards as $group) {
     usort($group, fn($a, $b) => [(int) $a->part, (int) $a->timecreated] <=> [(int) $b->part, (int) $b->timecreated]);
@@ -137,16 +174,47 @@ foreach ($cards as $group) {
             'parttake' => $twice ? $str($newest ? 'voicetakenewer' : 'voicetakeolder') : ''];
     }
     $parts = array_reverse($parts);
-    $share = voices::may_share($item);
     // A family who recorded with a link chose who else may hear it: that is the most the approval gives.
     $invite = voices::invite_of((int) $item->id);
     $class = voices::class_of($item);
-    $offered = array_merge($class ? ['class'] : [], digital_rules::AUDIENCES);
     if ($invite) {
-        $offered = array_values(array_intersect($offered, array_filter(explode(',', (string) $invite->audience))));
         $who['name'] = $str('voicefamilyfrom', (string) $invite->name);
-        $share = (bool) $offered;
     }
+    // Who hears it, as steps: what the parts approved before have, or what the family chose; a grown-up's voice, the
+    // whole centre; a student's, their class.
+    $steps = voices::reach_steps($item, $invite);
+    $share = $steps !== ['none'];
+    $classkey = $class ? $class['yearid'] . '/' . $class['group'] : '';
+    $counted[$classkey] = $counted[$classkey] ?? voices::reach_counts((int) $library->entityid, $class);
+    // Without the family's permission the steps are still there to see, shut but for the first: what it would reach.
+    $shown = $share || $invite ? $steps : array_values(array_diff(array_keys(voices::REACH), $class ? [] : ['class']));
+    $before = $again ? array_slice($group, 1) : voices::reading_published($item);
+    $now = $again ? $again : ($before[0] ?? null);
+    $chosen = $invite ? array_values(array_filter(explode(',', (string) $invite->audience))) : [];
+    // A reading approved for the first time has no step chosen: whoever approves chooses one, and the button waits.
+    $default = match (true) {
+        !$share => 'none',
+        $now !== null => voices::reach_of(array_filter(explode(',', (string) $now->audience))),
+        default => '',
+    };
+    if ($default !== '' && !in_array($default, $steps, true)) {
+        $default = 'none';
+    }
+    // Whoever recorded it, by name: whoever approves is someone else, and «you» would point at them.
+    $byuser = $item->createdby ? core_user::get_user((int) $item->createdby) : null;
+    $recorder = $invite ? (string) $invite->name : ($item->readerid ? (string) ($desk->reader((int) $item->readerid)['name'] ?? '')
+        : ($byuser ? fullname($byuser) : ''));
+    $when = $again ? 'voicewhensave' : 'voicewhenapprove';
+    $will = fn(string $step) => $str($when, voices::reach_says(
+        $step,
+        $item,
+        $str,
+        $counted[$classkey],
+        (int) $USER->id,
+        'will',
+        $recorder
+    ));
+    $licence = $now ? (string) $now->licence : 'rights';
     $pending[] = [
         'id' => (int) $item->id,
         'book' => $item->booktitle,
@@ -154,20 +222,37 @@ foreach ($cards as $group) {
         'who' => trim($who['name'] . ($who['group'] !== '' ? ' (' . $who['group'] . ')' : '')),
         'url' => digital::file_url($item),
         'share' => $share,
+        'steps' => array_map(fn($step) => [
+            'step' => $step,
+            'label' => $str('voicereach' . $step),
+            'says' => voices::reach_says($step, $item, $str, $counted[$classkey], (int) $USER->id, '', $recorder),
+            'checked' => $step === $default,
+            'shut' => !in_array($step, $steps, true),
+            'free' => $step === 'public',
+            // What the line over the button will say with this step; anyone with someone else's rights, the families.
+            'will' => $will($step),
+            'willrights' => $step === 'public' ? $will('families') : '',
+        ], $shown),
+        'will' => $default === '' ? '' : ($default === 'public' && !digital_rules::can_be_public($licence)
+            ? $will('families') : $will($default)),
+        // What is chosen now goes to the parts approved before too.
+        'whole' => !$again && $before ? $str(count($before) === 1 ? 'voicereachwholeone' : 'voicereachwhole', count($before)) : '',
+        'again' => (bool) $again,
         'minor' => $item->readerid && $who['type'] === 'student',
         'permission' => $item->readerid ? voices::has_permission((int) $item->readerid) : false,
         // A voice is heard, not read: its own words for someone else's rights.
         // Four words a teacher knows first; the sigla of each free licence with conditions, folded under them.
+        // Only for anyone to hear it: what is read has to be free, and three words a teacher knows come first, with the
+        // sigla of each free licence with conditions folded under them.
         'licences' => array_map(fn($l) => ['value' => $l, 'label' => $str(match ($l) {
-            'rights' => 'licencerightsvoice',
             'cc-by' => 'licencefree',
             default => 'licence' . str_replace('-', '', $l),
-        }), 'selected' => $l === 'rights'], ['pd', 'cc-by', 'own', 'rights']),
+        }), 'selected' => $l === $licence], ['pd', 'cc-by', 'own']),
         'licencesother' => array_map(
-            fn($l) => ['value' => $l, 'label' => $str('licence' . str_replace('-', '', $l))],
+            fn($l) => ['value' => $l, 'label' => $str('licence' . str_replace('-', '', $l)), 'selected' => $l === $licence],
             array_values(array_diff(digital_rules::LICENCES, ['pd', 'cc-by', 'own', 'rights']))
         ),
-        'audiences' => array_map(fn($a) => ['value' => $a, 'label' => $str('audience' . $a, $class['group'] ?? '')], $offered),
+        'otheropen' => !in_array($licence, ['pd', 'cc-by', 'own', 'rights'], true),
         'privatehint' => $str($invite ? 'voicefamilyprivate' : 'voiceprivatehint'),
         // The signature is read here first: it shows only once approved, as it is left here.
         'signature' => (string) $item->signature,
@@ -177,10 +262,11 @@ foreach ($cards as $group) {
         'hasparts' => count($group) > 1,
         'parts' => count($group) > 1 ? $parts : [],
         // What stays once approved: the parts, not the takes.
-        'approvelabel' => count($group) > 1 ? $str('voiceapproveparts', count($takes)) : $str('voiceapprove'),
+        'approvelabel' => $again ? $str('voicereachsave') : (count($group) > 1 ? $str('voiceapproveparts', count($takes))
+            : $str('voiceapprove')),
     ];
     if (count($group) > 1) {
-        $pending[count($pending) - 1]['title'] = $str('voicereadingnew', count($group));
+        $pending[count($pending) - 1]['title'] = $str($again ? 'voicereadingall' : 'voicereadingnew', count($group));
     }
 }
 $settings = json_decode(
@@ -195,7 +281,8 @@ $data = [
     'sesskey' => sesskey(),
     'pending' => $pending,
     'haspending' => (bool) $pending,
-    'manage' => $manage,
+    // Changing who hears one reading: that card alone, without the centre's settings under it.
+    'manage' => $manage && !$again,
     'infourl' => (new moodle_url('/local/oksigeniaayvurenda/voicesinfo.php', ['library' => $library->slug]))->out(false),
 ];
 // Nothing to listen to: the memory says so.
@@ -281,7 +368,8 @@ $data['settings'] = !$manage ? [] : [
     ),
 ];
 foreach (
-    ['voicesnone', 'voiceapprove', 'voicereject', 'voicelicence', 'voicelicenceother', 'voiceaudience',
+    ['voicesnone', 'voiceapprove', 'voicereject', 'voicelicence', 'voicelicenceother', 'voicereach', 'voicereachfree',
+        'voicereachrights', 'voicereachchoose',
         'voicepermissiongive', 'voicepermissiontake', 'voicepermissionhas', 'voicepermissionnot', 'voicessettings',
         'voiceskeepdays', 'voicestext', 'voicestexthint', 'voicessave', 'voiceinfo', 'voicesignaturereview',
         'voicesignaturereviewhint', 'voicesfamilyoptions', 'holdschange', 'offsiteclose'] as $key

@@ -168,7 +168,7 @@ window.AYVHelpPieces = {
             return Promise.all([h.say(4), h.point('#ayv-nr-reservas .ayv-cf-luz[name="online"]')]);
         });
     },
-    // The voices waiting: listening, the family's permission, the licence, who else hears it, the signature.
+    // The voices waiting: listening, the family's permission, the steps of who hears it, the signature.
     voices: function(h) {
         'use strict';
         return h.point('.ayv-book').then(function() {
@@ -182,11 +182,11 @@ window.AYVHelpPieces = {
         }).then(function() {
             return h.say(2);
         }).then(function() {
-            return h.point('.ayv-book .ayv-vp input[name="licence"]:checked + .ayv-vp-word');
+            return h.point('.ayv-book .ayv-vz-paso-in:checked + .ayv-vz-paso-label');
         }).then(function() {
             return h.say(3);
         }).then(function() {
-            return h.point('.ayv-book form:not(.ayv-book-actions) > .ayv-field-hint');
+            return h.point('.ayv-book .ayv-vz-sin');
         }).then(function() {
             return h.say(4);
         }).then(function() {

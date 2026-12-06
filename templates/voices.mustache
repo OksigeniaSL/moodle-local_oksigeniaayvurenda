@@ -22,7 +22,9 @@
     Voices waiting for approval, with the family's permission for each minor; for managers, the centre's settings as
     cards with their gestures in sight (settingcard).
 
-    A reading in parts brings its new parts in one card, each to hear and to turn down, and approved together.
+    A reading in parts brings its new parts in one card, each to hear and to turn down, and approved together. Who hears
+    it is one step of a ladder, each reaching everyone the one before reaches, with how many people it is; the licence
+    only under «anyone», the one step it changes. «again» is one reading already approved, to change who hears it.
 
     Example context (json):
     {
@@ -31,13 +33,20 @@
             "share": false, "minor": true, "permission": false,
             "marks": {"bud": "https://example.com/capullo.webp", "little": "Para los pequeños",
                 "family": "Su familia recibirá el enlace"},
-            "licences": [{"value": "rights", "label": "Con derechos de otros", "selected": true}], "licencesother": [{"value": "cc-by-sa", "label": "CC BY-SA"}],
-            "audiences": [{"value": "students", "label": "Alumnos"}], "privatehint": "Sin permiso, solo su docente",
+            "licences": [{"value": "pd", "label": "Dominio público", "selected": false}], "licencesother": [{"value": "cc-by-sa", "label": "CC BY-SA", "selected": false}],
+            "steps": [{"step": "none", "label": "Nadie más", "says": "Solo quien la grabó, su tutor y la biblioteca", "checked": true, "shut": false, "free": false, "will": "Al aprobarla, nadie más la oirá: solo Ana, su tutor y la biblioteca.", "willrights": ""},
+                {"step": "centre", "label": "Todo el centro", "says": "412 alumnos y 38 profesores con carné", "checked": false, "shut": true, "free": false, "will": "Al aprobarla, la oirá todo el centro: 412 alumnos y 38 profesores con carné.", "willrights": ""}],
+            "will": "Al aprobarla, nadie más la oirá: solo Ana, su tutor y la biblioteca.", "whole": "", "again": false, "otheropen": false, "privatehint": "Sin permiso, solo su docente",
             "signature": "La mamá de Ana", "hasparts": false, "parts": [], "approvelabel": "Aprobar"},
             {"id": 2, "book": "El principito", "title": "3 partes nuevas de la misma lectura", "who": "Enrique", "url": "#",
             "share": true, "minor": false, "permission": false, "marks": null,
-            "licences": [{"value": "rights", "label": "Con derechos de otros", "selected": true}], "licencesother": [{"value": "cc-by-sa", "label": "CC BY-SA"}],
-            "audiences": [{"value": "students", "label": "Alumnos"}], "privatehint": "", "signature": "Enrique",
+            "licences": [{"value": "pd", "label": "Dominio público", "selected": false}], "licencesother": [{"value": "cc-by-sa", "label": "CC BY-SA", "selected": false}],
+            "steps": [{"step": "none", "label": "Nadie más", "says": "Solo tú y la biblioteca", "checked": false, "shut": false, "free": false, "will": "Al aprobarla, nadie más la oirá: solo tú y la biblioteca.", "willrights": ""},
+                {"step": "centre", "label": "Todo el centro", "says": "412 alumnos y 38 profesores con carné", "checked": true, "shut": false, "free": false, "will": "Al aprobarla, la oirá todo el centro: 412 alumnos y 38 profesores con carné.", "willrights": ""},
+                {"step": "public", "label": "Cualquiera", "says": "También sin cuenta, en la ventana pública", "checked": false, "shut": false, "free": true, "will": "Al aprobarla, la oirá cualquiera, también sin cuenta, en la ventana pública.", "willrights": "Al aprobarla, la oirá todo el centro, y las familias desde casa."}],
+            "will": "Al aprobarla, la oirá todo el centro: 412 alumnos y 38 profesores con carné.",
+            "whole": "Lo que elijas vale para toda la lectura, también para la parte ya aprobada.", "again": false, "otheropen": false,
+            "privatehint": "", "signature": "Enrique",
             "hasparts": true, "parts": [{"partid": 2, "parttitle": "Presentación", "parturl": "https://example.com/p.webm"},
                 {"partid": 3, "parttitle": "Capítulo 1", "parturl": "https://example.com/c1.webm"}],
             "approvelabel": "Aprobar las 3"}],
@@ -47,9 +56,10 @@
             "text": null, "groups": [{"label": "", "steps": [], "chips": [], "haslights": true, "haschips": false,
                 "whole": false, "lights": [{"form": "ayv-nr-oyen-f", "name": "option[class]", "value": 0, "pressed": true,
                 "label": "Su clase"}]}]}],
-        "voicesignaturereview": "Firma", "voicesignaturereviewhint": "se ve al aprobarla", "voicesfamilyoptions": "Qué eligen las familias",
+        "voicesignaturereview": "Firma", "voicesignaturereviewhint": "La que puso quien grabó. Se ve en el centro, nunca en la ventana pública.", "voicesfamilyoptions": "Qué eligen las familias",
         "voicesnone": "Ninguna", "voiceapprove": "Aprobar", "voicereject": "Rechazar", "voicelicence": "Licencia", "voicelicenceother": "Otra licencia libre, con condiciones",
-        "voiceaudience": "Quién más la oye", "voiceprivatehint": "Sin permiso, solo su docente",
+        "voicereach": "¿Quién la podrá escuchar?", "voicereachchoose": "Elige quién la podrá escuchar", "voicereachfree": "Para eso, lo que se lee tiene que ser libre:",
+        "voicereachrights": "Con derechos de otros, se queda en el centro y las familias.", "voiceprivatehint": "Sin permiso, solo su docente",
         "voicepermissiongive": "Anotar el permiso", "voicepermissiontake": "Retirar el permiso",
         "voicepermissionhas": "Su familia dio permiso", "voicepermissionnot": "Sin permiso de su familia",
         "voicestext": "Texto del centro",
@@ -65,16 +75,17 @@
 {{#notice}}<p class="ayv-notice" role="status">{{notice}}</p>{{/notice}}
 {{^haspending}}{{#quiet}}<div class="ayv-holds-quiet">{{> local_oksigeniaayvurenda/bubble}}</div>{{/quiet}}{{^quiet}}<p class="ayv-empty">{{voicesnone}}</p>{{/quiet}}{{/haspending}}
 {{#pending}}
-<section class="ayv-book">
+<section class="ayv-book ayv-vz">
+<div class="ayv-vz-oir">
     <h2 class="ayv-section-title">{{book}}{{#title}}: {{title}}{{/title}}</h2>
     {{#marks}}<p class="ayv-lp-marcas"><span class="ayv-lp-marca">{{#bud}}<img src="{{bud}}" alt="">{{/bud}}{{little}}</span>{{#family}}<span class="ayv-lp-marca ayv-lp-marca-familia"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>{{family}}</span>{{/family}}</p>{{/marks}}
-    {{#who}}<p>{{who}}</p>{{/who}}
+    {{#who}}<p class="ayv-vz-quien">{{who}}</p>{{/who}}
     {{^hasparts}}<audio class="ayv-media" controls preload="metadata" src="{{url}}"></audio>{{/hasparts}}
-    {{#hasparts}}<ol class="ayv-vp-review">
-        {{#parts}}<li><p class="ayv-vp-review-title"><b>{{parttitle}}</b>{{#parttake}} <span class="ayv-field-hint">{{parttake}}</span>{{/parttake}}</p>
+    {{#hasparts}}<ol class="ayv-vz-partes">
+        {{#parts}}<li><p class="ayv-vz-parte"><b>{{parttitle}}</b>{{#parttake}} <span class="ayv-field-hint">{{parttake}}</span>{{/parttake}}</p>
             <audio class="ayv-media" controls preload="metadata" src="{{parturl}}"></audio>
-            <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{partid}}">
-                <button type="submit" class="ayv-button ayv-button-quiet" name="do" value="reject">{{voicereject}}</button></form></li>{{/parts}}
+            {{^again}}<form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{partid}}">
+                <button type="submit" class="ayv-button ayv-button-quiet ayv-vz-borrar" name="do" value="reject">{{voicereject}}</button></form>{{/again}}</li>{{/parts}}
     </ol>{{/hasparts}}
     {{#minor}}
     <form method="post" action="{{action}}" class="ayv-book-actions"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{id}}">
@@ -83,19 +94,31 @@
         {{^permission}}<input type="hidden" name="given" value="1"><button type="submit" class="ayv-button ayv-button-quiet" name="do" value="permission">{{voicepermissiongive}}</button>{{/permission}}
     </form>
     {{/minor}}
-    <form method="post" action="{{action}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{id}}">
-        <div class="ayv-vp" role="radiogroup" aria-labelledby="ayv-lic-{{id}}" data-oks-anchor="voices.licence"><p class="ayv-vp-title" id="ayv-lic-{{id}}"><b>{{voicelicence}}</b></p>
-            <div class="ayv-vp-chips">{{#licences}}<label class="ayv-vp-chip"><input type="radio" name="licence" value="{{value}}"{{#selected}} checked{{/selected}}><span class="ayv-vp-word">{{label}}</span></label>{{/licences}}</div>
-            <details class="ayv-vp-otra"><summary>{{voicelicenceother}}</summary>
-            <div class="ayv-vp-chips">{{#licencesother}}<label class="ayv-vp-chip"><input type="radio" name="licence" value="{{value}}"><span class="ayv-vp-word">{{label}}</span></label>{{/licencesother}}</div></details></div>
-        {{#share}}<div class="ayv-vp" role="group" aria-labelledby="ayv-aud-{{id}}"><p class="ayv-vp-title" id="ayv-aud-{{id}}"><b>{{voiceaudience}}</b></p>
-            <div class="ayv-vp-chips">{{#audiences}}<label class="ayv-vp-chip"><input type="checkbox" name="audience[]" value="{{value}}"><span class="ayv-vp-word">{{label}}</span></label>{{/audiences}}</div></div>{{/share}}
-        {{^share}}<p class="ayv-field-hint">{{privatehint}}</p>{{/share}}
-        <label class="ayv-field ayv-field-wide ayv-vp-firma">{{voicesignaturereview}} <span class="ayv-field-hint">{{voicesignaturereviewhint}}</span>
-            <input type="text" name="signature" maxlength="60" value="{{signature}}"></label>
-        {{#hasparts}}<input type="hidden" name="all" value="1">{{#parts}}<input type="hidden" name="parts[]" value="{{partid}}">{{/parts}}{{/hasparts}}
-        <p class="ayv-book-actions"><button type="submit" class="ayv-button" name="do" value="approve" data-oks-anchor="voices.approve">{{approvelabel}}</button>
-            {{^hasparts}}<button type="submit" class="ayv-button ayv-button-quiet" name="do" value="reject">{{voicereject}}</button>{{/hasparts}}</p>
+</div>
+    <form method="post" action="{{action}}" class="ayv-vz-decide"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="item" value="{{id}}">
+        <fieldset class="ayv-vz-escalera" data-oks-anchor="voices.reach"><legend class="ayv-vz-pregunta">{{voicereach}}</legend>
+            {{^share}}<p class="ayv-field-hint ayv-vz-sin">{{privatehint}}</p>{{/share}}
+            {{#steps}}<div class="ayv-vz-paso">
+                <input class="ayv-vz-paso-in" type="radio" name="reach" id="ayv-vz-{{id}}-{{step}}" value="{{step}}" data-will="{{will}}"{{#willrights}} data-willrights="{{willrights}}"{{/willrights}}{{#checked}} checked{{/checked}}{{#shut}} disabled{{/shut}}>
+                <label class="ayv-vz-paso-label" for="ayv-vz-{{id}}-{{step}}"><span class="ayv-vz-aro ayv-vz-aro-{{step}}" aria-hidden="true"></span><span class="ayv-vz-texto"><b>{{label}}</b> <span class="ayv-vz-dice">{{says}}</span></span></label>
+                {{#free}}<div class="ayv-vz-libre" role="radiogroup" aria-labelledby="ayv-vz-{{id}}-lic" data-oks-anchor="voices.licence">
+                    <p class="ayv-vz-libre-pide" id="ayv-vz-{{id}}-lic">{{voicereachfree}}</p>
+                    <input type="hidden" name="licence" value="rights">
+                    <div class="ayv-vp-chips">{{#licences}}<label class="ayv-vp-chip"><input type="radio" name="licence" value="{{value}}"{{#selected}} checked{{/selected}}><span class="ayv-vp-word">{{label}}</span></label>{{/licences}}</div>
+                    <details class="ayv-vp-otra"{{#otheropen}} open{{/otheropen}}><summary>{{voicelicenceother}}</summary>
+                    <div class="ayv-vp-chips">{{#licencesother}}<label class="ayv-vp-chip"><input type="radio" name="licence" value="{{value}}"{{#selected}} checked{{/selected}}><span class="ayv-vp-word">{{label}}</span></label>{{/licencesother}}</div></details>
+                    <p class="ayv-field-hint">{{voicereachrights}}</p>
+                </div>{{/free}}
+            </div>{{/steps}}
+        </fieldset>
+        {{#whole}}<p class="ayv-vz-entera">{{whole}}</p>{{/whole}}
+        <div class="ayv-field ayv-vz-firma"><label for="ayv-vz-{{id}}-firma">{{voicesignaturereview}}</label>
+            <input type="text" name="signature" id="ayv-vz-{{id}}-firma" maxlength="60" value="{{signature}}" aria-describedby="ayv-vz-{{id}}-firmad">
+            <p class="ayv-field-hint" id="ayv-vz-{{id}}-firmad">{{voicesignaturereviewhint}}</p></div>
+        {{^again}}{{#hasparts}}<input type="hidden" name="all" value="1">{{#parts}}<input type="hidden" name="parts[]" value="{{partid}}">{{/parts}}{{/hasparts}}{{/again}}
+        <p class="ayv-vz-sera" aria-live="polite"{{^will}} hidden{{/will}}>{{will}}</p>
+        <p class="ayv-book-actions"><button type="submit" class="ayv-button" name="do" value="approve" data-oks-anchor="voices.approve" data-label="{{approvelabel}}" data-choose="{{voicereachchoose}}">{{approvelabel}}</button>
+            {{^again}}{{^hasparts}}<button type="submit" class="ayv-button ayv-button-quiet" name="do" value="reject">{{voicereject}}</button>{{/hasparts}}{{/again}}</p>
     </form>
 </section>
 {{/pending}}

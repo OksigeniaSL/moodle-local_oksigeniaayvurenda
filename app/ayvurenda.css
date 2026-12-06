@@ -17260,3 +17260,100 @@ html[data-bs-theme="dark"] .ayv .ayv-recorder {
 .ayv .ayv-rec-con-icono { display: inline-flex; align-items: center; gap: .4rem; border-color: var(--line); }
 .ayv .ayv-rec-con-icono .ayv-icon { margin: 0; }
 .ayv .ayv-rec-con-icono[aria-pressed="true"] { background: linear-gradient(to right, var(--green2) var(--avance, 0%), var(--paper2) 0); color: var(--ink); }
+
+/* The voices waiting: listening on one side and, on the other, who will hear it as a ladder of steps, each reaching
+   everyone the one before reaches, with how many people it is. The rings grow with each step. */
+.ayv .ayv-vz { gap: 1rem 2rem; }
+.ayv .ayv-vz-oir, .ayv .ayv-vz-decide { display: grid; align-content: start; gap: .6rem; min-width: 0; }
+.ayv .ayv-vz .ayv-section-title, .ayv .ayv-vz-quien, .ayv .ayv-vz .ayv-lp-marcas { margin: 0; }
+.ayv .ayv-vz .ayv-media { margin: 0; }
+.ayv .ayv-vz-partes { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
+.ayv .ayv-vz-partes li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .3rem .6rem;
+    padding: .5rem 0;
+    border-top: 1px solid var(--line);
+}
+.ayv .ayv-vz-partes .ayv-media { grid-column: 1 / -1; grid-row: 2; }
+.ayv .ayv-vz-parte { margin: 0; }
+.ayv .ayv-vz-partes form { grid-column: 2; grid-row: 1; margin: 0; }
+.ayv .ayv-vz-borrar { padding: .2rem .7rem; font-size: .85rem; }
+.ayv .ayv-vz-escalera { display: grid; gap: .3rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ayv .ayv-vz-pregunta { margin: 0 0 .25rem; padding: 0; font-family: var(--title); font-size: 1.1rem; font-weight: 600; }
+.ayv .ayv-vz-paso { position: relative; }
+.ayv .ayv-vz-paso-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.ayv .ayv-vz-paso-label {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: .5rem;
+    padding: .3rem .7rem .3rem .3rem;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--vz-fondo);
+    color: var(--muted);
+    cursor: pointer;
+    --vz-fondo: var(--surface);
+}
+.ayv .ayv-vz-texto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; min-width: 0; }
+.ayv .ayv-vz-paso-label b { color: var(--ink); font-weight: 600; }
+.ayv .ayv-vz-dice { font-size: .88rem; color: var(--ink); opacity: .78; }
+.ayv .ayv-vz-paso-label:hover { --vz-fondo: var(--chip-hover); }
+.ayv .ayv-vz-paso-in:checked + .ayv-vz-paso-label { border-color: var(--accent); color: var(--accent); --vz-fondo: var(--notice-bg); }
+.ayv .ayv-vz-paso-in:checked + .ayv-vz-paso-label .ayv-vz-dice { opacity: 1; }
+.ayv .ayv-vz-paso-in:focus-visible + .ayv-vz-paso-label { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ayv .ayv-vz-aro { position: relative; width: 2.6rem; height: 2.6rem; }
+.ayv .ayv-vz-aro::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: .5rem;
+    height: .5rem;
+    margin: -.25rem 0 0 -.25rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+.ayv .ayv-vz-aro-class::before { box-shadow: 0 0 0 .2rem var(--vz-fondo), 0 0 0 .32rem currentColor; }
+.ayv .ayv-vz-aro-centre::before {
+    box-shadow: 0 0 0 .2rem var(--vz-fondo), 0 0 0 .32rem currentColor, 0 0 0 .52rem var(--vz-fondo),
+        0 0 0 .64rem currentColor;
+}
+.ayv .ayv-vz-aro-families::before,
+.ayv .ayv-vz-aro-family::before,
+.ayv .ayv-vz-aro-public::before {
+    box-shadow: 0 0 0 .2rem var(--vz-fondo), 0 0 0 .32rem currentColor, 0 0 0 .52rem var(--vz-fondo),
+        0 0 0 .64rem currentColor, 0 0 0 .84rem var(--vz-fondo), 0 0 0 .96rem currentColor;
+}
+.ayv .ayv-vz-aro-public::after {
+    content: "";
+    position: absolute;
+    inset: .02rem;
+    border: 1.5px dashed currentColor;
+    border-radius: 50%;
+}
+.ayv .ayv-vz-libre { display: none; margin: .35rem 0 .2rem 3.3rem; }
+.ayv .ayv-vz-paso-in:checked ~ .ayv-vz-libre { display: grid; gap: .45rem; }
+.ayv .ayv-vz-libre-pide, .ayv .ayv-vz-libre .ayv-field-hint, .ayv .ayv-vz-entera, .ayv .ayv-vz-sin { margin: 0; }
+.ayv .ayv-vz-entera { font-size: .9rem; }
+.ayv .ayv-vz-firma { display: grid; gap: .3rem; }
+.ayv .ayv-vz-firma input[type="text"] { width: 100%; }
+.ayv .ayv-vz .ayv-book-actions { margin: .2rem 0 0; }
+
+@media (min-width: 60rem) {
+    .ayv .ayv-vz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    /* A long reading's parts scroll by; the choice stays in sight beside them. */
+    .ayv .ayv-vz-decide { position: sticky; top: 5rem; }
+}
+.ayv .ayv-vz-paso-in:disabled + .ayv-vz-paso-label { border-style: dashed; cursor: default; opacity: .6; }
+.ayv .ayv-vz-paso-in:disabled + .ayv-vz-paso-label:hover { --vz-fondo: var(--surface); }
+.ayv .ayv-vz-libre .ayv-vp-word { padding: .3rem .8rem; font-size: .88rem; }
+.ayv .ayv-vz-firma label { font-weight: 600; }
+.ayv .ayv-vz-firma .ayv-field-hint { margin: 0; }
+.ayv .ayv-vz-sera { margin: .2rem 0 0; font-weight: 600; }
+.ayv .ayv-vz-sera[hidden] { display: none; }
+/* With no step chosen, the button waits and says what it waits for. */
+.ayv .ayv-vz .ayv-button:disabled { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); cursor: default; }
+.ayv .ayv-vz .ayv-button:disabled { box-shadow: none; outline: 1.5px dashed var(--line); outline-offset: -1.5px; }
