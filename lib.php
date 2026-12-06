@@ -260,7 +260,8 @@ function local_oksigeniaayvurenda_oksigeniamarandu_posts(): array {
  * manages, its door, a line of numbers and what has to be solved; nothing for anyone else.
  *
  * @param int $userid
- * @return array A list of cards: key, title, url, status, alerts (text, url, level) and actions (label, url).
+ * @return array A list of cards: key, title, url, status, alerts (text, url, level, count, due) and actions (label, url,
+ *     count, level).
  */
 function local_oksigeniaayvurenda_oksigenia_work(int $userid): array {
     return \local_oksigeniaayvurenda\local\work::cards($userid);

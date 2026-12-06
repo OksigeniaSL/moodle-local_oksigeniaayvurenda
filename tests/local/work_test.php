@@ -28,6 +28,16 @@ namespace local_oksigeniaayvurenda\local;
 #[\PHPUnit\Framework\Attributes\CoversClass(work::class)]
 final class work_test extends \advanced_testcase {
     /**
+     * The classes of contract 4 go as they are to a block that knows them; to an older one, «urgent» stays and the
+     * other two are «today».
+     */
+    public function test_level(): void {
+        $this->assertSame(['urgent', 'attend', 'review'], array_map(fn($c) => work::level($c, 4), work::CLASSES));
+        $this->assertSame(['urgent', 'today', 'today'], array_map(fn($c) => work::level($c, 3), work::CLASSES));
+        $this->assertContains(work::level('review'), ['review', 'today'], 'the installed block, whatever its version');
+    }
+
+    /**
      * Whoever lends gets the desk as the door, the numbers and what to solve, the urgent first, each leading to where it
      * is solved; a reader gets nothing; the function the block calls gives the same.
      */
@@ -55,7 +65,11 @@ final class work_test extends \advanced_testcase {
         $this->assertSame('Library', $card['title']);
         $this->assertStringContainsString('/local/oksigeniaayvurenda/desk.php', $card['url']);
         $this->assertSame('4 out on loan, 2 late', $card['status']);
-        $this->assertSame(['urgent', 'today', 'today'], array_column($card['alerts'], 'level'));
+        $this->assertSame(
+            [work::level('urgent'), work::level('attend'), work::level('review')],
+            array_column($card['alerts'], 'level'),
+            'more than a month late cannot wait, late waits for a step, due today is to review'
+        );
         $this->assertSame(
             ['One book more than a month late', 'One book late', 'One book due today'],
             array_column($card['alerts'], 'text')
@@ -70,6 +84,7 @@ final class work_test extends \advanced_testcase {
         $this->assertSame([1, 1, 1], array_column($card['alerts'], 'count'), 'each line, how many things wait in it');
         $this->assertSame(['Catalogue', 'Late', 'Reservations'], array_column($card['actions'], 'label'));
         $this->assertSame(2, $card['actions'][1]['count'], 'behind «Late», the two late');
+        $this->assertSame(work::level('urgent'), $card['actions'][1]['level'], 'one of them more than a month late');
         $this->assertArrayNotHasKey('count', $card['actions'][0]);
         $this->assertArrayNotHasKey('count', $card['actions'][2], 'nothing to set aside');
 
@@ -83,6 +98,7 @@ final class work_test extends \advanced_testcase {
         $fetch = array_values(array_filter($card['alerts'], fn($a) => str_contains($a['url'], 'holds.php')));
         $this->assertSame('A reserved book to set aside', $fetch[0]['text']);
         $this->assertSame(1, $fetch[0]['count']);
+        $this->assertSame(work::level('attend'), $fetch[0]['level'], 'its reader was told to come for it');
         $this->assertSame(1, $card['actions'][2]['count']);
         holds::set_aside($hold, (int) $library->id, $now);
         $this->assertCount(3, work::cards((int) get_admin()->id, $now)[0]['alerts'], 'set aside, it is gone');
@@ -94,6 +110,7 @@ final class work_test extends \advanced_testcase {
         $card = work::cards((int) get_admin()->id, $now)[0];
         $covers = array_values(array_filter($card['alerts'], fn($a) => str_contains($a['url'], 'covers.php')));
         $this->assertSame(['A cover to choose', 1], [$covers[0]['text'], $covers[0]['count']]);
+        $this->assertSame(work::level('review'), $covers[0]['level'], 'when there is a moment');
 
         // A reader runs nothing: no card, and nothing «all is well».
         $this->assertSame([], work::cards((int) $student->id, $now));

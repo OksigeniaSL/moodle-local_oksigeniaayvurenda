@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.1 (2026-12-06)
+
+- **«Your work» by class**: each line of the library's card says how pressing it is, as the dashboard now paints and
+  groups them. Urgent (it cannot wait): books more than a month late, self-loan stopped, copies that do not leave the
+  server. To attend to (someone waits for a step): books late, a reserved book to set aside, what readers and classes
+  ask, reviews and voices to look at, books owed to another library. To review (when there is a moment): books due
+  today and covers to choose. The shortcuts «Late», «Reservations» and «Covers to choose» take the class of what waits
+  behind them. A dashboard that only knows urgent and today gets today for the other two, as before.
+
 ## 1.19.0 (2026-12-06)
 
 - **«How your library works», understood by whoever arrives knowing nothing**: each card now says what it is, with its
