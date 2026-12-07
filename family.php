@@ -132,6 +132,7 @@ shell::output(
                 'voicecut' => $str('voicecut'), 'voicelimit' => $str('voicelimit'), 'voicepreparing' => $str('voicepreparing'),
                 'voiceuploading' => $str('voiceuploading'), 'voiceuploadbad' => $str('voiceuploadbad'),
                 'voiceuploadlong' => $str('voiceuploadlong'), 'voicepolishing' => $str('voicepolishing'),
+                'voicesendwait' => $str('voicesendwait'),
                 'voicelength' => $str('voicelength'), 'readpage' => $str('readpage')],
         ],
     ]

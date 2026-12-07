@@ -866,6 +866,8 @@
     // On by default; the switch hears it with and without. Only where the browser can make Opus by itself.
     var better = null;
     var improving = null;
+    // «Send» pressed while it is still at work: the reading goes when it ends, improved (or as it was, if it cannot).
+    var sendAfter = false;
     var polishBox = document.getElementById('ayv-mejora');
     var polishButton = document.getElementById('ayv-mejora-boton');
     var polishSays = document.getElementById('ayv-mejora-estado');
@@ -923,8 +925,11 @@
                 says(0.8 + part * 0.2);
             });
         }).then(function(got) {
-            if (!got || improving !== token || !got.packets.length) {
+            if (improving !== token) {
                 return;
+            }
+            if (!got || !got.packets.length) {
+                throw new Error('empty');
             }
             better = {parsed: [edit.fromOpus(got.packets, 1, got.head)], gain: 0};
             polishSays.textContent = '';
@@ -933,14 +938,24 @@
                     if (improving === token) {
                         trimmed();
                         polishLevel();
+                        sendNow();
                     }
                 });
             }
         }).catch(function() {
             if (improving === token) {
+                improving = null;
                 polishBox.hidden = true;
+                sendNow();
             }
         });
+    };
+    var sendNow = function() {
+        if (sendAfter) {
+            sendAfter = false;
+            send.disabled = false;
+            send.click();
+        }
     };
     if (polishButton) {
         polishButton.addEventListener('click', function() {
@@ -950,6 +965,9 @@
                 preview.pause();
                 trimmed();
                 polishLevel();
+            }
+            if (!polishOn()) {
+                sendNow();
             }
         });
     }
@@ -1227,6 +1245,7 @@
         made = null;
         better = null;
         improving = null;
+        sendAfter = false;
         if (polishBox) {
             polishBox.hidden = true;
         }
@@ -1810,8 +1829,10 @@
         });
     }
     // The parts of a reading recorded on different days, at one level: each measured here and, where it is not at the
-    // level of the others, set at it with the limiter of «Improve the voice», made into Opus in this browser and sent in
-    // place of the one there was. Nothing else of it changes: its sound under it, who hears it, its listens.
+    // level of the others, it never went through «Improve the voice» (sent before it ended, or older than it): it goes
+    // through it now, so the room's noise does not rise with the voice, and is set at the level with its limiter, made
+    // into Opus in this browser and sent in place of the one there was. Nothing else of it changes: its sound under it,
+    // who hears it, its listens.
     var evenBox = byId('ayv-igualar');
     if (evenBox && edit && window.ayvVoicePolish && window.AudioEncoder && window.AudioData && window.OfflineAudioContext) {
         var evenButton = evenBox.querySelector('button');
@@ -1872,11 +1893,15 @@
                         kept++;
                         return null;
                     }
-                    return window.ayvVoicePolish.level(mono, function(done) {
-                        says(done * 0.5);
+                    return window.ayvVoicePolish.polish(mono, function(done) {
+                        says(done * 0.45);
+                    }).then(function(done) {
+                        return window.ayvVoicePolish.level(done.samples, function(at) {
+                            says(0.45 + at * 0.1);
+                        });
                     }).then(function(done) {
                         return encode(done.samples, rate, function(at) {
-                            says(0.5 + at * 0.45);
+                            says(0.55 + at * 0.4);
                         });
                     });
                 }).then(function(got) {
@@ -1926,6 +1951,13 @@
             return;
         }
         send.disabled = true;
+        if (improving && !better && polishOn()) {
+            stopListening();
+            preview.pause();
+            sendAfter = true;
+            said.textContent = str.voicesendwait || '';
+            return;
+        }
         said.textContent = str.voicesending || '';
         var body = new FormData();
         body.append('sesskey', config.sesskey);

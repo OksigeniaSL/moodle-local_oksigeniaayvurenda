@@ -303,6 +303,7 @@ shell::output($found['record']->title, $OUTPUT->render_from_template('local_oksi
             'voicepreparing' => $str('voicepreparing'),
             'voiceuploading' => $str('voiceuploading'), 'voiceuploadbad' => $str('voiceuploadbad'),
             'voiceuploadlong' => $str('voiceuploadlong'), 'voicepolishing' => $str('voicepolishing'),
+            'voicesendwait' => $str('voicesendwait'),
             'voicefailed' => $str('voicefailed'), 'voicenomic' => $str('voicenomic'), 'voicetime' => $str('voicetime'),
             'voicecut' => $str('voicecut'), 'voicelimit' => $str('voicelimit'),
             'voicelength' => $str('voicelength'), 'copied' => $str('voiceinvitecopied'), 'readpage' => $str('readpage'),

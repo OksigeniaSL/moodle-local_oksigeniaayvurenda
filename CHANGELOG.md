@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.2 (2026-12-07)
+
+- **A reading sent while «Improve the voice» is still at work waits for it**: «Send» was ready as soon as the pieces
+  were joined, while the voice was still being improved, and pressed then it sent the take as it came: quieter than the
+  others, with the room's noise. In a reading of several minutes that moment is long. Now «Send» says it is finishing
+  and sends the improved reading as soon as it is done, or the take as it came if the browser cannot improve it.
+- **«Match the volume» puts a part off the level through the whole «Improve the voice»**: until now it only raised its
+  level, and with the voice rose the noise of the room. A part more than a decibel away from the others never went
+  through it, so now it does: the noise taken away, its colour eased, its level set. The parts already right are left
+  alone.
+
 ## 1.20.1 (2026-12-06)
 
 - **The sounds of music under a reading are kept**: the name of a sound came into the server as letters alone, so
