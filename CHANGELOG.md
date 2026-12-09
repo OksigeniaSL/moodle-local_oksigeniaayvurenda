@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.3 (2026-12-09)
+
+- **The Spanish texts say «enviar» or «compartir», never «mandar»**, which sounds rough in some places where Spanish is
+  spoken: 45 strings (the app, the booklets, the help tasks, the rules, the inter-library loans, the voice invitations),
+  and the examples of five templates. When one rule wins over another, it now «vale», not «manda». The search of «How
+  do I…?» still finds a task when someone types «mandar». The other languages already said it their own way and do
+  not change.
+
 ## 1.20.2 (2026-12-07)
 
 - **A reading sent while «Improve the voice» is still at work waits for it**: «Send» was ready as soon as the pieces
