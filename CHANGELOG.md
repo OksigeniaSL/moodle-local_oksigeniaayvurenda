@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.21.0 (2026-12-13)
+
+- **Fewer guillemets on the screens**: the names of screens and sections (More, My class, Readers, Loan rules, How
+  your library works…) and the one-word buttons after «tap», «press», «in» or «with» go without them, in the five
+  languages: 146 strings, most of them in the steps of «How do I…?» and in the guided helps. They stay where they are
+  needed to read the sentence: around what someone says, the titles of books, what is typed in a search, the examples,
+  the data of a centre (a place, a label, a challenge) and the buttons of several words.
+- **Suggestions, as the common piece is today**: whoever sends many in a short while is asked to try again later (ten in
+  an hour, thirty in a day); a help counts one vote from each person, and only a help they were shown; the answers and
+  the cards call each person by the name they go by. The privacy declaration also names what was answered when a
+  suggestion was closed and who passed it to Oksigenia.
+
 ## 1.20.3 (2026-12-09)
 
 - **The Spanish texts say «enviar» or «compartir», never «mandar»**, which sounds rough in some places where Spanish is

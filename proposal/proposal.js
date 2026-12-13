@@ -462,6 +462,11 @@
         });
     }
 
+    // Why it was not sent, in words: too many in a while, or any other failure.
+    function failure(e) {
+        var words = root.MaranduProposalStrings || data().strings || {};
+        return e && e.code === 'proposal:toomany' && words.toomany ? words.toomany : str('failed');
+    }
     function call(args, service) {
         var d = data();
         if (typeof d.send === 'function') {
@@ -506,7 +511,9 @@
         }).then(function (d) {
             var one = Array.isArray(d) ? d[0] : d;
             if (!one || one.error || (d && d.error)) {
-                throw new Error((one && one.exception && one.exception.message) || (d && d.error) || 'error');
+                var err = new Error((one && one.exception && one.exception.message) || (d && d.error) || 'error');
+                err.code = (one && one.exception && one.exception.errorcode) || '';
+                throw err;
             }
             return one.data;
         });
@@ -592,7 +599,7 @@
         return [b.name, b.system, doc.clientWidth + '×' + root.innerHeight, darkPage() ? str('dark') : str('light')]
             .filter(function (part) {
                 return !!part;
-            }).join(' · ');
+            }).join(', ');
     }
 
     var state = null;
@@ -1106,11 +1113,11 @@
                 show('sent');
             }
             return true;
-        }).catch(function () {
+        }).catch(function (e) {
             if (layer) {
                 layer.classList.remove('sg-enviando');
                 button.disabled = false;
-                status.textContent = str('failed');
+                status.textContent = failure(e);
             }
         });
     }
@@ -1402,10 +1409,17 @@
             y = r.top - h - 12;
             above = true;
         }
+        // A piece that fills the window (a full-screen panel, or one taller than the window) leaves room on neither side:
+        // the balloon stays in the window, over the piece, without a point.
+        var inside = false;
+        if (y + h > root.innerHeight && !above) {
+            y = Math.max(10, root.innerHeight - h - 10);
+            inside = true;
+        }
         b.style.left = (x + sx) + 'px';
         b.style.top = (y + sy) + 'px';
         // Its point, towards the piece.
-        b.classList.toggle('sg-punta-arriba', !!node && !above);
+        b.classList.toggle('sg-punta-arriba', !!node && !above && !inside);
         b.classList.toggle('sg-punta-abajo', !!node && above);
         if (node) {
             var mid = r.left + Math.min(r.width, 120) / 2 - x;
@@ -1516,9 +1530,9 @@
                 }, opts.service).then(function () {
                     b.innerHTML = head + '<h3>' + esc(str('doubtsent')) + '</h3><p>' + esc(str('doubtsenttext')) + '</p>';
                     return setTimeout(closeBalloon, 2600);
-                }).catch(function () {
+                }).catch(function (e) {
                     t.disabled = false;
-                    b.querySelector('.sg-manda').textContent = str('failed');
+                    b.querySelector('.sg-manda').textContent = failure(e);
                 });
             } else if (what === 'pin' && area && area.value.trim()) {
                 t.disabled = true;

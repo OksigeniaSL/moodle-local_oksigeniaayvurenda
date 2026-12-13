@@ -283,6 +283,8 @@ class provider implements
             'doneby' => 'privacy:metadata:proposal:doneby',
             'browser' => 'privacy:metadata:proposal:browser',
             'anchors' => 'privacy:metadata:proposal:anchors',
+            'note' => 'privacy:metadata:proposal:note',
+            'remoteby' => 'privacy:metadata:proposal:remoteby',
             'timecreated' => 'privacy:metadata:proposal:timecreated',
         ], 'privacy:metadata:proposal');
         $collection->add_database_table(notes::TABLE, [
