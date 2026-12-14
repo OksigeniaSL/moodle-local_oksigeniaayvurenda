@@ -513,10 +513,11 @@ final class shell {
 <main id="ayv-main" class="ayv-main" tabindex="-1">
 ' . $main . '
 </main>
-' . $howto . '
+' . (!empty($options['printsign']) ? '<p class="ayv-print-sign">' . $str('productsign') . '</p>
+' : '') . $howto . '
 <footer class="ayv-foot"><button type="button" class="ayv-foot-credits" data-ayv-credits aria-haspopup="dialog">
-Oksigenia Ayvurenda</button>
-' . self::made_with($library) . (onlylibrary::way_out() ? '' : '<a class="ayv-exit" href="' . $CFG->wwwroot . '/">' .
+' . $str('productsign') . '</button>
+' . (onlylibrary::way_out() ? '' : '<a class="ayv-exit" href="' . $CFG->wwwroot . '/">' .
         $str('backto', format_string($SITE->shortname, true, ['escape' => false])) . '</a>') . '</footer>
 ' . self::credits() . '
 <script nonce="' . self::nonce() . '">window.AYV = ' . $config . ';</script>
@@ -529,22 +530,6 @@ Oksigenia Ayvurenda</button>
 ' : '') . self::access() . '
 </body>
 </html>';
-    }
-
-    /**
-     * «Made with Ayvurenda» at the foot, when the centre's plan asks for it.
-     *
-     * @param \stdClass|null $library
-     * @return string
-     */
-    private static function made_with(?\stdClass $library): string {
-        if (!$library || !plans::allows((int) $library->entityid, 'madewith')) {
-            return '';
-        }
-        $made = plans::made_with(true);
-        return ($made['madewithurl'] !== ''
-            ? '<a class="ayv-foot-made" href="' . s($made['madewithurl']) . '">' . s($made['madewith']) . '</a>'
-            : '<span class="ayv-foot-made">' . s($made['madewith']) . '</span>') . "\n";
     }
 
     /**
@@ -571,7 +556,7 @@ Oksigenia Ayvurenda</button>
             'spines' => $spines,
             'bird' => screens::art('estanteria/mainumby', 'svg'),
             'bookend' => screens::art('estanteria/sujetalibros', 'svg'),
-        ] + plans::made_with(plans::allows((int) $library->entityid, 'madewith')));
+        ] + plans::made_with());
         // Another website frames it: no X-Frame-Options, and any page may.
         @header('Content-Type: text/html; charset=utf-8');
         @header('Content-Security-Policy: frame-ancestors *', false);
@@ -933,6 +918,7 @@ document.addEventListener(\'error\', function(e) {
 <main id="ayv-main" class="ayv-main" tabindex="-1">
 ' . $main . '
 </main>
+<footer class="ayv-bare-sign">' . s(get_string('productsign', 'local_oksigeniaayvurenda')) . '</footer>
 <script nonce="' . self::nonce() . '">window.AYV = ' . $config . ';</script>
 ' . $scripts . '</body>
 </html>';

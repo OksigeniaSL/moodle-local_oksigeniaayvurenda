@@ -78,4 +78,5 @@ foreach (
 }
 shell::output($data['heading'], $OUTPUT->render_from_template('local_oksigeniaayvurenda/purchase_order', $data), $library, '', [
     'search' => false,
+    'printsign' => true,
 ]);

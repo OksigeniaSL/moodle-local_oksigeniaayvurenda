@@ -1322,6 +1322,7 @@ html:has(body.ayv) { scroll-padding-top: 7rem; }
     .ayv { background: #fff; }
     .ayv .ayv-top, .ayv .ayv-foot, .ayv .ayv-print-head, .ayv .ayv-skip { display: none !important; }
     .ayv .ayv-main { padding: 0; }
+    .ayv .ayv-print-sign { margin: 8mm 0 0; text-align: center; font-size: 8pt; color: #5f6b67; }
     /* A hair under the page, or the browser sees it does not fit and leaves a blank page before it. */
     .ayv .ayv-sheet { height: calc(var(--ayv-print-h) - .5mm); margin: 0; box-shadow: none; break-after: page; }
     .ayv .ayv-sheet:last-of-type { break-after: auto; }
@@ -2990,8 +2991,9 @@ html[data-bs-theme="dark"] .ayv .ayv-featured .ayv-button { background: var(--pa
     overflow: hidden;
 }
 
-/* «Made with Ayvurenda», when the centre's plan asks for it. */
-.ayv .ayv-foot-made { color: inherit; }
+/* The signature, under what a page prints and under the pages without a footer: small and quiet. */
+@media screen { .ayv .ayv-print-sign { display: none; } }
+.ayv .ayv-bare-sign { margin: 1.5rem 0 .75rem; text-align: center; font-size: .75rem; color: var(--ink-2); }
 
 /* The credits: the name in the footer opens them in a small window. */
 .ayv .ayv-foot-credits { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: none; padding: 0;

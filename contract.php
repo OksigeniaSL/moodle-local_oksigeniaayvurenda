@@ -102,5 +102,5 @@ shell::output(
     $html,
     $library,
     '',
-    ['search' => false]
+    ['search' => false, 'printsign' => true]
 );

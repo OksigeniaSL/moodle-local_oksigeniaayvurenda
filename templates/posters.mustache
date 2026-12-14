@@ -27,7 +27,7 @@
     Example context (json):
     {
         "heading": "Carteles de la estantería", "hint": "Dos por hoja", "printnow": "Imprimir", "empty": "Sin sitios",
-        "library": "Biblioteca", "scan": "Escanea", "emblem": "app/emblema.svg", "hassheets": true,
+        "library": "Biblioteca", "scan": "Escanea", "emblem": "app/emblema.svg", "sign": "Ayvurenda, de Oksigenia", "hassheets": true,
         "sheets": [{"posters": [{"name": "Rojo", "colour": "#d63a2f", "ink": "#fbf6ec", "qr": "<svg viewBox=\"0 0 10 10\"></svg>",
             "url": "#"}]}]
     }
@@ -59,7 +59,7 @@
             {{{qr}}}
             <div class="ayv-poster-text">
                 <p class="ayv-poster-scan">{{scan}}</p>
-                <p class="ayv-poster-brand"><img src="{{emblem}}" alt="" width="28" height="28"> Ayvurenda</p>
+                <p class="ayv-poster-brand"><img src="{{emblem}}" alt="" width="28" height="28"> {{sign}}</p>
             </div>
         </div>
         {{/clue}}

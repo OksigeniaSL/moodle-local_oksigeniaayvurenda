@@ -125,7 +125,7 @@ if ($id) {
     $bar = ['print' => $str('bookletprint'), 'share' => $str('bookletshare'), 'sharetitle' => $title,
         'sharetext' => $sharetext, 'copied' => $str('familypagecopied')];
     $foot = ['foottext' => $foottext, 'footlink' => $str('familypagefootlink')]
-        + \local_oksigeniaayvurenda\local\plans::made_with(true);
+        + \local_oksigeniaayvurenda\local\plans::made_with();
 } else {
     // The staff's, and the tutor's: inside the library, with its permissions.
     $ref = shell::library_ref();

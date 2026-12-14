@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.22.0 (2026-12-14)
+
+- **The signature, «Ayvurenda, by Oksigenia», on everything the library delivers**, small and at the foot: the pages
+  (the name in the footer, which opens the credits), the pages without a footer (self-loan and the tales), the emails,
+  the booklet, the shelf for other websites, the posters of the library's places, and what is printed from the loan
+  contract, the purchase order, the weeding record and Late. The card sheets on A4 carry it under the cards when there
+  is room, and every card PDF names Oksigenia Ayvurenda as the program that made it. It is no longer a feature of a plan
+  and no setting takes it away (the site's «Made with Ayvurenda» switch goes); it leads only to the address the site's
+  settings give, if they give one.
+
 ## 1.21.1 (2026-12-14)
 
 - **Late books say whether their notice went**: in Late, under each book, «Told on 8 December» once its reader was

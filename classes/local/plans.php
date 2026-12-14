@@ -31,16 +31,16 @@ final class plans {
     private const T = 'local_oksigeniaayvurenda_';
 
     /** @var string[] What a plan may bring or not. */
-    public const FEATURES = ['lti', 'connectors', 'voices', 'offsite', 'app', 'madewith'];
+    public const FEATURES = ['lti', 'connectors', 'voices', 'offsite', 'app'];
 
     /** @var array[] The plans of the hosted service (docs: price tiers), to set with one choice: limits and what they bring. */
     public const PRESETS = [
         'free' => ['copies' => 1000, 'readers' => 150, 'lti' => false, 'connectors' => false, 'voices' => false,
-            'offsite' => false, 'app' => false, 'madewith' => true],
+            'offsite' => false, 'app' => false],
         'small' => ['copies' => 5000, 'readers' => 600, 'lti' => false, 'connectors' => false, 'voices' => true,
-            'offsite' => true, 'app' => true, 'madewith' => false],
+            'offsite' => true, 'app' => true],
         'medium' => ['copies' => 25000, 'readers' => 2500, 'lti' => true, 'connectors' => true, 'voices' => true,
-            'offsite' => true, 'app' => true, 'madewith' => false],
+            'offsite' => true, 'app' => true],
     ];
 
     /**
@@ -59,21 +59,20 @@ final class plans {
             'voices' => (bool) ($config->planvoices ?? true),
             'offsite' => (bool) ($config->planoffsite ?? true),
             'app' => (bool) ($config->planapp ?? false),
-            'madewith' => (bool) ($config->planmadewith ?? false),
         ];
     }
 
     /**
-     * «Made with Ayvurenda» at the foot, for a template: the words and where they lead. The plugin leads nowhere by itself:
-     * only to the address whoever runs a service for many centres gives in the site's settings, if they give one.
+     * The signature at the foot, «Ayvurenda, by Oksigenia», for a template: always there, and with no setting to take it
+     * away. The plugin leads nowhere by itself: only to the address the site's settings give, if they give one (the sites
+     * Oksigenia hosts give its own).
      *
-     * @param bool $shown Whether the words are shown.
-     * @return string[] madewith and madewithurl, empty when there is none.
+     * @return string[] madewith and madewithurl, empty when there is no address.
      */
-    public static function made_with(bool $shown): array {
-        $url = $shown ? trim((string) get_config('local_oksigeniaayvurenda', 'planmadewithurl')) : '';
+    public static function made_with(): array {
+        $url = trim((string) get_config('local_oksigeniaayvurenda', 'planmadewithurl'));
         return [
-            'madewith' => $shown ? get_string('planmadewithfoot', 'local_oksigeniaayvurenda') : '',
+            'madewith' => get_string('productsign', 'local_oksigeniaayvurenda'),
             'madewithurl' => preg_match('~^https?://~i', $url) ? $url : '',
         ];
     }
@@ -365,7 +364,7 @@ final class plans {
         $clean = ['name' => \core_text::substr(trim((string) ($plan['name'] ?? '')), 0, 60),
             'copies' => max(0, (int) ($plan['copies'] ?? 0)), 'readers' => max(0, (int) ($plan['readers'] ?? 0))];
         foreach (self::FEATURES as $feature) {
-            $clean[$feature] = (bool) ($plan[$feature] ?? !in_array($feature, ['madewith', 'app'], true));
+            $clean[$feature] = (bool) ($plan[$feature] ?? $feature !== 'app');
         }
         return $clean;
     }

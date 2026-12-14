@@ -57,15 +57,15 @@ final class plans_test extends \advanced_testcase {
         $this->resetAfterTest();
         $old = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda')->create_library();
         $this->assertSame(['name' => '', 'copies' => 0, 'readers' => 0, 'lti' => true, 'connectors' => true,
-            'voices' => true, 'offsite' => true, 'app' => false, 'madewith' => false], plans::defaults());
+            'voices' => true, 'offsite' => true, 'app' => false], plans::defaults());
         $this->assertNull(plans::summary((int) $old->entityid));
         $this->assertNull(plans::left((int) $old->entityid, 'copies'));
 
-        $this->site_plan('Free', 3, 2, ['lti' => false, 'madewith' => true]);
+        $this->site_plan('Free', 3, 2, ['lti' => false]);
         $library = libraries::create_entity(['name' => 'Invented school']);
         $entityid = (int) $library->entityid;
         $this->assertSame(['name' => 'Free', 'copies' => 3, 'readers' => 2, 'lti' => false, 'connectors' => true,
-            'voices' => true, 'offsite' => true, 'app' => false, 'madewith' => true], plans::of($entityid));
+            'voices' => true, 'offsite' => true, 'app' => false], plans::of($entityid));
         $this->assertFalse(plans::allows($entityid, 'lti'));
         $this->assertSame('Plan Free: 0 of 3 copies, 0 of 2 readers', plans::summary($entityid));
 
@@ -74,7 +74,7 @@ final class plans_test extends \advanced_testcase {
         $this->assertSame('Annual', plans::of((int) $old->entityid)['name']);
         plans::save($entityid, ['name' => 'Annual', 'copies' => -5]);
         $this->assertSame(['name' => 'Annual', 'copies' => 0, 'readers' => 0, 'lti' => true, 'connectors' => true,
-            'voices' => true, 'offsite' => true, 'app' => false, 'madewith' => false], plans::of($entityid));
+            'voices' => true, 'offsite' => true, 'app' => false], plans::of($entityid));
         $this->assertSame('Plan Annual: 0 copies, 0 readers', plans::summary($entityid));
     }
 
@@ -239,7 +239,6 @@ final class plans_test extends \advanced_testcase {
             $this->assertSame($values[2], $plan['connectors']);
             $this->assertSame($key !== 'free', $plan['voices']);
             $this->assertSame($key !== 'free', $plan['offsite']);
-            $this->assertSame($key === 'free', $plan['madewith']);
             $this->assertSame($key !== 'free', $plan['app']);
         }
         plans::save($entityid, plans::preset('free'));
@@ -248,20 +247,24 @@ final class plans_test extends \advanced_testcase {
     }
 
     /**
-     * «Made with Ayvurenda» is words: it leads only to the address the site's settings give, and to a web one. And nothing
+     * The signature, «Ayvurenda, by Oksigenia», is always there, in every plan, and with no setting to take it away. It leads
+     * only to the address the site's settings give, and to a web one. And nothing
      * the plugin draws, writes or mails leads by itself to the front of the service that sells it hosted.
      */
     public function test_made_with(): void {
         global $CFG;
         $this->resetAfterTest();
-        $this->assertSame(['madewith' => '', 'madewithurl' => ''], plans::made_with(false));
-        $words = get_string('planmadewithfoot', 'local_oksigeniaayvurenda');
-        $this->assertSame(['madewith' => $words, 'madewithurl' => ''], plans::made_with(true));
+        $words = get_string('productsign', 'local_oksigeniaayvurenda');
+        $this->assertSame('Ayvurenda, by Oksigenia', $words);
+        $this->assertSame(['madewith' => $words, 'madewithurl' => ''], plans::made_with());
+        $this->assertNotContains('madewith', plans::FEATURES);
         set_config('planmadewithurl', 'javascript:alert(1)', 'local_oksigeniaayvurenda');
-        $this->assertSame('', plans::made_with(true)['madewithurl']);
-        set_config('planmadewithurl', 'https://library.example.org/', 'local_oksigeniaayvurenda');
-        $this->assertSame('https://library.example.org/', plans::made_with(true)['madewithurl']);
-        $this->assertSame('', plans::made_with(false)['madewithurl']);
+        $this->assertSame('', plans::made_with()['madewithurl']);
+        set_config('planmadewithurl', 'https://oksigenia.com', 'local_oksigeniaayvurenda');
+        $this->assertSame(['madewith' => $words, 'madewithurl' => 'https://oksigenia.com'], plans::made_with());
+        foreach (array_keys(plans::PRESETS) as $key) {
+            $this->assertArrayNotHasKey('madewith', plans::preset($key));
+        }
 
         $root = $CFG->dirroot . '/local/oksigeniaayvurenda';
         $files = array_merge(

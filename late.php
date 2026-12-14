@@ -365,7 +365,7 @@ shell::output(
     $OUTPUT->render_from_template('local_oksigeniaayvurenda/late', $data),
     $library,
     '',
-    ['search' => false, 'nav' => optional_param('help', 0, PARAM_BOOL) ? [] : [
+    ['search' => false, 'printsign' => true, 'nav' => optional_param('help', 0, PARAM_BOOL) ? [] : [
         ['url' => $deskurl, 'label' => $str('desktitle')],
         ['url' => (new moodle_url('/local/oksigeniaayvurenda/help.php', ['library' => $library->slug, 'piece' => 'late']))
             ->out(false), 'label' => $str('helpnav')],

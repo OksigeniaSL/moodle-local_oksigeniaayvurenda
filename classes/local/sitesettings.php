@@ -171,8 +171,7 @@ final class sitesettings {
                 8
             ));
         }
-        $features = ['planlti' => 1, 'planconnectors' => 1, 'planvoices' => 1, 'planoffsite' => 1, 'planapp' => 0,
-            'planmadewith' => 0];
+        $features = ['planlti' => 1, 'planconnectors' => 1, 'planvoices' => 1, 'planoffsite' => 1, 'planapp' => 0];
         foreach ($features as $feature => $default) {
             $settings->add(new \admin_setting_configcheckbox(
                 'local_oksigeniaayvurenda/' . $feature,
@@ -181,7 +180,7 @@ final class sitesettings {
                 $default
             ));
         }
-        // Where «Made with Ayvurenda» leads: nowhere, unless whoever runs a service for many centres says.
+        // Where the signature leads: nowhere, unless the site says (the sites Oksigenia hosts, to its own).
         $settings->add(new \admin_setting_configtext(
             'local_oksigeniaayvurenda/planmadewithurl',
             $str('planmadewithurl'),

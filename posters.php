@@ -140,6 +140,7 @@ $data = [
     'hassheets' => (bool) $cards,
     'sheets' => array_map(fn($pair) => ['posters' => $pair], array_chunk($cards, 2)),
     'emblem' => (new moodle_url('/local/oksigeniaayvurenda/app/emblema.svg'))->out(false),
+    'sign' => $str('productsign'),
 ];
 shell::output($data['heading'], $OUTPUT->render_from_template('local_oksigeniaayvurenda/posters', $data), $library, '', [
     'search' => false,

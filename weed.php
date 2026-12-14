@@ -120,7 +120,7 @@ if ($recordid) {
         $OUTPUT->render_from_template('local_oksigeniaayvurenda/weedrecord', $data),
         $library,
         '',
-        ['search' => false, 'nav' => optional_param('help', 0, PARAM_BOOL) ? [] : [['url' => $url(),
+        ['search' => false, 'printsign' => true, 'nav' => optional_param('help', 0, PARAM_BOOL) ? [] : [['url' => $url(),
             'label' => $str('weedtitle')]]]
     );
     exit;

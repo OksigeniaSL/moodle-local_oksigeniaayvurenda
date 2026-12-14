@@ -1091,6 +1091,12 @@ function xmldb_local_oksigeniaayvurenda_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120502, 'local', 'oksigeniaayvurenda');
     }
 
+    if ($oldversion < 2026121401) {
+        // The signature is always there: the site's switch for it goes.
+        unset_config('planmadewith', 'local_oksigeniaayvurenda');
+        upgrade_plugin_savepoint(true, 2026121401, 'local', 'oksigeniaayvurenda');
+    }
+
     return true;
 }
 
