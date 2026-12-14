@@ -153,10 +153,36 @@ $leftwords = function (array $line) use ($str) {
     }
     return !$line['left'] ? $str('latelefttoday') : ($line['left'] === 1 ? $str('lateleftone') : $str('lateleft', $line['left']));
 };
+// Beside each late book, when its reader was told of it, or the day they will be: the staff can see that a notice went.
+// The reader counts as told when told of any of their books, as the notices themselves count.
+$noticeset = \local_oksigeniaayvurenda\local\sanctions::settings((int) $library->entityid);
+$readertold = [];
+foreach ($lines as $line) {
+    $readertold[$line['readerid']] = max($readertold[$line['readerid']] ?? 0, $line['told']);
+}
+$nextnotice = \local_oksigeniaayvurenda\local\notices::next_notices((int) $library->entityid, $noticeset, array_map(
+    fn($line) => [$line['timedue'], $readertold[$line['readerid']]],
+    array_filter($lines, fn($line) => $line['days'] > 0 && !$line['told'] && $line['account'])
+), $now);
+$dayname = fn(int $time) => \local_oksigeniaayvurenda\local\zones::date($time, 'strftimedateshort', (int) $library->entityid);
+$noticeof = function (int $at, array $line) use ($noticeset, $nextnotice, $str, $dayname): string {
+    if ($line['days'] <= 0) {
+        return '';
+    }
+    if ($line['told']) {
+        return $str('latenoticesent', $dayname($line['told']));
+    }
+    // Without an account the notice cannot reach the reader; where the tutor is told, the tutor's line says so for all.
+    if (!$line['account']) {
+        return ($noticeset['noticereaders'] || $noticeset['noticefamilies']) && !$noticeset['noticetutors']
+            ? $str('latenoticenoaccount') : '';
+    }
+    return isset($nextnotice[$at]) ? $str('latenoticenext', $dayname($nextnotice[$at])) : '';
+};
 // The boxes of the page: a group each (a reader each, with adults), the most late first, and in each the most late
 // first; also when a span filters.
 $boxes = [];
-foreach ($lines as $line) {
+foreach ($lines as $at => $line) {
     if (!$all && $span !== '' && isset($counts[$span]) && $spanof($line['days']) !== $span) {
         continue;
     }
@@ -193,6 +219,7 @@ foreach ($lines as $line) {
         'wasdue' => $adults ? $str('latewasdue', $line['due']) : '',
         // Only what is late can be given up as lost from here.
         'canlose' => $line['days'] > 0 && !$all,
+        'toldline' => $all ? '' : $noticeof($at, $line),
     ];
 }
 uasort($boxes, fn($a, $b) => [$b['oldest'], $a['group'], $a['name']] <=> [$a['oldest'], $b['group'], $b['name']]);
@@ -232,7 +259,9 @@ foreach ($boxes as $box) {
         // The tutor's face, as in Tutors (or the reader's, where there are no classes); a question mark without one.
         'face' => $adults ? $readerface($box) : ($tutorfaces[$box['group']] ?? false),
         'tutorline' => $adults ? '' : ($tutors ? $str('latetutorline', implode(', ', $tutors)) : $str('latenotutoryet')),
-        'told' => $told ? $str('latetoldtoday', userdate($toldat[$box['group']], get_string('strftimetime', 'langconfig'))) : '',
+        // The tutor's last notice: at what time if today, else on what day.
+        'told' => $told ? $str('latetoldtoday', userdate($toldat[$box['group']], get_string('strftimetime', 'langconfig')))
+            : (!$all && !$adults && ($toldat[$box['group']] ?? 0) ? $str('latetoldon', $dayname($toldat[$box['group']])) : ''),
         'stage' => $adults ? '' : ($stageof[$box['group']] ?? ''),
         'heading' => $heading,
         'group' => $box['group'],

@@ -51,6 +51,58 @@ final class notices {
     }
 
     /**
+     * The day each late book's reader next hears of it without anyone asking, as the centre's rhythm says: what Retrasos
+     * tells the staff beside each book. Notices go on the centre's open weekdays, from eight in its morning.
+     *
+     * @param int $entityid
+     * @param array $own The centre's settings, as sanctions::settings() gives them.
+     * @param array $loans By any key: [timedue, when the reader was told last (0 never)].
+     * @param int $now
+     * @return array By the same keys: the start of that day where the centre is, or null if nothing goes by itself to the
+     *     reader nor the family within a year.
+     */
+    public static function next_notices(int $entityid, array $own, array $loans, int $now): array {
+        if (!$own['noticereaders'] && !$own['noticefamilies']) {
+            return array_fill_keys(array_keys($loans), null);
+        }
+        $tz = zones::of($entityid);
+        $local = (new \DateTimeImmutable('@' . $now))->setTimezone($tz);
+        $rest = zones::rest_days($entityid);
+        $closures = closures::of($entityid);
+        // The days notices can go, from today if its morning has not come yet, else from tomorrow; a year ahead at most.
+        $days = [];
+        $day = $local->setTime(0, 0)->modify((int) $local->format('G') < 8 ? '+0 day' : '+1 day');
+        for ($i = 0; $i < 370; $i++, $day = $day->modify('+1 day')) {
+            $ymd = $day->format('Y-m-d');
+            $shut = array_filter($closures, fn($range) => $range['from'] <= $ymd && $ymd <= $range['to']);
+            if (!in_array((int) $day->format('N'), $rest, true) && !$shut) {
+                $days[] = $day;
+            }
+        }
+        $found = [];
+        $next = [];
+        foreach ($loans as $key => [$due, $told]) {
+            $memo = (int) $due . '/' . (int) $told;
+            if (!array_key_exists($memo, $found)) {
+                $found[$memo] = null;
+                foreach ($days as $day) {
+                    $at = notice_rules::moment($own, (int) $told, $day->setTime(8, 0)->getTimestamp(), $tz);
+                    // Only once it is late enough with every day counted does it need the closed ones taken off.
+                    if (
+                        $at !== null && loan_rules::days_late((int) $due, $at, $tz) >= $own['noticeafter']
+                            && self::late_open($entityid, (int) $due, $at, $tz) >= $own['noticeafter']
+                    ) {
+                        $found[$memo] = $day->getTimestamp();
+                        break;
+                    }
+                }
+            }
+            $next[$key] = $found[$memo];
+        }
+        return $next;
+    }
+
+    /**
      * Notices to readers with an account (and the families of the young), when their centre's rhythm says, with every book
      * of theirs that is late past the centre's days of grace (a reader who stopped coming but still has books hears too).
      *

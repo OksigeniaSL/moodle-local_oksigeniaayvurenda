@@ -502,6 +502,46 @@ final class notices_test extends \advanced_testcase {
     }
 
     /**
+     * What Retrasos says of a late book's next notice. On the centre's days: the first that finds it late enough, not the
+     * one it was short of by a day, and the next after the one it was told on. Week by week: the first open weekday it is
+     * late enough, then a week after it was told. Nothing when nothing goes by itself to the reader nor
+     * the family.
+     */
+    public function test_next_notice(): void {
+        $this->resetAfterTest();
+        $library = $this->getDataGenerator()->get_plugin_generator('local_oksigeniaayvurenda')->create_library();
+        $entityid = (int) $library->entityid;
+        $tz = zones::of($entityid);
+        $at = fn(string $day, int $hour = 0) => (new \DateTimeImmutable($day . sprintf(' %02d:00', $hour), $tz))->getTimestamp();
+        $now = $at('2026-12-14', 9);
+        $own = ['noticeevery' => 'dates', 'noticedates' => ['03-16', '06-23', '12-08'], 'noticeafter' => 15]
+            + sanctions::settings($entityid);
+        $this->assertSame(
+            ['short' => $at('2027-03-16'), 'told' => $at('2027-03-16'), 'soon' => $at('2027-03-16')],
+            notices::next_notices($entityid, $own, [
+                'short' => [$at('2026-11-24', 12), 0],
+                'told' => [$at('2026-11-20', 12), $at('2026-12-08', 8)],
+                'soon' => [$at('2026-12-11', 12), 0],
+            ], $now)
+        );
+        $weekly = ['noticeevery' => 'week', 'noticeafter' => 3] + $own;
+        $this->assertSame(
+            ['new' => $at('2026-12-17'), 'told' => $at('2026-12-24'), 'monday' => $at('2026-12-21')],
+            notices::next_notices($entityid, $weekly, [
+                'new' => [$at('2026-12-14', 12), 0],
+                'told' => [$at('2026-12-10', 12), $at('2026-12-17', 8)],
+                'monday' => [$at('2026-12-10', 12), $at('2026-12-14', 8)],
+            ], $now)
+        );
+        $this->assertSame(['one' => null], notices::next_notices(
+            $entityid,
+            ['noticereaders' => false, 'noticefamilies' => false] + $weekly,
+            ['one' => [$at('2026-12-10', 12), 0]],
+            $now
+        ));
+    }
+
+    /**
      * In a site that is only a library, its name signs the message; and whoever writes next is not signed with it.
      */
     public function test_the_library_signs(): void {

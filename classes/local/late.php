@@ -64,7 +64,8 @@ final class late {
         $today = (new \DateTimeImmutable('@' . $now))->setTimezone($tz)->setTime(0, 0)->getTimestamp();
         $year = years::around((int) $library->entityid, $now);
         $rows = $DB->get_records_sql(
-            "SELECT l.id, l.timedue, l.loanhours, l.readerid, i.recordid, r.firstname, r.lastname, r.userid, r.cardcode, rec.title,
+            "SELECT l.id, l.timedue, l.loanhours, l.timenotified, l.readerid, i.recordid, r.firstname, r.lastname, r.userid,
+                    r.cardcode, rec.title,
                     m.groupname, u.firstname AS ufirstname, u.lastname AS ulastname
                FROM {" . self::T . "loan} l
                JOIN {" . self::T . "reader} r ON r.id = l.readerid
@@ -93,6 +94,9 @@ final class late {
                 'days' => $days,
                 'left' => $days > 0 ? 0 : loan_rules::days_late($now, (int) $row->timedue, $tz),
                 'timedue' => (int) $row->timedue,
+                // When its reader was last told of it (0 never), and whether they have an account to hear it on.
+                'told' => (int) $row->timenotified,
+                'account' => (bool) $row->userid,
             ];
         }
         $list = [];

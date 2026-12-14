@@ -100,6 +100,7 @@
                 {{^bybook}}<a class="ayv-rt-lector" href="{{url}}">{{name}}</a>{{/bybook}}{{#bybook}}<span class="ayv-rt-lector">{{wasdue}}</span>{{/bybook}}
                 <span class="ayv-sr">«{{title}}»</span>
                 <span class="ayv-late-when ayv-late-{{tone}}">{{when}}</span>
+                {{#toldline}}<span class="ayv-rt-aviso">{{toldline}}</span>{{/toldline}}
             </li>
         {{/lines}}
         </ul>{{> local_oksigeniaayvurenda/shelf_arrows}}</div>

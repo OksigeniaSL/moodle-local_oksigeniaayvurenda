@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.21.1 (2026-12-14)
+
+- **Late books say whether their notice went**: in Late, under each book, «Told on 8 December» once its reader was
+  told, or the day the next notice goes, as the centre's rhythm says (on its days of the year, or every week, month…),
+  on an open weekday; «No account» when the reader has no account for the notice to reach. Each class's box says when
+  its tutor was last told. «How do I…?» finds it as «notice sent» or «next notice».
+- **The kinds of copy and reader that a catalogue brings have their names**: the copies AbiesWeb marks «Restringido»
+  are «Restricted loan», and the ordinary ones «Normal loan» (they were «Lent»), so the two rules read apart in Loan
+  rules; audiovisual copies are «Audiovisual», and classroom readers «Classroom shelves». They showed their inner codes
+  («restricted», «av», «classroom»).
+
 ## 1.21.0 (2026-12-13)
 
 - **Fewer guillemets on the screens**: the names of screens and sections (More, My class, Readers, Loan rules, How

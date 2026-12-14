@@ -379,6 +379,15 @@ html[data-bs-theme="dark"] .ayv .ayv-sd-escribir input:focus {
     margin-top: 2px;
     font-size: .8125rem;
 }
+/* When its reader was told of it, or the day they will be */
+.ayv .ayv-rt-aviso {
+    order: 4;
+    margin-top: 2px;
+    padding: 0 4px;
+    color: var(--ink-2);
+    font-size: .75rem;
+    line-height: 1.25;
+}
 /* Each shelf is one row that slides, in wide too, as a real shelf: thirty classes are not thirty walls of books. The
    arrows of the house's shelves where there is a mouse; no scrollbar in sight. */
 .ayv .ayv-rt-desliza {
