@@ -275,7 +275,7 @@ final class plans_test extends \advanced_testcase {
         );
         $front = [];
         foreach ($files as $file) {
-            if (preg_match('~href="https?://(www\.)?ayvurenda\.com~i', file_get_contents($file))) {
+            if (preg_match('~href="https?://([a-z0-9-]+\.)*(ayvurenda|oksigenia)\.com~i', file_get_contents($file))) {
                 $front[] = basename($file);
             }
         }

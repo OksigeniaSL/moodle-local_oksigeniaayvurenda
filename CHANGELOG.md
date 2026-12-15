@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.22.1 (2026-12-15)
+
+- **The credits lead nowhere by themselves**: «Made by Oksigenia SL» is text, like the signature, and leads only to
+  the address the site's settings give, if they give one; it linked to oksigenia.com. The test that keeps the plugin's
+  pages from linking to ayvurenda.com now watches oksigenia.com too.
+
 ## 1.22.0 (2026-12-14)
 
 - **The signature, «Ayvurenda, by Oksigenia», on everything the library delivers**, small and at the foot: the pages

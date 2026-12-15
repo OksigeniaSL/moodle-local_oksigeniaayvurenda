@@ -742,10 +742,14 @@ document.addEventListener(\'error\', function(e) {
         }
         $art = \core_component::get_component_directory('local_oksigeniaayvurendaarte')
             ? '<p>' . $str('creditsart') . '</p>' : '';
+        // Who makes it, as text: like the signature, it leads only where the site's settings say, if they say it.
+        $site = plans::made_with()['madewithurl'];
+        $made = $site === '' ? $str('creditsmade')
+            : '<a href="' . s($site) . '" target="_blank" rel="noopener">' . $str('creditsmade') . '</a>';
         return '<dialog class="ayv-credits" id="ayv-credits" aria-labelledby="ayv-credits-title">
 <h2 id="ayv-credits-title" class="ayv-section-title">Oksigenia Ayvurenda</h2>
 <p class="ayv-field-hint">' . $str('creditsversion', $info->release ?? '') . '</p>
-<p>' . $str('creditsmade') . ', <a href="https://oksigenia.com" target="_blank" rel="noopener">oksigenia.com</a></p>
+<p>' . $made . '</p>
 <p><a href="https://github.com/OksigeniaSL/moodle-local_oksigeniaayvurenda" target="_blank" rel="noopener">'
             . $str('creditscode') . '</a></p>
 ' . $art . '<p class="ayv-field-hint">' . $str('creditswith', implode(', ', $with)) . '</p>
